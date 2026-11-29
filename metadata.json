@@ -1,0 +1,6 @@
+{
+  "name": "Hào Ba Bánh",
+  "description": "Website tổng hợp deal hot Shopee chính hãng mỗi ngày – chọn lọc giá tốt, không tăng giá, không cần đăng nhập.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

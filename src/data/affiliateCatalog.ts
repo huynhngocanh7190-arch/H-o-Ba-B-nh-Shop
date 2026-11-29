@@ -1,0 +1,100 @@
+/**
+ * ============================================================================
+ * FILE CẤU HÌNH AFFILIATE SHOPEE — HÀO BA BÁNH
+ * ============================================================================
+ * Hướng dẫn tự động cập nhật từ Google Sheets:
+ * 1. Mở Google Sheets chứa danh sách sản phẩm của bạn.
+ * 2. Chọn: Tệp (File) -> Chia sẻ (Share) -> Xuất bản lên web (Publish to the web).
+ * 3. Chọn trang tính cần xuất bản (hoặc Toàn bộ tài liệu) và định dạng "Giá trị được phân tách bằng dấu phẩy (.csv)" (hoặc Trang web).
+ * 4. Sao chép đường dẫn Google cung cấp và dán vào hằng số `PUBLISHED_SHEET_CSV_URL` bên dưới.
+ *    (Website hỗ trợ tự chuyển đổi cả link `/pubhtml`, `/pub?output=csv` và link `/edit`).
+ * 5. Nếu để trống `PUBLISHED_SHEET_CSV_URL`, website sẽ tự động tải dữ liệu từ file CSV đính kèm sẵn.
+ * ============================================================================
+ */
+
+export type {
+  ProductBadge,
+  ProductItem,
+  CategorySummary,
+} from '../utils/sheetParser';
+export { calcDiscountPercent, formatVnd } from '../utils/sheetParser';
+
+const ENV_SHEET_URL =
+  typeof import.meta !== 'undefined' && import.meta.env?.VITE_SHEET_URL
+    ? String(import.meta.env.VITE_SHEET_URL).trim()
+    : '';
+
+/**
+ * Dán link Google Sheets đã xuất bản lên web của bạn vào đây (hoặc cấu hình biến môi trường
+ * `VITE_SHEET_URL` trên Vercel) để toàn bộ người truy cập luôn nhận dữ liệu mới nhất.
+ */
+export const PUBLISHED_SHEET_CSV_URL = ENV_SHEET_URL || '';
+
+/**
+ * File CSV mặc định đính kèm trong dự án (dùng khi chưa cấu hình link Google Sheets trực tuyến).
+ */
+export const FALLBACK_LOCAL_CSV_URL = '/assets/aistudio/Haobabanh_73dcad61';
+
+/**
+ * Chu kỳ tự động kiểm tra cập nhật dữ liệu mới từ Google Sheets (mặc định: 5 phút).
+ */
+export const AUTO_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+
+export interface SocialLinkItem {
+  label: string;
+  href: string;
+}
+
+export const SITE_CONFIG = {
+  brandName: 'Hào Ba Bánh',
+  heroBadge: 'Link Sản Phẩm Chính Hãng',
+  heroTitle: 'Deal hot mỗi ngày – mua ngay kẻo lỡ',
+  heroSubtitle:
+    'Tổng hợp xe điện ba bánh, mũ bảo hiểm, công nghệ và thiết bị gia đình chính hãng từ Shopee. Tự động cập nhật giá bán & lượt mua thực tế, bấm mua chuyển thẳng sang Shopee.',
+  heroCtaText: 'Xem deal hot hôm nay',
+  footerDisclaimer: 'Website chia sẻ các sản phẩm chất lượng, với giá ưu đãi.',
+  footerPrivacyNote: 'Không cần đăng nhập, không thu thập dữ liệu người dùng.',
+  lastUpdatedLabel: 'Đồng bộ từ Google Sheets',
+};
+
+export const REASONS_TO_BUY = [
+  {
+    number: '01',
+    title: 'Chọn lọc deal tốt',
+    description:
+      'Chỉ giới thiệu sản phẩm có lượt bán cao và phản hồi tích cực từ người mua thực tế, loại bỏ deal kém chất lượng.',
+  },
+  {
+    number: '02',
+    title: 'Không tăng giá',
+    description:
+      'Giá hiển thị được đồng bộ trực tiếp từ bảng dữ liệu và chuyển thẳng sang Shopee, không cộng thêm chi phí trung gian.',
+  },
+  {
+    number: '03',
+    title: 'Link Sản Phẩm Chính Hãng',
+    description:
+      'Ưu tiên đường dẫn tới gian hàng Shopee Mall và nhà bán uy tín có chính sách đổi trả, bảo hành rõ ràng.',
+  },
+  {
+    number: '04',
+    title: 'Cập nhật hằng ngày',
+    description:
+      'Danh mục và giá bán tự động đồng bộ theo bảng Google Sheets đã xuất bản để bạn luôn xem được deal mới nhất.',
+  },
+];
+
+export const SOCIAL_LINKS: SocialLinkItem[] = [
+  {
+    label: 'Facebook',
+    href: 'https://www.facebook.com/',
+  },
+  {
+    label: 'TikTok',
+    href: 'https://www.tiktok.com/',
+  },
+  {
+    label: 'Instagram',
+    href: 'https://www.instagram.com/',
+  },
+];

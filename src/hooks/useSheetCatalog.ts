@@ -1,0 +1,218 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AUTO_REFRESH_INTERVAL_MS,
+  FALLBACK_LOCAL_CSV_URL,
+  PUBLISHED_SHEET_CSV_URL,
+} from '../data/affiliateCatalog';
+import {
+  CategorySummary,
+  ProductItem,
+  extractCategories,
+  normalizeSheetCsvUrl,
+  parseSheetCsv,
+} from '../utils/sheetParser';
+
+const STORAGE_KEY = 'haobabanh_custom_sheet_url';
+
+function readInitialCustomSheetUrl(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get('sheet')?.trim();
+    if (fromQuery) return fromQuery;
+  } catch {
+    // Ignore malformed query
+  }
+  try {
+    return window.localStorage.getItem(STORAGE_KEY)?.trim() || '';
+  } catch {
+    return '';
+  }
+}
+
+function appendCacheBuster(url: string): string {
+  if (!url || url.startsWith('/')) return url;
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set('_ts', String(Date.now()));
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+export interface UseSheetCatalogResult {
+  products: ProductItem[];
+  categories: CategorySummary[];
+  loading: boolean;
+  refreshing: boolean;
+  error: string | null;
+  isFallback: boolean;
+  isLiveExternalSheet: boolean;
+  configuredSheetUrl: string;
+  lastSyncedAt: Date | null;
+  refresh: () => Promise<void>;
+  applyCustomSheetUrl: (url: string) => void;
+  resetCustomSheetUrl: () => void;
+}
+
+export function useSheetCatalog(): UseSheetCatalogResult {
+  const [customSheetUrl, setCustomSheetUrl] = useState<string>(readInitialCustomSheetUrl);
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isFallback, setIsFallback] = useState<boolean>(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
+
+  const configuredSheetUrl = customSheetUrl || PUBLISHED_SHEET_CSV_URL.trim();
+  const isLiveExternalSheet = Boolean(configuredSheetUrl);
+  const lastFetchTimeRef = useRef<number>(0);
+
+  const fetchCsvText = useCallback(async (url: string, signal?: AbortSignal): Promise<string> => {
+    const response = await fetch(appendCacheBuster(url), {
+      cache: 'no-store',
+      signal,
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const text = await response.text();
+    const trimmedLower = text.trimStart().slice(0, 120).toLowerCase();
+    if (trimmedLower.startsWith('<!doctype') || trimmedLower.startsWith('<html')) {
+      throw new Error('NOT_PUBLIC_CSV');
+    }
+    return text;
+  }, []);
+
+  const loadCatalog = useCallback(
+    async (isBackgroundRefresh = false, signal?: AbortSignal) => {
+      if (isBackgroundRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError(null);
+
+      const targetRaw = configuredSheetUrl || FALLBACK_LOCAL_CSV_URL;
+      const normalizedTarget = normalizeSheetCsvUrl(targetRaw);
+
+      try {
+        const csvText = await fetchCsvText(normalizedTarget, signal);
+        const parsed = parseSheetCsv(csvText);
+
+        if (parsed.length === 0) {
+          throw new Error('EMPTY_SHEET');
+        }
+
+        setProducts(parsed);
+        setIsFallback(false);
+        setLastSyncedAt(new Date());
+        lastFetchTimeRef.current = Date.now();
+      } catch (err) {
+        if (signal?.aborted) return;
+
+        const message =
+          err instanceof Error && err.message === 'NOT_PUBLIC_CSV'
+            ? 'Link Google Sheets chưa được xuất bản sang CSV công khai (Tệp -> Chia sẻ -> Xuất bản lên web).'
+            : err instanceof Error && err.message === 'EMPTY_SHEET'
+              ? 'Không tìm thấy dòng sản phẩm hợp lệ trong bảng dữ liệu.'
+              : 'Không thể tải dữ liệu từ link Google Sheets trực tuyến.';
+
+        if (configuredSheetUrl && normalizedTarget !== FALLBACK_LOCAL_CSV_URL) {
+          try {
+            const fallbackText = await fetchCsvText(FALLBACK_LOCAL_CSV_URL, signal);
+            const fallbackParsed = parseSheetCsv(fallbackText);
+            setProducts(fallbackParsed);
+            setIsFallback(true);
+            setError(`${message} Đang hiển thị dữ liệu dự phòng có sẵn.`);
+            setLastSyncedAt(new Date());
+          } catch {
+            setError(message);
+          }
+        } else {
+          setError(message);
+        }
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    },
+    [configuredSheetUrl, fetchCsvText],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadCatalog(false, controller.signal);
+    return () => controller.abort();
+  }, [loadCatalog]);
+
+  useEffect(() => {
+    if (!isLiveExternalSheet) return;
+
+    const timer = window.setInterval(() => {
+      void loadCatalog(true);
+    }, AUTO_REFRESH_INTERVAL_MS);
+
+    const handleVisibility = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastFetchTimeRef.current > 60_000
+      ) {
+        void loadCatalog(true);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [isLiveExternalSheet, loadCatalog]);
+
+  const applyCustomSheetUrl = useCallback((rawUrl: string) => {
+    const trimmed = rawUrl.trim();
+    try {
+      if (trimmed) {
+        window.localStorage.setItem(STORAGE_KEY, trimmed);
+      } else {
+        window.localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage failures inside restricted iframes
+    }
+    setCustomSheetUrl(trimmed);
+  }, []);
+
+  const resetCustomSheetUrl = useCallback(() => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage failures
+    }
+    setCustomSheetUrl('');
+  }, []);
+
+  const refresh = useCallback(async () => {
+    await loadCatalog(true);
+  }, [loadCatalog]);
+
+  const categories = useMemo(() => extractCategories(products), [products]);
+
+  return {
+    products,
+    categories,
+    loading,
+    refreshing,
+    error,
+    isFallback,
+    isLiveExternalSheet,
+    configuredSheetUrl,
+    lastSyncedAt,
+    refresh,
+    applyCustomSheetUrl,
+    resetCustomSheetUrl,
+  };
+}

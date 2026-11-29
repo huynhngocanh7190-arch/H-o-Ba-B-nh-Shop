@@ -1,0 +1,295 @@
+export type ProductBadge = 'Deal hot' | 'Bán chạy' | 'Giảm sâu';
+
+export interface ProductItem {
+  id: string;
+  sku: string;
+  name: string;
+  categoryName: string;
+  categorySlug: string;
+  salePrice: number;
+  priceText: string;
+  originalPrice?: number;
+  soldCountNumber: number;
+  soldCountLabel: string;
+  badge: ProductBadge;
+  shopLabel: string;
+  affiliateUrl: string;
+  image: string;
+}
+
+export interface CategorySummary {
+  slug: string;
+  name: string;
+  count: number;
+}
+
+export function slugifyCategory(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * Chuyển đổi link Google Sheets (pubhtml, pub, edit, view) sang link CSV tải trực tiếp.
+ */
+export function normalizeSheetCsvUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+
+  // Local path or already direct CSV
+  if (trimmed.startsWith('/')) return trimmed;
+
+  try {
+    const parsed = new URL(trimmed);
+    const isGoogleSheets = parsed.hostname.includes('docs.google.com') && parsed.pathname.includes('/spreadsheets/');
+    if (!isGoogleSheets) return trimmed;
+
+    // Case 1: Published web link .../d/e/2PACX-.../pubhtml or /pub
+    if (parsed.pathname.includes('/d/e/')) {
+      parsed.pathname = parsed.pathname.replace(/\/pubhtml$/, '/pub');
+      if (!parsed.pathname.endsWith('/pub')) {
+        parsed.pathname = parsed.pathname.replace(/\/$/, '') + '/pub';
+      }
+      parsed.searchParams.set('output', 'csv');
+      return parsed.toString();
+    }
+
+    // Case 2: Standard sheet link .../d/<SHEET_ID>/edit...
+    const match = parsed.pathname.match(/\/spreadsheets\/d\/([^/]+)/);
+    if (match && match[1]) {
+      const sheetId = match[1];
+      const gidMatch = (parsed.hash + parsed.search).match(/gid=(\d+)/);
+      const gid = gidMatch ? gidMatch[1] : null;
+      const exportUrl = new URL(`https://docs.google.com/spreadsheets/d/${sheetId}/export`);
+      exportUrl.searchParams.set('format', 'csv');
+      if (gid) exportUrl.searchParams.set('gid', gid);
+      return exportUrl.toString();
+    }
+  } catch {
+    return trimmed;
+  }
+
+  return trimmed;
+}
+
+function parseCsvMatrix(csvText: string): string[][] {
+  const cleanText = csvText.replace(/^\uFEFF/, '');
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < cleanText.length; i++) {
+    const char = cleanText[i];
+
+    if (inQuotes) {
+      if (char === '"' && cleanText[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else if (char === '"') {
+        inQuotes = false;
+      } else {
+        current += char;
+      }
+    } else if (char === '"') {
+      inQuotes = true;
+    } else if (char === ',') {
+      row.push(current);
+      current = '';
+    } else if (char === '\n') {
+      row.push(current);
+      rows.push(row);
+      row = [];
+      current = '';
+    } else if (char !== '\r') {
+      current += char;
+    }
+  }
+
+  if (current.length > 0 || row.length > 0) {
+    row.push(current);
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+function parseVndNumber(raw: string): number {
+  const digits = raw.replace(/[^\d]/g, '');
+  if (!digits) return 0;
+  return Number.parseInt(digits, 10) || 0;
+}
+
+function parseSoldCount(raw: string): { count: number; label: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) return { count: 0, label: 'Mới lên kệ' };
+
+  const digits = trimmed.replace(/[^\d]/g, '');
+  const count = digits ? Number.parseInt(digits, 10) || 0 : 0;
+
+  if (count <= 0) {
+    return { count: 0, label: 'Mới cập nhật' };
+  }
+  if (count >= 1000) {
+    const kValue = count / 1000;
+    const formattedK = Number.isInteger(kValue)
+      ? `${kValue}k`
+      : `${kValue.toFixed(1).replace('.', ',')}k`;
+    return { count, label: `Đã bán ${formattedK}` };
+  }
+  return { count, label: `Đã bán ${count}` };
+}
+
+export function formatVnd(amount: number): string {
+  if (!amount || amount <= 0) return 'Xem giá Shopee';
+  return `${new Intl.NumberFormat('vi-VN').format(amount)}₫`;
+}
+
+export function calcDiscountPercent(originalPrice?: number, salePrice?: number): number {
+  if (!originalPrice || !salePrice || originalPrice <= salePrice) return 0;
+  return Math.round(((originalPrice - salePrice) / originalPrice) * 100);
+}
+
+function normalizeHeaderKey(header: string): string {
+  return header
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .trim()
+    .toLowerCase();
+}
+
+function inferBadge(
+  explicitBadge: string | undefined,
+  soldCount: number,
+  salePrice: number,
+  originalPrice: number | undefined,
+  rowIndex: number,
+): ProductBadge {
+  const normalized = explicitBadge?.trim().toLowerCase();
+  if (normalized === 'deal hot') return 'Deal hot';
+  if (normalized === 'bán chạy' || normalized === 'ban chay') return 'Bán chạy';
+  if (normalized === 'giảm sâu' || normalized === 'giam sau') return 'Giảm sâu';
+
+  if (originalPrice && salePrice > 0 && originalPrice > salePrice * 1.25) {
+    return 'Giảm sâu';
+  }
+  if (soldCount >= 1000) {
+    return 'Bán chạy';
+  }
+  if (soldCount >= 200 || rowIndex % 3 === 0) {
+    return 'Deal hot';
+  }
+  return rowIndex % 2 === 0 ? 'Bán chạy' : 'Giảm sâu';
+}
+
+export function parseSheetCsv(csvText: string): ProductItem[] {
+  const matrix = parseCsvMatrix(csvText);
+  if (matrix.length < 2) return [];
+
+  const headers = matrix[0].map(normalizeHeaderKey);
+
+  const findCol = (...candidates: string[]): number => {
+    for (const candidate of candidates) {
+      const exactIdx = headers.findIndex((h) => h === candidate);
+      if (exactIdx >= 0) return exactIdx;
+    }
+    for (const candidate of candidates) {
+      const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const wordRegex = new RegExp(`(^|\\s)${escaped}(\\s|$)`);
+      const wordIdx = headers.findIndex((h) => wordRegex.test(h));
+      if (wordIdx >= 0) return wordIdx;
+    }
+    return headers.findIndex((h) =>
+      candidates.some((c) => c.length >= 4 && h.includes(c)),
+    );
+  };
+
+  const colCategory = findCol('danh muc');
+  const colName = findCol('ten san pham', 'ten');
+  const colPrice = findCol('gia ban', 'gia');
+  const colOriginalPrice = findCol('gia goc');
+  const colSold = findCol('luot ban', 'da ban');
+  const colLink = findCol('link affiliate', 'link', 'url');
+  const colImage = findCol('anh san pham', 'hinh anh', 'anh', 'image', 'hinh');
+  const colBadge = findCol('nhan', 'tag', 'badge');
+  const colDup = findCol('loc trung');
+
+  const seenUrlsByCategory = new Set<string>();
+  const products: ProductItem[] = [];
+
+  for (let i = 1; i < matrix.length; i++) {
+    const row = matrix[i];
+    if (!row || row.length < 4) continue;
+
+    const categoryName = (colCategory >= 0 ? row[colCategory] : row[0] || '').trim() || 'Sản phẩm khác';
+    const name = (colName >= 0 ? row[colName] : row[1] || '').trim();
+    const rawPrice = (colPrice >= 0 ? row[colPrice] : row[2] || '').trim();
+    const rawOriginalPrice = colOriginalPrice >= 0 ? (row[colOriginalPrice] || '').trim() : '';
+    const rawSold = (colSold >= 0 ? row[colSold] : row[3] || '').trim();
+    const affiliateUrl = (colLink >= 0 ? row[colLink] : row[4] || '').trim();
+    const rawImage = (colImage >= 0 ? row[colImage] : row[5] || '').trim();
+    const image = rawImage.startsWith('http') || rawImage.startsWith('/') ? rawImage : '';
+    const explicitBadge = colBadge >= 0 ? row[colBadge] : undefined;
+    const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
+
+    if (!name || !affiliateUrl || !affiliateUrl.startsWith('http')) continue;
+
+    // Lọc bỏ các dòng trùng lặp nếu cùng danh mục + URL hoặc Lọc Trùng > 1 với URL đã tồn tại
+    const categorySlug = slugifyCategory(categoryName);
+    const dedupeKey = `${categorySlug}::${affiliateUrl}`;
+    if (seenUrlsByCategory.has(dedupeKey)) continue;
+    if (dupMarker === '2' && products.some((p) => p.affiliateUrl === affiliateUrl)) continue;
+    seenUrlsByCategory.add(dedupeKey);
+
+    const salePrice = parseVndNumber(rawPrice);
+    const originalPrice = rawOriginalPrice ? parseVndNumber(rawOriginalPrice) : undefined;
+    const { count: soldCountNumber, label: soldCountLabel } = parseSoldCount(rawSold);
+
+    products.push({
+      id: `sheet-row-${i}`,
+      sku: `HBB-${String(i).padStart(4, '0')}`,
+      name,
+      categoryName,
+      categorySlug,
+      salePrice,
+      priceText: formatVnd(salePrice),
+      originalPrice: originalPrice && originalPrice > salePrice ? originalPrice : undefined,
+      soldCountNumber,
+      soldCountLabel,
+      badge: inferBadge(explicitBadge, soldCountNumber, salePrice, originalPrice, i),
+      shopLabel: name.toLowerCase().includes('chính hãng') || name.toLowerCase().includes('mall')
+        ? 'Chính hãng'
+        : 'Shopee Uy Tín',
+      affiliateUrl,
+      image,
+    });
+  }
+
+  return products;
+}
+
+export function extractCategories(products: ProductItem[]): CategorySummary[] {
+  const map = new Map<string, CategorySummary>();
+
+  for (const item of products) {
+    const existing = map.get(item.categorySlug);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      map.set(item.categorySlug, {
+        slug: item.categorySlug,
+        name: item.categoryName,
+        count: 1,
+      });
+    }
+  }
+
+  return Array.from(map.values());
+}
