@@ -9,7 +9,8 @@ export function Navbar() {
           href="#top"
           className="font-display text-lg font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EE4D2D] rounded-sm"
         >
-          {SITE_CONFIG.brandName}
+          {SITE_CONFIG.brandPrefix}{' '}
+          <span className="text-[#EE4D2D]">{SITE_CONFIG.brandAccent}</span>
         </a>
 
         {/* Zone 2: 4 concise single-line text nav links */}

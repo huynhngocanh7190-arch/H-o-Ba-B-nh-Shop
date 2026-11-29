@@ -46,7 +46,9 @@ export interface SocialLinkItem {
 }
 
 export const SITE_CONFIG = {
-  brandName: 'Hào Ba Bánh',
+  brandName: 'Hào Ba Bánh Shop',
+  brandPrefix: 'Hào Ba Bánh',
+  brandAccent: 'Shop',
   heroBadge: 'Link Sản Phẩm Chính Hãng',
   heroTitle: 'Deal hot mỗi ngày – mua ngay kẻo lỡ',
   heroSubtitle:
@@ -87,14 +89,10 @@ export const REASONS_TO_BUY = [
 export const SOCIAL_LINKS: SocialLinkItem[] = [
   {
     label: 'Facebook',
-    href: 'https://www.facebook.com/',
+    href: 'https://www.facebook.com/haobabanhshop',
   },
   {
     label: 'TikTok',
-    href: 'https://www.tiktok.com/',
-  },
-  {
-    label: 'Instagram',
-    href: 'https://www.instagram.com/',
+    href: 'https://www.tiktok.com/@haobabanh',
   },
 ];

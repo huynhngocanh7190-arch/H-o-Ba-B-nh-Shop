@@ -113,7 +113,7 @@ export function HeroSection({ products, loading }: HeroSectionProps) {
                 <div className="animate-pulse flex flex-col justify-between h-full min-h-[380px]">
                   <div>
                     <div className="h-5 w-40 bg-zinc-200 rounded mb-3" />
-                    <div className="aspect-[4/3] w-full rounded-xl bg-zinc-200" />
+                    <div className="aspect-square lg:max-h-[380px] w-full rounded-xl bg-zinc-200" />
                   </div>
                   <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between gap-4">
                     <div className="space-y-2 flex-1">
@@ -150,7 +150,7 @@ export function HeroSection({ products, loading }: HeroSectionProps) {
                       </div>
                     </div>
 
-                    <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-zinc-100">
+                    <div className="relative aspect-square lg:max-h-[380px] w-full rounded-xl overflow-hidden bg-white border border-zinc-100">
                       {hasImageError ? (
                         <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
                           <ShoppingBag className="w-8 h-8 text-zinc-400" aria-hidden="true" />
@@ -169,7 +169,7 @@ export function HeroSection({ products, loading }: HeroSectionProps) {
                               [activeProduct.id]: true,
                             }))
                           }
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain p-1"
                         />
                       )}
                       <span className="absolute top-3 left-3 bg-[#EE4D2D] text-white text-xs font-semibold px-2.5 py-1 rounded-md">

@@ -238,7 +238,7 @@ export function CatalogSection({
                 key={idx}
                 className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden animate-pulse"
               >
-                <div className="aspect-[4/3] w-full bg-zinc-200" />
+                <div className="aspect-square w-full bg-zinc-200" />
                 <div className="p-5 space-y-3">
                   <div className="h-3 w-1/2 bg-zinc-200 rounded" />
                   <div className="h-5 w-full bg-zinc-200 rounded" />

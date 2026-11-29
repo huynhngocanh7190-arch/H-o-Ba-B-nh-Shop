@@ -17,10 +17,7 @@ export default function App() {
     error,
     isFallback,
     isLiveExternalSheet,
-    configuredSheetUrl,
     refresh,
-    applyCustomSheetUrl,
-    resetCustomSheetUrl,
   } = useSheetCatalog();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -50,7 +47,7 @@ export default function App() {
     return JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: 'Hào Ba Bánh – Deal Hot Shopee Chính Hãng',
+      name: 'Hào Ba Bánh Shop – Deal Hot Shopee Chính Hãng',
       itemListElement: schemaItems,
     });
   }, [products]);
@@ -83,12 +80,7 @@ export default function App() {
         />
         <WhyShopSection />
       </main>
-      <Footer
-        configuredSheetUrl={configuredSheetUrl}
-        isLiveExternalSheet={isLiveExternalSheet}
-        onApplySheetUrl={applyCustomSheetUrl}
-        onResetSheetUrl={resetCustomSheetUrl}
-      />
+      <Footer />
     </div>
   );
 }

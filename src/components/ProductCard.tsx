@@ -23,8 +23,8 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className="group bg-white rounded-2xl border border-zinc-200/85 overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_-12px_rgba(17,24,39,0.14)]">
-      {/* Large, crisp 4:3 product image */}
-      <div className="relative aspect-[4/3] w-full bg-zinc-100 overflow-hidden">
+      {/* Full uncropped 1:1 product image */}
+      <div className="relative aspect-square w-full bg-white border-b border-zinc-100 overflow-hidden">
         {imgFailed || !product.image ? (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
             <ShoppingBag className="w-9 h-9 text-zinc-400" aria-hidden="true" />
@@ -39,7 +39,7 @@ export function ProductCard({ product }: ProductCardProps) {
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+            className="w-full h-full object-contain p-1 transition-transform duration-200 group-hover:scale-[1.02]"
           />
         )}
 
