@@ -117,8 +117,8 @@ export function CatalogSection({
               </span>
               <span className="text-xs text-zinc-500">
                 {isLiveExternalSheet && !isFallback
-                  ? 'Nguồn: Google Sheets trực tuyến'
-                  : 'Nguồn: Dữ liệu Sheet tích hợp'}
+                  ? 'Giá cập nhật mới nhất'
+                  : 'Giá ưu đãi chọn lọc'}
               </span>
               <button
                 type="button"
@@ -212,7 +212,7 @@ export function CatalogSection({
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="min-h-[42px] px-3.5 py-2 text-sm bg-[#F7F7F8] border border-zinc-200/90 rounded-xl text-zinc-800 font-medium focus:bg-white focus:border-[#EE4D2D] focus:outline-none transition-colors"
             >
-              <option value="default">Sắp xếp: Mặc định (Sheet)</option>
+              <option value="default">Sắp xếp: Đề xuất nổi bật</option>
               <option value="best-selling">Bán chạy nhất</option>
               <option value="price-asc">Giá thấp đến cao</option>
               <option value="price-desc">Giá cao đến thấp</option>

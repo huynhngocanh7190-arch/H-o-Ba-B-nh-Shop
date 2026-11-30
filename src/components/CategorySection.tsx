@@ -54,7 +54,7 @@ export function CategorySection({
               Danh mục sản phẩm
             </h2>
             <p className="mt-1.5 text-sm sm:text-base text-zinc-600">
-              Chọn nhóm ngành hàng đồng bộ từ Google Sheets để lọc nhanh sản phẩm phù hợp.
+              Chọn nhóm ngành hàng chính hãng để lọc nhanh sản phẩm phù hợp nhu cầu.
             </p>
           </div>
         </div>

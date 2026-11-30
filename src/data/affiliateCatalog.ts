@@ -56,7 +56,7 @@ export const SITE_CONFIG = {
   heroCtaText: 'Xem deal hot hôm nay',
   footerDisclaimer: 'Website chia sẻ các sản phẩm chất lượng, với giá ưu đãi.',
   footerPrivacyNote: 'Không cần đăng nhập, không thu thập dữ liệu người dùng.',
-  lastUpdatedLabel: 'Đồng bộ từ Google Sheets',
+  lastUpdatedLabel: 'Cập nhật deal mới mỗi ngày',
 };
 
 export const REASONS_TO_BUY = [
@@ -82,7 +82,7 @@ export const REASONS_TO_BUY = [
     number: '04',
     title: 'Cập nhật hằng ngày',
     description:
-      'Danh mục và giá bán tự động đồng bộ theo bảng Google Sheets đã xuất bản để bạn luôn xem được deal mới nhất.',
+      'Danh mục và giá bán được làm mới liên tục hằng ngày để bạn luôn kịp săn các deal ưu đãi tốt nhất.',
   },
 ];
 

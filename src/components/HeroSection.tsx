@@ -217,7 +217,7 @@ export function HeroSection({ products, loading }: HeroSectionProps) {
               ) : (
                 <div className="min-h-[320px] flex flex-col items-center justify-center text-center p-6 text-zinc-500">
                   <ShoppingBag className="w-8 h-8 text-zinc-400 mb-2" aria-hidden="true" />
-                  <p className="text-sm font-medium">Chưa có sản phẩm nổi bật từ Sheet.</p>
+                  <p className="text-sm font-medium">Hiện chưa có sản phẩm nổi bật.</p>
                 </div>
               )}
             </div>
