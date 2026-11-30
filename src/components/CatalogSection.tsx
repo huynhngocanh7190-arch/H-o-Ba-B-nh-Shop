@@ -7,7 +7,7 @@ import {
 } from '../data/affiliateCatalog';
 import { ProductCard } from './ProductCard';
 
-type SortOption = 'default' | 'best-selling' | 'price-asc' | 'price-desc';
+type SortOption = 'default' | 'newest' | 'best-selling' | 'price-asc' | 'price-desc';
 
 interface CatalogSectionProps {
   products: ProductItem[];
@@ -69,6 +69,9 @@ export function CatalogSection({
       return matchCategory && matchBadge && matchQuery;
     });
 
+    if (sortBy === 'newest') {
+      return [...matched].reverse();
+    }
     if (sortBy === 'best-selling') {
       return [...matched].sort((a, b) => b.soldCountNumber - a.soldCountNumber);
     }
@@ -213,6 +216,7 @@ export function CatalogSection({
               className="min-h-[42px] px-3.5 py-2 text-sm bg-[#F7F7F8] border border-zinc-200/90 rounded-xl text-zinc-800 font-medium focus:bg-white focus:border-[#EE4D2D] focus:outline-none transition-colors"
             >
               <option value="default">Sắp xếp: Đề xuất nổi bật</option>
+              <option value="newest">Mới thêm gần đây</option>
               <option value="best-selling">Bán chạy nhất</option>
               <option value="price-asc">Giá thấp đến cao</option>
               <option value="price-desc">Giá cao đến thấp</option>

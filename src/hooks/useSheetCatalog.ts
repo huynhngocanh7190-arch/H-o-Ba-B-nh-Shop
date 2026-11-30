@@ -8,7 +8,7 @@ import {
   CategorySummary,
   ProductItem,
   extractCategories,
-  normalizeSheetCsvUrl,
+  getSheetCsvCandidates,
   parseSheetCsv,
 } from '../utils/sheetParser';
 
@@ -31,7 +31,11 @@ function readInitialCustomSheetUrl(): string {
 }
 
 function appendCacheBuster(url: string): string {
-  if (!url || url.startsWith('/')) return url;
+  if (!url) return url;
+  if (url.startsWith('/')) {
+    const sep = url.includes('?') ? '&' : '?';
+    return `${url}${sep}_ts=${Date.now()}`;
+  }
   try {
     const parsed = new URL(url);
     parsed.searchParams.set('_ts', String(Date.now()));
@@ -63,27 +67,88 @@ export function useSheetCatalog(): UseSheetCatalogResult {
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [isFallback, setIsFallback] = useState<boolean>(false);
+  const [hasServerSheet, setHasServerSheet] = useState<boolean>(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
 
   const configuredSheetUrl = customSheetUrl || PUBLISHED_SHEET_CSV_URL.trim();
-  const isLiveExternalSheet = Boolean(configuredSheetUrl);
+  const isLiveExternalSheet = Boolean(configuredSheetUrl) || hasServerSheet;
   const lastFetchTimeRef = useRef<number>(0);
 
-  const fetchCsvText = useCallback(async (url: string, signal?: AbortSignal): Promise<string> => {
-    const response = await fetch(appendCacheBuster(url), {
-      cache: 'no-store',
-      signal,
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    const text = await response.text();
-    const trimmedLower = text.trimStart().slice(0, 120).toLowerCase();
-    if (trimmedLower.startsWith('<!doctype') || trimmedLower.startsWith('<html')) {
-      throw new Error('NOT_PUBLIC_CSV');
-    }
-    return text;
-  }, []);
+  const fetchCsvText = useCallback(
+    async (url: string, signal?: AbortSignal): Promise<string> => {
+      // Giữ request đơn giản (không thêm header Cache-Control cho cross-origin) để tránh lỗi CORS preflight trên Google Sheets
+      const isSameOrigin = url.startsWith('/');
+      const response = await fetch(
+        appendCacheBuster(url),
+        isSameOrigin ? { cache: 'no-store', signal } : { signal },
+      );
+
+      if (response.status === 204) {
+        throw new Error('NO_SERVER_CONFIG');
+      }
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const text = await response.text();
+      const trimmedLower = text.trimStart().slice(0, 120).toLowerCase();
+      if (trimmedLower.startsWith('<!doctype') || trimmedLower.startsWith('<html')) {
+        throw new Error('NOT_PUBLIC_CSV');
+      }
+      return text;
+    },
+    [],
+  );
+
+  const tryFetchLiveSheet = useCallback(
+    async (rawSheetUrl: string, signal?: AbortSignal): Promise<ProductItem[] | null> => {
+      // 1. Ưu tiên gọi qua proxy /api/sheet trên Vercel (không bị CORS, không cache)
+      const proxyUrl = rawSheetUrl
+        ? `/api/sheet?url=${encodeURIComponent(rawSheetUrl)}`
+        : '/api/sheet';
+
+      try {
+        const proxyCsv = await fetchCsvText(proxyUrl, signal);
+        const parsed = parseSheetCsv(proxyCsv);
+        if (parsed.length > 0) {
+          setHasServerSheet(true);
+          return parsed;
+        }
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        // Nếu server không có env SHEET_URL (204) và client cũng không cấu hình -> trả về null để dùng file cục bộ
+        if (!rawSheetUrl && err instanceof Error && err.message === 'NO_SERVER_CONFIG') {
+          setHasServerSheet(false);
+          return null;
+        }
+      }
+
+      if (!rawSheetUrl) {
+        return null;
+      }
+
+      // 2. Fallback gọi trực tiếp các endpoint CSV của Google Sheets (trên static site / AI Studio)
+      const candidates = getSheetCsvCandidates(rawSheetUrl);
+      let lastError: Error | null = null;
+
+      for (const candidate of candidates) {
+        try {
+          const csvText = await fetchCsvText(candidate, signal);
+          const parsed = parseSheetCsv(csvText);
+          if (parsed.length > 0) {
+            return parsed;
+          }
+          lastError = new Error('EMPTY_SHEET');
+        } catch (err) {
+          if (signal?.aborted) throw err;
+          lastError = err instanceof Error ? err : new Error('FETCH_FAILED');
+        }
+      }
+
+      throw lastError || new Error('FETCH_FAILED');
+    },
+    [fetchCsvText],
+  );
 
   const loadCatalog = useCallback(
     async (isBackgroundRefresh = false, signal?: AbortSignal) => {
@@ -94,18 +159,20 @@ export function useSheetCatalog(): UseSheetCatalogResult {
       }
       setError(null);
 
-      const targetRaw = configuredSheetUrl || FALLBACK_LOCAL_CSV_URL;
-      const normalizedTarget = normalizeSheetCsvUrl(targetRaw);
-
       try {
-        const csvText = await fetchCsvText(normalizedTarget, signal);
-        const parsed = parseSheetCsv(csvText);
-
-        if (parsed.length === 0) {
-          throw new Error('EMPTY_SHEET');
+        const liveProducts = await tryFetchLiveSheet(configuredSheetUrl, signal);
+        if (liveProducts && liveProducts.length > 0) {
+          setProducts(liveProducts);
+          setIsFallback(false);
+          setLastSyncedAt(new Date());
+          lastFetchTimeRef.current = Date.now();
+          return;
         }
 
-        setProducts(parsed);
+        // Không cấu hình Google Sheets trực tuyến -> tải file CSV đính kèm sẵn
+        const localCsv = await fetchCsvText(FALLBACK_LOCAL_CSV_URL, signal);
+        const localParsed = parseSheetCsv(localCsv);
+        setProducts(localParsed);
         setIsFallback(false);
         setLastSyncedAt(new Date());
         lastFetchTimeRef.current = Date.now();
@@ -114,23 +181,19 @@ export function useSheetCatalog(): UseSheetCatalogResult {
 
         const message =
           err instanceof Error && err.message === 'NOT_PUBLIC_CSV'
-            ? 'Link Google Sheets chưa được xuất bản sang CSV công khai (Tệp -> Chia sẻ -> Xuất bản lên web).'
+            ? 'Link Google Sheets chưa được bật chia sẻ công khai hoặc xuất bản lên web.'
             : err instanceof Error && err.message === 'EMPTY_SHEET'
-              ? 'Không tìm thấy dòng sản phẩm hợp lệ trong bảng dữ liệu.'
-              : 'Không thể tải dữ liệu từ link Google Sheets trực tuyến.';
+              ? 'Không tìm thấy sản phẩm hợp lệ trong Google Sheets.'
+              : 'Không thể tải dữ liệu trực tiếp từ Google Sheets.';
 
-        if (configuredSheetUrl && normalizedTarget !== FALLBACK_LOCAL_CSV_URL) {
-          try {
-            const fallbackText = await fetchCsvText(FALLBACK_LOCAL_CSV_URL, signal);
-            const fallbackParsed = parseSheetCsv(fallbackText);
-            setProducts(fallbackParsed);
-            setIsFallback(true);
-            setError(`${message} Đang hiển thị dữ liệu dự phòng có sẵn.`);
-            setLastSyncedAt(new Date());
-          } catch {
-            setError(message);
-          }
-        } else {
+        try {
+          const fallbackText = await fetchCsvText(FALLBACK_LOCAL_CSV_URL, signal);
+          const fallbackParsed = parseSheetCsv(fallbackText);
+          setProducts(fallbackParsed);
+          setIsFallback(true);
+          setError(`${message} Đang hiển thị dữ liệu dự phòng có sẵn.`);
+          setLastSyncedAt(new Date());
+        } catch {
           setError(message);
         }
       } finally {
@@ -140,7 +203,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
         }
       }
     },
-    [configuredSheetUrl, fetchCsvText],
+    [configuredSheetUrl, fetchCsvText, tryFetchLiveSheet],
   );
 
   useEffect(() => {
@@ -159,7 +222,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
     const handleVisibility = () => {
       if (
         document.visibilityState === 'visible' &&
-        Date.now() - lastFetchTimeRef.current > 60_000
+        Date.now() - lastFetchTimeRef.current > 15_000
       ) {
         void loadCatalog(true);
       }

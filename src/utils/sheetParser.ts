@@ -35,46 +35,74 @@ export function slugifyCategory(name: string): string {
 }
 
 /**
- * Chuyển đổi link Google Sheets (pubhtml, pub, edit, view) sang link CSV tải trực tiếp.
+ * Tạo danh sách URL CSV ứng viên từ link Google Sheets (pubhtml, pub, edit, view)
+ * để tải trực tiếp và tránh cache/CORS khi đồng bộ.
  */
-export function normalizeSheetCsvUrl(rawUrl: string): string {
+export function getSheetCsvCandidates(rawUrl: string): string[] {
   const trimmed = rawUrl.trim();
-  if (!trimmed) return '';
-
-  // Local path or already direct CSV
-  if (trimmed.startsWith('/')) return trimmed;
+  if (!trimmed) return [];
+  if (trimmed.startsWith('/')) return [trimmed];
 
   try {
     const parsed = new URL(trimmed);
-    const isGoogleSheets = parsed.hostname.includes('docs.google.com') && parsed.pathname.includes('/spreadsheets/');
-    if (!isGoogleSheets) return trimmed;
+    const isGoogleSheets =
+      parsed.hostname.includes('docs.google.com') &&
+      parsed.pathname.includes('/spreadsheets/');
+    if (!isGoogleSheets) return [trimmed];
+
+    const gidMatch = (parsed.hash + parsed.search).match(/gid=(\d+)/);
+    const gid = gidMatch ? gidMatch[1] : null;
 
     // Case 1: Published web link .../d/e/2PACX-.../pubhtml or /pub
     if (parsed.pathname.includes('/d/e/')) {
-      parsed.pathname = parsed.pathname.replace(/\/pubhtml$/, '/pub');
-      if (!parsed.pathname.endsWith('/pub')) {
-        parsed.pathname = parsed.pathname.replace(/\/$/, '') + '/pub';
-      }
-      parsed.searchParams.set('output', 'csv');
-      return parsed.toString();
+      const basePath = parsed.pathname
+        .replace(/\/pubhtml$/, '/pub')
+        .replace(/\/$/, '');
+      const pubPath = basePath.endsWith('/pub') ? basePath : `${basePath}/pub`;
+
+      const primary = new URL(parsed.origin + pubPath);
+      primary.search = parsed.search;
+      primary.searchParams.set('output', 'csv');
+
+      const clean = new URL(parsed.origin + pubPath);
+      clean.searchParams.set('output', 'csv');
+      if (gid) clean.searchParams.set('gid', gid);
+
+      return Array.from(new Set([primary.toString(), clean.toString()]));
     }
 
     // Case 2: Standard sheet link .../d/<SHEET_ID>/edit...
     const match = parsed.pathname.match(/\/spreadsheets\/d\/([^/]+)/);
     if (match && match[1]) {
       const sheetId = match[1];
-      const gidMatch = (parsed.hash + parsed.search).match(/gid=(\d+)/);
-      const gid = gidMatch ? gidMatch[1] : null;
-      const exportUrl = new URL(`https://docs.google.com/spreadsheets/d/${sheetId}/export`);
+
+      const gvizUrl = new URL(
+        `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq`,
+      );
+      gvizUrl.searchParams.set('tqx', 'out:csv');
+      if (gid) gvizUrl.searchParams.set('gid', gid);
+
+      const exportUrl = new URL(
+        `https://docs.google.com/spreadsheets/d/${sheetId}/export`,
+      );
       exportUrl.searchParams.set('format', 'csv');
       if (gid) exportUrl.searchParams.set('gid', gid);
-      return exportUrl.toString();
+
+      return [gvizUrl.toString(), exportUrl.toString()];
     }
   } catch {
-    return trimmed;
+    return [trimmed];
   }
 
-  return trimmed;
+  return [trimmed];
+}
+
+/**
+ * Chuyển đổi link Google Sheets (pubhtml, pub, edit, view) sang link CSV tải trực tiếp.
+ */
+export function normalizeSheetCsvUrl(rawUrl: string): string {
+  const candidates = getSheetCsvCandidates(rawUrl);
+  return candidates[0] || rawUrl.trim();
 }
 
 function parseCsvMatrix(csvText: string): string[][] {
@@ -233,7 +261,12 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
     const rawPrice = (colPrice >= 0 ? row[colPrice] : row[2] || '').trim();
     const rawOriginalPrice = colOriginalPrice >= 0 ? (row[colOriginalPrice] || '').trim() : '';
     const rawSold = (colSold >= 0 ? row[colSold] : row[3] || '').trim();
-    const affiliateUrl = (colLink >= 0 ? row[colLink] : row[4] || '').trim();
+    const rawLink = (colLink >= 0 ? row[colLink] : row[4] || '').trim();
+    const affiliateUrl = rawLink.startsWith('http')
+      ? rawLink
+      : rawLink.includes('.') && !rawLink.includes(' ')
+        ? `https://${rawLink}`
+        : '';
     const rawImage = (colImage >= 0 ? row[colImage] : row[5] || '').trim();
     const image = rawImage.startsWith('http') || rawImage.startsWith('/') ? rawImage : '';
     const explicitBadge = colBadge >= 0 ? row[colBadge] : undefined;

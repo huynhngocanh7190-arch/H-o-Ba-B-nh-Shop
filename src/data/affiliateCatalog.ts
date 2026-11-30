@@ -36,9 +36,9 @@ export const PUBLISHED_SHEET_CSV_URL = ENV_SHEET_URL || '';
 export const FALLBACK_LOCAL_CSV_URL = '/assets/aistudio/Haobabanh_73dcad61';
 
 /**
- * Chu kỳ tự động kiểm tra cập nhật dữ liệu mới từ Google Sheets (mặc định: 5 phút).
+ * Chu kỳ tự động kiểm tra cập nhật dữ liệu mới từ Google Sheets (mặc định: 60 giây).
  */
-export const AUTO_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+export const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
 
 export interface SocialLinkItem {
   label: string;
