@@ -1,7 +1,5 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-
-function getCandidateCsvUrls(rawUrl: string): string[] {
-  const trimmed = rawUrl.trim();
+function getCandidateCsvUrls(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
   if (!trimmed) return [];
 
   try {
@@ -58,7 +56,7 @@ function getCandidateCsvUrls(rawUrl: string): string[] {
   return [];
 }
 
-export default async function handler(req: IncomingMessage, res: ServerResponse) {
+export default async function handler(req, res) {
   const reqUrl = new URL(req.url || '/', 'http://localhost');
   const queryUrl = reqUrl.searchParams.get('url')?.trim() || '';
   const envUrl = (process.env.SHEET_URL || process.env.VITE_SHEET_URL || '').trim();
