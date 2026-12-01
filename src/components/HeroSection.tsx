@@ -1,19 +1,18 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUpRight, ShieldCheck, ShoppingBag } from 'lucide-react';
-import {
-  ProductItem,
-  SITE_CONFIG,
-  calcDiscountPercent,
-  formatVnd,
-} from '../data/affiliateCatalog';
+import { ProductItem, SITE_CONFIG } from '../data/affiliateCatalog';
 
 interface HeroSectionProps {
   products: ProductItem[];
   loading: boolean;
+  onSelectProduct: (product: ProductItem) => void;
 }
 
-export function HeroSection({ products, loading }: HeroSectionProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
+export function HeroSection({
+  products,
+  loading,
+  onSelectProduct,
+}: HeroSectionProps) {
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   const featuredProducts = useMemo(() => {
@@ -25,7 +24,7 @@ export function HeroSection({ products, loading }: HeroSectionProps) {
     const picks: ProductItem[] = [];
     const usedCategories = new Set<string>();
 
-    // Ưu tiên 1 sản phẩm Xe điện ba bánh bán chạy nhất (đặc trưng thương hiệu Hào Ba Bánh)
+    // Ưu tiên 1 sản phẩm Xe điện ba bánh bán chạy nhất làm tiêu điểm chính
     const threeWheelTop = [...pool]
       .filter((p) => p.categorySlug.includes('ba-banh'))
       .sort((a, b) => b.soldCountNumber - a.soldCountNumber)[0];
@@ -35,7 +34,7 @@ export function HeroSection({ products, loading }: HeroSectionProps) {
       usedCategories.add(threeWheelTop.categorySlug);
     }
 
-    // Bổ sung các sản phẩm bán chạy nhất từ các danh mục khác nhau
+    // Bổ sung 2 deal bán chạy từ các ngành hàng khác nhau
     const bySold = [...pool].sort((a, b) => b.soldCountNumber - a.soldCountNumber);
     for (const item of bySold) {
       if (picks.length >= 3) break;
@@ -45,7 +44,6 @@ export function HeroSection({ products, loading }: HeroSectionProps) {
       }
     }
 
-    // Nếu danh mục ít hơn 3, lấy thêm sản phẩm bất kỳ chưa trùng ID
     for (const item of pool) {
       if (picks.length >= 3) break;
       if (!picks.some((p) => p.id === item.id)) {
@@ -56,48 +54,79 @@ export function HeroSection({ products, loading }: HeroSectionProps) {
     return picks;
   }, [products]);
 
-  const safeIndex = activeIndex < featuredProducts.length ? activeIndex : 0;
-  const activeProduct = featuredProducts[safeIndex];
-  const discount = activeProduct
-    ? calcDiscountPercent(activeProduct.originalPrice, activeProduct.salePrice)
-    : 0;
-  const hasImageError = activeProduct
-    ? Boolean(imageErrors[activeProduct.id]) || !activeProduct.image
-    : false;
+  const primaryDeal = featuredProducts[0];
+  const secondaryDeals = featuredProducts.slice(1, 3);
+
+  const handleOpenDetail = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    item: ProductItem,
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onSelectProduct(item);
+  };
+
+  const renderThumb = (item: ProductItem, sizesClass: string) => {
+    const failed = Boolean(imageErrors[item.id]) || !item.image;
+    if (failed) {
+      return (
+        <div
+          className={`${sizesClass} bg-zinc-100 flex items-center justify-center p-3 text-center`}
+        >
+          <ShoppingBag className="w-7 h-7 text-zinc-400" aria-hidden="true" />
+        </div>
+      );
+    }
+    return (
+      <img
+        src={item.image}
+        alt={item.name}
+        referrerPolicy="no-referrer"
+        onError={() => setImageErrors((prev) => ({ ...prev, [item.id]: true }))}
+        className={`${sizesClass} object-contain bg-white p-1`}
+      />
+    );
+  };
 
   return (
     <section
       id="top"
-      className="bg-[#F7F7F8] border-b border-zinc-200/70 py-10 sm:py-14 lg:py-16"
+      className="bg-[#F8F8FA] border-b border-zinc-200/80 py-8 sm:py-12 lg:py-14"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-          {/* Left Column: Value Proposition & Primary CTA */}
-          <div className="lg:col-span-6 flex flex-col justify-center">
-            <div className="inline-flex items-center gap-2 self-start bg-white border border-zinc-200/90 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-stretch">
+          {/* Left Column: Storefront Brand Proposition */}
+          <div className="lg:col-span-5 flex flex-col justify-center">
+            <div className="inline-flex items-center gap-2 self-start bg-white border border-zinc-200/90 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-800">
               <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
               <span>{SITE_CONFIG.heroBadge}</span>
             </div>
 
-            <h1 className="mt-5 font-display text-[2rem] sm:text-[2.625rem] lg:text-[3.125rem] font-bold tracking-tight leading-[1.12] text-zinc-900 [text-wrap:balance]">
+            <h1 className="mt-4 font-display text-[1.9rem] sm:text-[2.4rem] lg:text-[2.75rem] font-bold tracking-tight leading-[1.14] text-zinc-900 [text-wrap:balance]">
               {SITE_CONFIG.heroTitle}
             </h1>
 
-            <p className="mt-4 text-base sm:text-lg text-zinc-600 leading-relaxed max-w-xl">
+            <p className="mt-3.5 text-sm sm:text-base text-zinc-600 leading-relaxed max-w-lg">
               {SITE_CONFIG.heroSubtitle}
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href="#catalog"
-                className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.55)] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-sm sm:text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.5)] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
               >
                 <span>{SITE_CONFIG.heroCtaText}</span>
                 <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
+              <a
+                href="#categories"
+                className="inline-flex items-center justify-center min-h-[46px] px-5 py-3 bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 font-medium text-sm rounded-xl transition-colors whitespace-nowrap shrink-0"
+              >
+                Khám phá danh mục
+              </a>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-zinc-500">
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
               <span>Không cần đăng nhập</span>
               <span aria-hidden="true">·</span>
               <span>Không thu thập dữ liệu</span>
@@ -106,122 +135,129 @@ export function HeroSection({ products, loading }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Right Column: Featured Deal Spotlight */}
-          <div className="lg:col-span-6 flex">
-            <div className="w-full bg-white rounded-2xl border border-zinc-200/80 shadow-[0_10px_30px_-14px_rgba(17,24,39,0.1)] p-4 sm:p-5 flex flex-col justify-between">
-              {loading && !activeProduct ? (
-                <div className="animate-pulse flex flex-col justify-between h-full min-h-[380px]">
-                  <div>
-                    <div className="h-5 w-40 bg-zinc-200 rounded mb-3" />
-                    <div className="aspect-square lg:max-h-[380px] w-full rounded-xl bg-zinc-200" />
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between gap-4">
-                    <div className="space-y-2 flex-1">
-                      <div className="h-3 w-32 bg-zinc-200 rounded" />
-                      <div className="h-5 w-3/4 bg-zinc-200 rounded" />
-                      <div className="h-6 w-28 bg-zinc-200 rounded" />
-                    </div>
-                    <div className="h-11 w-28 bg-zinc-200 rounded-xl" />
-                  </div>
+          {/* Right Column: Memories-style 1+2 Curated Showcase Bento */}
+          <div className="lg:col-span-7 flex">
+            {loading && featuredProducts.length === 0 ? (
+              <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-4 animate-pulse">
+                <div className="sm:col-span-7 bg-white rounded-2xl border border-zinc-200/80 p-4 h-[340px]" />
+                <div className="sm:col-span-5 grid grid-rows-2 gap-4 h-[340px]">
+                  <div className="bg-white rounded-2xl border border-zinc-200/80 p-4" />
+                  <div className="bg-white rounded-2xl border border-zinc-200/80 p-4" />
                 </div>
-              ) : activeProduct ? (
-                <>
+              </div>
+            ) : primaryDeal ? (
+              <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-4">
+                {/* Main Flagship Deal */}
+                <article className="sm:col-span-7 bg-white rounded-2xl border border-zinc-200/85 p-4 flex flex-col justify-between transition-shadow duration-200 hover:shadow-[0_12px_28px_-14px_rgba(17,24,39,0.14)]">
                   <div>
-                    <div className="flex items-center justify-between gap-3 mb-3">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
                       <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                        Deal tiêu biểu hôm nay
+                        Tiêu điểm hôm nay
                       </span>
-                      <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-lg">
-                        {featuredProducts.map((item, idx) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setActiveIndex(idx)}
-                            aria-label={`Xem deal nổi bật ${idx + 1}: ${item.name}`}
-                            className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                              idx === safeIndex
-                                ? 'bg-white text-zinc-900 shadow-xs'
-                                : 'text-zinc-500 hover:text-zinc-900'
-                            }`}
-                          >
-                            0{idx + 1}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="relative aspect-square lg:max-h-[380px] w-full rounded-xl overflow-hidden bg-white border border-zinc-100">
-                      {hasImageError ? (
-                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
-                          <ShoppingBag className="w-8 h-8 text-zinc-400" aria-hidden="true" />
-                          <span className="text-sm font-medium text-zinc-600 line-clamp-2">
-                            {activeProduct.name}
-                          </span>
-                        </div>
-                      ) : (
-                        <img
-                          src={activeProduct.image}
-                          alt={activeProduct.name}
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setImageErrors((prev) => ({
-                              ...prev,
-                              [activeProduct.id]: true,
-                            }))
-                          }
-                          className="w-full h-full object-contain p-1"
-                        />
-                      )}
-                      <span className="absolute top-3 left-3 bg-[#EE4D2D] text-white text-xs font-semibold px-2.5 py-1 rounded-md">
-                        {activeProduct.badge}
+                      <span className="text-xs font-semibold text-[#EE4D2D]">
+                        {primaryDeal.badge}
                       </span>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-zinc-100">
-                    <div className="min-w-0">
-                      <p className="text-xs text-zinc-500 truncate">
-                        {activeProduct.categoryName} · {activeProduct.soldCountLabel}
-                      </p>
-                      <p className="mt-0.5 text-sm sm:text-base font-semibold text-zinc-900 truncate">
-                        {activeProduct.name}
-                      </p>
-                      <div className="mt-1 flex items-baseline gap-2.5 tabular-nums">
-                        <span className="text-lg font-bold text-[#EE4D2D]">
-                          {activeProduct.priceText}
-                        </span>
-                        {activeProduct.originalPrice && (
-                          <span className="text-xs text-zinc-400 line-through">
-                            {formatVnd(activeProduct.originalPrice)}
-                          </span>
-                        )}
-                        {discount > 0 && (
-                          <span className="text-xs font-semibold text-[#EE4D2D]">
-                            -{discount}%
-                          </span>
-                        )}
-                      </div>
                     </div>
 
                     <a
-                      href={activeProduct.affiliateUrl}
-                      target="_blank"
-                      rel="noopener noreferrer sponsored"
-                      onClick={() => window.gtag_report_conversion?.()}
-                      className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 bg-zinc-900 hover:bg-[#EE4D2D] text-white text-sm font-semibold rounded-xl transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+                      href={`/san-pham/${primaryDeal.slug}`}
+                      onClick={(e) => handleOpenDetail(e, primaryDeal)}
+                      className="block relative aspect-square max-h-[250px] mx-auto w-full rounded-xl overflow-hidden bg-white border border-zinc-100"
                     >
-                      <span>Mua Ngay</span>
-                      <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      {renderThumb(primaryDeal, 'w-full h-full')}
                     </a>
                   </div>
-                </>
-              ) : (
-                <div className="min-h-[320px] flex flex-col items-center justify-center text-center p-6 text-zinc-500">
-                  <ShoppingBag className="w-8 h-8 text-zinc-400 mb-2" aria-hidden="true" />
-                  <p className="text-sm font-medium">Hiện chưa có sản phẩm nổi bật.</p>
+
+                  <div className="mt-3 pt-3 border-t border-zinc-100">
+                    <p className="text-xs text-zinc-500 truncate">
+                      {primaryDeal.categoryName} · {primaryDeal.soldCountLabel}
+                    </p>
+                    <h2 className="mt-1 font-display text-sm sm:text-base font-semibold text-zinc-900 line-clamp-2">
+                      <a
+                        href={`/san-pham/${primaryDeal.slug}`}
+                        onClick={(e) => handleOpenDetail(e, primaryDeal)}
+                        className="hover:text-[#EE4D2D] transition-colors"
+                      >
+                        {primaryDeal.name}
+                      </a>
+                    </h2>
+                    <div className="mt-2.5 flex items-center justify-between gap-3">
+                      <span className="text-lg font-bold text-[#EE4D2D] tabular-nums">
+                        {primaryDeal.priceText}
+                      </span>
+                      <a
+                        href={primaryDeal.affiliateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        onClick={() => window.gtag_report_conversion?.()}
+                        className="inline-flex items-center justify-center gap-1 min-h-[40px] px-4 py-2 bg-zinc-900 hover:bg-[#EE4D2D] text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <span>Mua Ngay</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                </article>
+
+                {/* Two Compact Stacked Trending Picks */}
+                <div className="sm:col-span-5 grid grid-cols-1 gap-4">
+                  {secondaryDeals.map((item) => (
+                    <article
+                      key={item.id}
+                      className="bg-white rounded-2xl border border-zinc-200/85 p-3.5 flex flex-col justify-between transition-shadow duration-200 hover:shadow-[0_10px_24px_-14px_rgba(17,24,39,0.14)]"
+                    >
+                      <div className="flex items-start gap-3">
+                        <a
+                          href={`/san-pham/${item.slug}`}
+                          onClick={(e) => handleOpenDetail(e, item)}
+                          className="w-20 h-20 rounded-xl overflow-hidden border border-zinc-100 bg-white shrink-0 block"
+                        >
+                          {renderThumb(item, 'w-full h-full')}
+                        </a>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[11px] font-medium text-zinc-500 truncate">
+                            {item.categoryName}
+                          </p>
+                          <h3 className="mt-0.5 text-xs sm:text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
+                            <a
+                              href={`/san-pham/${item.slug}`}
+                              onClick={(e) => handleOpenDetail(e, item)}
+                              className="hover:text-[#EE4D2D] transition-colors"
+                            >
+                              {item.name}
+                            </a>
+                          </h3>
+                          <p className="mt-1 text-[11px] text-zinc-500 tabular-nums">
+                            {item.soldCountLabel}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 pt-2.5 border-t border-zinc-100 flex items-center justify-between gap-2">
+                        <span className="text-sm sm:text-base font-bold text-[#EE4D2D] tabular-nums">
+                          {item.priceText}
+                        </span>
+                        <a
+                          href={item.affiliateUrl}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          onClick={() => window.gtag_report_conversion?.()}
+                          className="inline-flex items-center justify-center gap-1 min-h-[36px] px-3.5 py-1.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <span>Mua Ngay</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </article>
+                  ))}
                 </div>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="w-full bg-white rounded-2xl border border-zinc-200/85 min-h-[300px] flex flex-col items-center justify-center text-center p-6 text-zinc-500">
+                <ShoppingBag className="w-8 h-8 text-zinc-400 mb-2" aria-hidden="true" />
+                <p className="text-sm font-medium">Hiện chưa có sản phẩm nổi bật.</p>
+              </div>
+            )}
           </div>
         </div>
       </div>

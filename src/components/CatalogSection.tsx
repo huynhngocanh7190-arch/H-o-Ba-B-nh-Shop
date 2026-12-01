@@ -1,5 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RefreshCw, Search, X } from 'lucide-react';
+import {
+  BatteryCharging,
+  Bike,
+  Camera,
+  HardHat,
+  LayoutGrid,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
+  Tablet,
+  Tag,
+  Video,
+  X,
+} from 'lucide-react';
 import {
   CategorySummary,
   ProductBadge,
@@ -7,7 +22,15 @@ import {
 } from '../data/affiliateCatalog';
 import { ProductCard } from './ProductCard';
 
-type SortOption = 'default' | 'newest' | 'best-selling' | 'price-asc' | 'price-desc';
+type SortOption =
+  | 'default'
+  | 'newest'
+  | 'best-selling'
+  | 'price-asc'
+  | 'price-desc'
+  | 'name-asc';
+
+type PriceRangeId = 'all' | 'under-300k' | '300k-1m' | '1m-5m' | 'over-5m';
 
 interface CatalogSectionProps {
   products: ProductItem[];
@@ -21,6 +44,7 @@ interface CatalogSectionProps {
   isFallback: boolean;
   onSelectCategory: (categorySlug: string) => void;
   onSelectBadge: (badge: ProductBadge | 'all') => void;
+  onSelectProduct: (product: ProductItem) => void;
   onRefresh: () => Promise<void>;
 }
 
@@ -31,7 +55,37 @@ const BADGE_FILTERS: Array<{ id: ProductBadge | 'all'; label: string }> = [
   { id: 'Giảm sâu', label: 'Giảm sâu' },
 ];
 
+const PRICE_RANGES: Array<{ id: PriceRangeId; label: string }> = [
+  { id: 'all', label: 'Tất cả mức giá' },
+  { id: 'under-300k', label: 'Dưới 300.000₫' },
+  { id: '300k-1m', label: '300.000₫ – 1.000.000₫' },
+  { id: '1m-5m', label: '1.000.000₫ – 5.000.000₫' },
+  { id: 'over-5m', label: 'Trên 5.000.000₫' },
+];
+
 const PAGE_SIZE = 18;
+
+function getCategoryIcon(slug: string) {
+  if (slug === 'all') return LayoutGrid;
+  if (slug.includes('ba-banh')) return ShieldCheck;
+  if (slug.includes('xe-dap') || slug.includes('xe-dien')) return Bike;
+  if (slug.includes('mu-bao-hiem')) return HardHat;
+  if (slug.includes('dien-thoai')) return Smartphone;
+  if (slug.includes('may-tinh-bang')) return Tablet;
+  if (slug.includes('pin-du-phong')) return BatteryCharging;
+  if (slug.includes('giam-sat')) return Video;
+  if (slug.includes('may-anh') || slug.includes('quay-phim')) return Camera;
+  return Tag;
+}
+
+function matchesPriceRange(price: number, range: PriceRangeId): boolean {
+  if (range === 'all') return true;
+  if (price <= 0) return false;
+  if (range === 'under-300k') return price < 300_000;
+  if (range === '300k-1m') return price >= 300_000 && price <= 1_000_000;
+  if (range === '1m-5m') return price > 1_000_000 && price <= 5_000_000;
+  return price > 5_000_000;
+}
 
 export function CatalogSection({
   products,
@@ -45,15 +99,18 @@ export function CatalogSection({
   isFallback,
   onSelectCategory,
   onSelectBadge,
+  onSelectProduct,
   onRefresh,
 }: CatalogSectionProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('default');
+  const [priceRange, setPriceRange] = useState<PriceRangeId>('all');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [selectedCategory, selectedBadge, searchQuery, sortBy]);
+  }, [selectedCategory, selectedBadge, priceRange, searchQuery, sortBy]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -62,11 +119,12 @@ export function CatalogSection({
       const matchCategory =
         selectedCategory === 'all' || product.categorySlug === selectedCategory;
       const matchBadge = selectedBadge === 'all' || product.badge === selectedBadge;
+      const matchPrice = matchesPriceRange(product.salePrice, priceRange);
       const matchQuery =
         !normalizedQuery ||
         product.name.toLowerCase().includes(normalizedQuery) ||
         product.categoryName.toLowerCase().includes(normalizedQuery);
-      return matchCategory && matchBadge && matchQuery;
+      return matchCategory && matchBadge && matchPrice && matchQuery;
     });
 
     if (sortBy === 'newest') {
@@ -85,35 +143,177 @@ export function CatalogSection({
     if (sortBy === 'price-desc') {
       return [...matched].sort((a, b) => b.salePrice - a.salePrice);
     }
+    if (sortBy === 'name-asc') {
+      return [...matched].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    }
     return matched;
-  }, [products, selectedCategory, selectedBadge, normalizedQuery, sortBy]);
+  }, [
+    products,
+    selectedCategory,
+    selectedBadge,
+    priceRange,
+    normalizedQuery,
+    sortBy,
+  ]);
 
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const remainingCount = Math.max(0, filteredProducts.length - visibleProducts.length);
 
   const activeCategoryName =
     selectedCategory === 'all'
-      ? 'Tất cả danh mục'
+      ? 'Tất cả sản phẩm'
       : categories.find((c) => c.slug === selectedCategory)?.name ?? 'Danh mục';
 
   const hasActiveFilters =
     selectedCategory !== 'all' ||
     selectedBadge !== 'all' ||
+    priceRange !== 'all' ||
     normalizedQuery.length > 0 ||
     sortBy !== 'default';
 
+  const resetAllFilters = () => {
+    onSelectCategory('all');
+    onSelectBadge('all');
+    setPriceRange('all');
+    setSearchQuery('');
+    setSortBy('default');
+  };
+
+  const renderSidebarContent = () => (
+    <div className="space-y-6">
+      {/* Categories Filter */}
+      <div>
+        <h3 className="font-display text-sm font-bold text-zinc-900 mb-3">
+          Danh mục sản phẩm
+        </h3>
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              onSelectCategory('all');
+              setMobileFiltersOpen(false);
+            }}
+            aria-pressed={selectedCategory === 'all'}
+            className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition-colors ${
+              selectedCategory === 'all'
+                ? 'bg-[#EE4D2D]/10 text-[#EE4D2D] font-semibold'
+                : 'text-zinc-700 hover:bg-zinc-100 font-medium'
+            }`}
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <LayoutGrid className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Tất cả danh mục</span>
+            </span>
+            <span className="text-xs tabular-nums shrink-0 opacity-80">
+              {products.length}
+            </span>
+          </button>
+
+          {categories.map((category) => {
+            const Icon = getCategoryIcon(category.slug);
+            const active = selectedCategory === category.slug;
+            return (
+              <button
+                key={category.slug}
+                type="button"
+                onClick={() => {
+                  onSelectCategory(category.slug);
+                  setMobileFiltersOpen(false);
+                }}
+                aria-pressed={active}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition-colors ${
+                  active
+                    ? 'bg-[#EE4D2D]/10 text-[#EE4D2D] font-semibold'
+                    : 'text-zinc-700 hover:bg-zinc-100 font-medium'
+                }`}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{category.name}</span>
+                </span>
+                <span className="text-xs tabular-nums shrink-0 opacity-80">
+                  {category.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Price Range Filter */}
+      <div className="pt-5 border-t border-zinc-200/80">
+        <h3 className="font-display text-sm font-bold text-zinc-900 mb-3">
+          Khoảng giá
+        </h3>
+        <div className="space-y-1">
+          {PRICE_RANGES.map((range) => {
+            const active = priceRange === range.id;
+            return (
+              <button
+                key={range.id}
+                type="button"
+                onClick={() => {
+                  setPriceRange(range.id);
+                  setMobileFiltersOpen(false);
+                }}
+                aria-pressed={active}
+                className={`w-full px-3 py-2 rounded-xl text-left text-xs sm:text-sm transition-colors ${
+                  active
+                    ? 'bg-zinc-900 text-white font-semibold'
+                    : 'text-zinc-700 hover:bg-zinc-100 font-medium'
+                }`}
+              >
+                {range.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Badge Filter */}
+      <div className="pt-5 border-t border-zinc-200/80">
+        <h3 className="font-display text-sm font-bold text-zinc-900 mb-3">
+          Nhóm ưu đãi
+        </h3>
+        <div className="grid grid-cols-2 gap-2">
+          {BADGE_FILTERS.map((badge) => {
+            const active = selectedBadge === badge.id;
+            return (
+              <button
+                key={badge.id}
+                type="button"
+                onClick={() => {
+                  onSelectBadge(badge.id);
+                  setMobileFiltersOpen(false);
+                }}
+                aria-pressed={active}
+                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-[#EE4D2D] border-[#EE4D2D] text-white font-semibold'
+                    : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-300'
+                }`}
+              >
+                {badge.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <section id="catalog" className="py-10 sm:py-14 bg-white border-t border-zinc-100">
+    <section id="categories" className="py-10 sm:py-14 bg-white">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        {/* Catalog Header + Badge Tabs */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        {/* Section Heading + Mobile Category Strip */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
           <div>
             <h2 className="font-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-zinc-900">
-              Deal hot hôm nay
+              Danh mục &amp; Sản phẩm chọn lọc
             </h2>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-600 tabular-nums">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-zinc-600 tabular-nums">
               <span>
-                {activeCategoryName} · Đang hiển thị {filteredProducts.length} sản phẩm
+                {activeCategoryName} · {filteredProducts.length} sản phẩm
               </span>
               <span className="text-zinc-300" aria-hidden="true">
                 |
@@ -138,160 +338,193 @@ export function CatalogSection({
             </div>
           </div>
 
-          <div
-            role="group"
-            aria-label="Lọc theo nhãn ưu đãi"
-            className="flex items-center gap-1 p-1 bg-zinc-100 rounded-xl self-start md:self-auto overflow-x-auto max-w-full"
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            className="lg:hidden inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 bg-[#F8F8FA] border border-zinc-200 rounded-xl text-xs sm:text-sm font-semibold text-zinc-800 self-start sm:self-auto whitespace-nowrap"
           >
-            {BADGE_FILTERS.map((tab) => {
-              const active = selectedBadge === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => onSelectBadge(tab.id)}
-                  className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D] ${
-                    active
-                      ? 'bg-white text-zinc-900 shadow-xs font-semibold'
-                      : 'text-zinc-600 hover:text-zinc-900'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+            <SlidersHorizontal className="w-4 h-4 text-[#EE4D2D]" aria-hidden="true" />
+            <span>{mobileFiltersOpen ? 'Ẩn bộ lọc' : 'Bộ lọc & Danh mục'}</span>
+          </button>
         </div>
 
-        {/* Search + Sort Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-7">
-          <div className="relative flex-1 max-w-md">
-            <Search
-              className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm sản phẩm theo tên hoặc danh mục..."
-              aria-label="Tìm kiếm sản phẩm"
-              className="w-full min-h-[42px] pl-10 pr-9 py-2 text-sm bg-[#F7F7F8] border border-zinc-200/90 rounded-xl text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:border-[#EE4D2D] focus:outline-none transition-colors"
-            />
-            {searchQuery && (
+        {/* Mobile Quick Category Horizontal Strip */}
+        <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-4">
+          <button
+            type="button"
+            onClick={() => onSelectCategory('all')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
+              selectedCategory === 'all'
+                ? 'bg-[#EE4D2D] border-[#EE4D2D] text-white'
+                : 'bg-[#F8F8FA] border-zinc-200 text-zinc-700'
+            }`}
+          >
+            Tất cả ({products.length})
+          </button>
+          {categories.map((category) => {
+            const active = selectedCategory === category.slug;
+            return (
               <button
+                key={category.slug}
                 type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-700 rounded-md"
+                onClick={() => onSelectCategory(category.slug)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'bg-[#EE4D2D] border-[#EE4D2D] text-white'
+                    : 'bg-[#F8F8FA] border-zinc-200 text-zinc-700'
+                }`}
               >
-                <X className="w-4 h-4" aria-hidden="true" />
+                {category.name} ({category.count})
               </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectCategory('all');
-                  onSelectBadge('all');
-                  setSearchQuery('');
-                  setSortBy('default');
-                }}
-                className="px-3.5 py-2 min-h-[42px] text-xs sm:text-sm font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200/80 rounded-xl transition-colors whitespace-nowrap shrink-0"
-              >
-                Xóa bộ lọc
-              </button>
-            )}
-
-            <label htmlFor="catalog-sort" className="sr-only">
-              Sắp xếp sản phẩm
-            </label>
-            <select
-              id="catalog-sort"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="min-h-[42px] px-3.5 py-2 text-sm bg-[#F7F7F8] border border-zinc-200/90 rounded-xl text-zinc-800 font-medium focus:bg-white focus:border-[#EE4D2D] focus:outline-none transition-colors"
-            >
-              <option value="default">Sắp xếp: Đề xuất nổi bật</option>
-              <option value="newest">Mới thêm gần đây</option>
-              <option value="best-selling">Bán chạy nhất</option>
-              <option value="price-asc">Giá thấp đến cao</option>
-              <option value="price-desc">Giá cao đến thấp</option>
-            </select>
-          </div>
+            );
+          })}
         </div>
 
-        {/* Non-blocking Sync Notice */}
-        {error && (
-          <div
-            role="status"
-            className="mb-6 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900"
-          >
-            {error}
+        {/* Mobile Expandable Filter Panel */}
+        {mobileFiltersOpen && (
+          <div className="lg:hidden mb-6 p-4 bg-[#F8F8FA] border border-zinc-200/90 rounded-2xl">
+            {renderSidebarContent()}
           </div>
         )}
 
-        {/* Loading Skeleton */}
-        {loading && products.length === 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden animate-pulse"
-              >
-                <div className="aspect-square w-full bg-zinc-200" />
-                <div className="p-5 space-y-3">
-                  <div className="h-3 w-1/2 bg-zinc-200 rounded" />
-                  <div className="h-5 w-full bg-zinc-200 rounded" />
-                  <div className="h-5 w-3/4 bg-zinc-200 rounded" />
-                  <div className="pt-3 border-t border-zinc-100 h-8 w-1/3 bg-zinc-200 rounded" />
-                  <div className="h-11 w-full bg-zinc-200 rounded-xl" />
-                </div>
+        {/* Storefront Two-Column Workspace: Left Sidebar + Right Product Grid */}
+        <div id="catalog" className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          {/* Desktop Sidebar Filter */}
+          <aside
+            aria-label="Bộ lọc sản phẩm"
+            className="hidden lg:block lg:col-span-3 bg-[#F8F8FA] border border-zinc-200/80 rounded-2xl p-5 sticky top-20"
+          >
+            {renderSidebarContent()}
+          </aside>
+
+          {/* Main Product Catalog Column */}
+          <div className="lg:col-span-9 min-w-0">
+            {/* Search + Sort Bar */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
+              <div className="relative flex-1">
+                <Search
+                  className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm sản phẩm theo tên hoặc ngành hàng..."
+                  aria-label="Tìm kiếm sản phẩm"
+                  className="w-full min-h-[42px] pl-10 pr-9 py-2 text-sm bg-[#F8F8FA] border border-zinc-200/90 rounded-xl text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:border-[#EE4D2D] focus:outline-none transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Xóa từ khóa tìm kiếm"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-700 rounded-md"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
               </div>
-            ))}
-          </div>
-        ) : visibleProducts.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {visibleProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
+
+              <div className="flex items-center gap-2.5">
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="px-3.5 py-2 min-h-[42px] text-xs sm:text-sm font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200/80 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Xóa lọc
+                  </button>
+                )}
+
+                <label htmlFor="catalog-sort" className="sr-only">
+                  Sắp xếp sản phẩm
+                </label>
+                <select
+                  id="catalog-sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  className="min-h-[42px] px-3.5 py-2 text-xs sm:text-sm bg-[#F8F8FA] border border-zinc-200/90 rounded-xl text-zinc-800 font-medium focus:bg-white focus:border-[#EE4D2D] focus:outline-none transition-colors"
+                >
+                  <option value="default">Sắp xếp: Đề xuất nổi bật</option>
+                  <option value="newest">Mới thêm gần đây</option>
+                  <option value="best-selling">Bán chạy nhất</option>
+                  <option value="price-asc">Giá thấp đến cao</option>
+                  <option value="price-desc">Giá cao đến thấp</option>
+                  <option value="name-asc">Tên sản phẩm A – Z</option>
+                </select>
+              </div>
             </div>
 
-            {remainingCount > 0 && (
-              <div className="mt-10 flex flex-col items-center gap-2">
+            {/* Non-blocking Sync Notice */}
+            {error && (
+              <div
+                role="status"
+                className="mb-6 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900"
+              >
+                {error}
+              </div>
+            )}
+
+            {/* Loading Skeleton */}
+            {loading && products.length === 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden animate-pulse"
+                  >
+                    <div className="aspect-square w-full bg-zinc-200" />
+                    <div className="p-4 space-y-2.5">
+                      <div className="h-3 w-1/2 bg-zinc-200 rounded" />
+                      <div className="h-4 w-full bg-zinc-200 rounded" />
+                      <div className="h-4 w-3/4 bg-zinc-200 rounded" />
+                      <div className="pt-2 border-t border-zinc-100 h-7 w-1/2 bg-zinc-200 rounded" />
+                      <div className="h-10 w-full bg-zinc-200 rounded-xl" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : visibleProducts.length > 0 ? (
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
+                  {visibleProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onSelectProduct={onSelectProduct}
+                    />
+                  ))}
+                </div>
+
+                {remainingCount > 0 && (
+                  <div className="mt-9 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                      className="min-h-[46px] px-7 py-3 bg-zinc-900 hover:bg-[#EE4D2D] text-white text-sm sm:text-base font-semibold rounded-xl transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+                    >
+                      Xem thêm {Math.min(PAGE_SIZE, remainingCount)} sản phẩm (còn {remainingCount})
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="bg-[#F8F8FA] border border-zinc-200/80 rounded-2xl p-10 text-center">
+                <p className="text-base font-medium text-zinc-800">
+                  Không có sản phẩm phù hợp với bộ lọc hiện tại.
+                </p>
                 <button
                   type="button"
-                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  className="min-h-[46px] px-7 py-3 bg-zinc-900 hover:bg-[#EE4D2D] text-white text-sm sm:text-base font-semibold rounded-xl transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+                  onClick={resetAllFilters}
+                  className="mt-4 px-5 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors"
                 >
-                  Xem thêm {Math.min(PAGE_SIZE, remainingCount)} sản phẩm (còn {remainingCount})
+                  Xem tất cả sản phẩm
                 </button>
               </div>
             )}
-          </>
-        ) : (
-          <div className="bg-[#F7F7F8] border border-zinc-200/80 rounded-2xl p-10 text-center">
-            <p className="text-base font-medium text-zinc-800">
-              Không có sản phẩm phù hợp với bộ lọc hiện tại.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                onSelectCategory('all');
-                onSelectBadge('all');
-                setSearchQuery('');
-                setSortBy('default');
-              }}
-              className="mt-4 px-5 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors"
-            >
-              Xem tất cả sản phẩm
-            </button>
           </div>
-        )}
+        </div>
       </div>
     </section>
   );

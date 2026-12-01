@@ -1,16 +1,37 @@
 import { ArrowUpRight } from 'lucide-react';
-import { SITE_CONFIG, SOCIAL_LINKS } from '../data/affiliateCatalog';
+import { CategorySummary, SITE_CONFIG, SOCIAL_LINKS } from '../data/affiliateCatalog';
 
-export function Footer() {
+interface FooterProps {
+  categories: CategorySummary[];
+  onSelectCategory: (categorySlug: string) => void;
+  onNavigateHome: (sectionId?: string) => void;
+}
+
+export function Footer({
+  categories,
+  onSelectCategory,
+  onNavigateHome,
+}: FooterProps) {
   const currentYear = new Date().getFullYear();
+  const topCategories = categories.slice(0, 4);
+
+  const handleCategoryClick = (slug: string) => {
+    onSelectCategory(slug);
+    onNavigateHome('catalog');
+  };
 
   return (
-    <footer className="bg-white py-10 sm:py-12">
+    <footer className="bg-white py-10 sm:py-12 border-t border-zinc-200/80">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-8 border-b border-zinc-200/80">
-          <div className="max-w-lg">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-zinc-200/80">
+          <div className="md:col-span-5">
             <a
-              href="#top"
+              href="/#top"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigateHome('top');
+              }}
               className="font-display text-lg font-bold tracking-tight text-zinc-900"
             >
               {SITE_CONFIG.brandPrefix}{' '}
@@ -24,11 +45,31 @@ export function Footer() {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+          {topCategories.length > 0 && (
+            <div className="md:col-span-4">
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                Ngành hàng nổi bật
+              </span>
+              <div className="mt-3 flex flex-col gap-2">
+                {topCategories.map((cat) => (
+                  <button
+                    key={cat.slug}
+                    type="button"
+                    onClick={() => handleCategoryClick(cat.slug)}
+                    className="text-left text-sm text-zinc-600 hover:text-[#EE4D2D] transition-colors truncate"
+                  >
+                    {cat.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="md:col-span-3 md:text-right">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
               Kết nối
             </span>
-            <div className="flex flex-wrap items-center gap-5">
+            <div className="mt-3 flex flex-wrap md:justify-end items-center gap-5">
               {SOCIAL_LINKS.map((social) => (
                 <a
                   key={social.label}

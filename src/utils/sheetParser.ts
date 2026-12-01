@@ -3,6 +3,7 @@ export type ProductBadge = 'Deal hot' | 'Bán chạy' | 'Giảm sâu';
 export interface ProductItem {
   id: string;
   sku: string;
+  slug: string;
   name: string;
   categoryName: string;
   categorySlug: string;
@@ -15,6 +16,7 @@ export interface ProductItem {
   shopLabel: string;
   affiliateUrl: string;
   image: string;
+  description?: string;
 }
 
 export interface CategorySummary {
@@ -247,6 +249,7 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
   const colLink = findCol('link affiliate', 'link', 'url');
   const colImage = findCol('anh san pham', 'hinh anh', 'anh', 'image', 'hinh');
   const colBadge = findCol('nhan', 'tag', 'badge');
+  const colDescription = findCol('mo ta san pham', 'mo ta', 'chi tiet', 'ghi chu', 'description');
   const colDup = findCol('loc trung');
 
   const seenUrlsByCategory = new Set<string>();
@@ -270,6 +273,7 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
     const rawImage = (colImage >= 0 ? row[colImage] : row[5] || '').trim();
     const image = rawImage.startsWith('http') || rawImage.startsWith('/') ? rawImage : '';
     const explicitBadge = colBadge >= 0 ? row[colBadge] : undefined;
+    const description = colDescription >= 0 ? (row[colDescription] || '').trim() : '';
     const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
 
     if (!name || !affiliateUrl || !affiliateUrl.startsWith('http')) continue;
@@ -285,9 +289,14 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
     const originalPrice = rawOriginalPrice ? parseVndNumber(rawOriginalPrice) : undefined;
     const { count: soldCountNumber, label: soldCountLabel } = parseSoldCount(rawSold);
 
+    const sku = `HBB-${String(i).padStart(4, '0')}`;
+    const baseSlug = slugifyCategory(name).slice(0, 72) || 'san-pham';
+    const slug = `${baseSlug}-${sku.toLowerCase()}`;
+
     products.push({
       id: `sheet-row-${i}`,
-      sku: `HBB-${String(i).padStart(4, '0')}`,
+      sku,
+      slug,
       name,
       categoryName,
       categorySlug,
@@ -302,6 +311,7 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
         : 'Shopee Uy Tín',
       affiliateUrl,
       image,
+      description: description || undefined,
     });
   }
 

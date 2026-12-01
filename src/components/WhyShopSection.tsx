@@ -4,7 +4,7 @@ export function WhyShopSection() {
   return (
     <section
       id="why-us"
-      className="py-12 sm:py-16 bg-[#F7F7F8] border-y border-zinc-200/70"
+      className="py-12 sm:py-16 bg-[#F8F8FA] border-t border-zinc-200/70"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="max-w-2xl mb-8 sm:mb-10">
