@@ -207,6 +207,7 @@ export function HeroSection({ products, loading }: HeroSectionProps) {
                       href={activeProduct.affiliateUrl}
                       target="_blank"
                       rel="noopener noreferrer sponsored"
+                      onClick={() => window.gtag_report_conversion?.()}
                       className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 bg-zinc-900 hover:bg-[#EE4D2D] text-white text-sm font-semibold rounded-xl transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
                     >
                       <span>Mua Ngay</span>

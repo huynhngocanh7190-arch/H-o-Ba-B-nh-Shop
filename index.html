@@ -7,6 +7,24 @@
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
     </script>
+    <!-- Event snippet for Lượt mua hàng conversion page -->
+    <script>
+      function gtag_report_conversion(url) {
+        var callback = function () {
+          if (typeof(url) != 'undefined') {
+            window.location = url;
+          }
+        };
+        gtag('event', 'conversion', {
+            'send_to': 'AW-18606228761/dkt6CObg9sIdEJmKkqhF',
+            'value': 1.0,
+            'currency': 'VND',
+            'transaction_id': '',
+            'event_callback': callback
+        });
+        return false;
+      }
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="hcj2snPy7YP2A7gcBcvp20EuqevOWvBV0hRv0ljRoBo" />

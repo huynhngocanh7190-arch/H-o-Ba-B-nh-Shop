@@ -96,6 +96,7 @@ export function ProductCard({ product }: ProductCardProps) {
             href={product.affiliateUrl}
             target="_blank"
             rel="noopener noreferrer sponsored"
+            onClick={() => window.gtag_report_conversion?.()}
             aria-label={`Mua ngay ${product.name} trên Shopee (mở tab mới)`}
             className="mt-4 w-full min-h-[46px] px-5 py-3 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-sm sm:text-base rounded-xl flex items-center justify-center gap-2 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
           >

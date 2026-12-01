@@ -28,7 +28,9 @@ const ENV_SHEET_URL =
  * Dán link Google Sheets đã xuất bản lên web của bạn vào đây (hoặc cấu hình biến môi trường
  * `VITE_SHEET_URL` trên Vercel) để toàn bộ người truy cập luôn nhận dữ liệu mới nhất.
  */
-export const PUBLISHED_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1YdIEZTTSlj6pnxOXGDqWnHgMIxefh6sGufqwCAm8t0E/edit?gid=0#gid=0" || '';
+export const PUBLISHED_SHEET_CSV_URL =
+  ENV_SHEET_URL ||
+  'https://docs.google.com/spreadsheets/d/1YdIEZTTSlj6pnxOXGDqWnHgMIxefh6sGufqwCAm8t0E/edit?gid=0#gid=0';
 
 /**
  * File CSV mặc định đính kèm trong dự án (dùng khi chưa cấu hình link Google Sheets trực tuyến).
