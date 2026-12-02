@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProductBadge, ProductItem } from './data/affiliateCatalog';
-import { buildProductDescription, inferBrand } from './utils/sheetParser';
+import { buildProductDescription, inferBrand, sanitizeMerchantTitle } from './utils/sheetParser';
 import { useSheetCatalog } from './hooks/useSheetCatalog';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -191,7 +191,7 @@ export default function App() {
       const productSchema: Record<string, unknown> = {
         '@context': 'https://schema.org',
         '@type': 'Product',
-        name: activeProduct.name,
+        name: sanitizeMerchantTitle(activeProduct.name),
         sku: activeProduct.sku,
         mpn: activeProduct.sku,
         url: productUrl,
@@ -299,7 +299,7 @@ export default function App() {
           position: index + 1,
           item: {
             '@type': 'Product',
-            name: product.name,
+            name: sanitizeMerchantTitle(product.name),
             sku: product.sku,
             url: productUrl,
             category: product.categoryName,

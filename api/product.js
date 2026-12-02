@@ -89,6 +89,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
         <p><strong>Mã sản phẩm:</strong> ${escapeHtml(product.sku)}</p>
         <p>${escapeHtml(desc)}</p>
         <p><a href="${escapeHtml(product.affiliateUrl)}" rel="noopener noreferrer sponsored">Mua Ngay Trên Shopee</a></p>
+        <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền Shopee (15 ngày)</a></p>
       </article>
       ${relatedHtml}
     </main>

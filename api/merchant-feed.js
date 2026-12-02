@@ -5,6 +5,7 @@ import {
   getOriginFromReq,
   inferBrand,
   loadCatalogProducts,
+  sanitizeMerchantTitle,
 } from './_lib/catalog.js';
 
 function cleanXmlText(value) {
@@ -28,7 +29,7 @@ export default async function handler(req, res) {
     const imageLink = product.image.startsWith('http')
       ? product.image
       : `${origin}${product.image}`;
-    const title = product.name.slice(0, 150);
+    const title = sanitizeMerchantTitle(product.name);
     const description = buildProductDescription(product).slice(0, 5000);
     const brand = inferBrand(product.name);
     const hasDiscount =
@@ -53,8 +54,8 @@ export default async function handler(req, res) {
     }
 
     lines.push(`      <g:brand>${wrapCdata(brand)}</g:brand>`);
+    lines.push(`      <g:mpn>${escapeXml(product.sku)}</g:mpn>`);
     lines.push(`      <g:product_type>${wrapCdata(product.categoryName)}</g:product_type>`);
-    lines.push('      <g:identifier_exists>no</g:identifier_exists>');
     lines.push('    </item>');
     return lines.join('\n');
   });

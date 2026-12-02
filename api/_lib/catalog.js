@@ -240,13 +240,133 @@ export function inferBrand(name) {
   return SITE_NAME;
 }
 
+const PRESERVED_ACRONYMS = new Set([
+  '4G',
+  '5G',
+  'HD',
+  'FHD',
+  '2K',
+  '4K',
+  'LED',
+  'LCD',
+  'USB',
+  'PRO',
+  'MAX',
+  'PLUS',
+  'VIP',
+  'GPS',
+  'ABS',
+  'PC',
+  'PVC',
+  'IP68',
+  'IP67',
+  'IP66',
+  'POC',
+  'OSAKA',
+  'SK8',
+  'ADO',
+  'X5',
+  'C14',
+  'A20',
+  'PS650',
+  'AH18',
+  'R900S',
+  'CCTV',
+  'WIFI',
+  'THK',
+  'DK',
+  'HCM',
+  'COD',
+  'OEM',
+  'LD',
+  'MS',
+  'TH',
+  'UV',
+  'MINI',
+  'GEN',
+  'ULTRA',
+  'SMART',
+  'RAM',
+  'ROM',
+  'GB',
+  'MAH',
+]);
+
+function stripEmojisAndSymbols(text) {
+  return String(text || '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}]/gu, ' ')
+    .replace(/[•●▪▫★☆✦✧❖►▶✔✓✕✖]/g, ' ')
+    .replace(/[【】（）《》「」『』]/g, ' ');
+}
+
+function toNaturalVietnameseCase(text) {
+  const tokens = text.split(/\s+/).filter(Boolean);
+  return tokens
+    .map((token, idx) => {
+      const bare = token.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+      const upperBare = bare.toUpperCase();
+      if (PRESERVED_ACRONYMS.has(upperBare)) {
+        return token.replace(bare, upperBare);
+      }
+      if (/^\d+[A-Za-z]+$/.test(bare) || /^[A-Za-z]+\d+[A-Za-z0-9]*$/.test(bare)) {
+        return token.replace(bare, upperBare);
+      }
+      const lower = token.toLocaleLowerCase('vi-VN');
+      if (idx === 0) {
+        return lower.replace(/\p{L}/u, (c) => c.toLocaleUpperCase('vi-VN'));
+      }
+      return lower;
+    })
+    .join(' ');
+}
+
+export function sanitizeMerchantTitle(rawName) {
+  let title = String(rawName || '')
+    .replace(/[(\（][^)\）]*(?:quà tặng|tặng kèm|freeship|giá tốt|giao nhanh)[^)\）]*[)\）]/gi, ' ')
+    .replace(/\[[^\]]*(?:hỏa tốc|freeship|free ship|tặng|quà|giảm|sale|khuyến mãi|chính hãng|loại tốt|new|hot|sẵn hàng|fullbox|giá tốt|giá rẻ)[^\]]*\]/gi, ' ');
+
+  title = stripEmojisAndSymbols(title)
+    .replace(/\b(?:sẵn hàng|new\s*20\d{2}|freeship|miễn phí vận chuyển|giá tốt|giao nhanh|giá rẻ|siêu rẻ|xả kho|hotrend|hot trend|mua ngay|quà tặng)\b/gi, ' ')
+    .replace(/\|[^|]*(?:giá tốt|giao nhanh|freeship|giá rẻ|mẫu mới)[^|]*/gi, ' ');
+
+  // Clean stray bracket punctuation and repeated separators
+  title = title
+    .replace(/\[\s*1\s*cặp\s*\]/gi, '1 cặp')
+    .replace(/[“”"]/g, '')
+    .replace(/\s*[,;|]+\s*$/g, '')
+    .replace(/^\s*[-–,;|]+\s*/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  // Fix excessive ALL-CAPS titles (> 60% uppercase letters)
+  const letters = title.match(/\p{L}/gu) || [];
+  const upperLetters = title.match(/\p{Lu}/gu) || [];
+  if (letters.length >= 8 && upperLetters.length / letters.length > 0.6) {
+    title = toNaturalVietnameseCase(title);
+  }
+
+  if (!title) {
+    title = String(rawName || 'Sản phẩm Shopee').trim();
+  }
+
+  // Trim cleanly at word boundary within Google's 150-char limit
+  if (title.length > 150) {
+    const sliced = title.slice(0, 149);
+    const lastSpace = sliced.lastIndexOf(' ');
+    title = (lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced).replace(/[,;.\s-]+$/, '');
+  }
+
+  return title;
+}
+
 export function buildProductDescription(product) {
   if (product.description && product.description.trim()) {
-    return product.description.trim();
+    return stripEmojisAndSymbols(product.description.trim()).replace(/\s{2,}/g, ' ').trim();
   }
+  const cleanTitle = sanitizeMerchantTitle(product.name);
   const pricePhrase =
-    product.salePrice > 0 ? `Giá ưu đãi ${product.priceText}` : 'Giá ưu đãi mới nhất trên Shopee';
-  return `${product.name} thuộc danh mục ${product.categoryName} được tuyển chọn tại ${SITE_NAME}. ${pricePhrase} (${product.soldCountLabel}). Cam kết sản phẩm chính hãng, chuyển thẳng tới gian hàng Shopee uy tín để đặt mua nhanh chóng.`;
+    product.salePrice > 0 ? `Giá tham khảo ${product.priceText}` : 'Giá ưu đãi mới nhất trên Shopee';
+  return `${cleanTitle} thuộc danh mục ${product.categoryName} được tổng hợp tại ${SITE_NAME}. ${pricePhrase} (${product.soldCountLabel}). Sản phẩm được liên kết tới gian hàng chính thức trên Shopee Việt Nam với đầy đủ chính sách bảo hành và trả hàng 15 ngày.`;
 }
 
 export function parseSheetCsv(csvText) {
@@ -426,7 +546,7 @@ export function buildProductJsonLd(product, origin) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.name,
+    name: sanitizeMerchantTitle(product.name),
     sku: product.sku,
     mpn: product.sku,
     url: productUrl,
