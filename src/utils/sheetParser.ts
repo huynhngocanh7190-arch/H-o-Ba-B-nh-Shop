@@ -393,6 +393,32 @@ function inferBadge(
   return rowIndex % 2 === 0 ? 'Bán chạy' : 'Giảm sâu';
 }
 
+export function normalizeProductImageUrl(rawImage: string): string {
+  const trimmed = String(rawImage || '').trim();
+  if (!trimmed || (!trimmed.startsWith('http') && !trimmed.startsWith('/'))) {
+    return '';
+  }
+  if (trimmed.startsWith('/')) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.hostname.endsWith('susercontent.com')) {
+      parsed.protocol = 'https:';
+      if (
+        parsed.pathname.startsWith('/file/') &&
+        !/\.(?:jpe?g|png|webp|gif|bmp|tiff)$/i.test(parsed.pathname)
+      ) {
+        parsed.pathname = `${parsed.pathname}.jpg`;
+      }
+    }
+    return parsed.toString();
+  } catch {
+    return trimmed;
+  }
+}
+
 export function parseSheetCsv(csvText: string): ProductItem[] {
   const matrix = parseCsvMatrix(csvText);
   if (matrix.length < 2) return [];
@@ -445,7 +471,7 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
         ? `https://${rawLink}`
         : '';
     const rawImage = (colImage >= 0 ? row[colImage] : row[5] || '').trim();
-    const image = rawImage.startsWith('http') || rawImage.startsWith('/') ? rawImage : '';
+    const image = normalizeProductImageUrl(rawImage);
     const explicitBadge = colBadge >= 0 ? row[colBadge] : undefined;
     const description = colDescription >= 0 ? (row[colDescription] || '').trim() : '';
     const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
