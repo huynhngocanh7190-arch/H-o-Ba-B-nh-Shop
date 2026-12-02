@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProductBadge, ProductItem } from './data/affiliateCatalog';
+import { buildProductDescription, inferBrand } from './utils/sheetParser';
 import { useSheetCatalog } from './hooks/useSheetCatalog';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -9,11 +10,49 @@ import { ProductDetailPage } from './components/ProductDetailPage';
 import { Footer } from './components/Footer';
 
 const DEFAULT_TITLE = 'Hào Ba Bánh Shop – Deal Hot Shopee Chính Hãng Mỗi Ngày';
+const DEFAULT_DESCRIPTION =
+  'Tổng hợp deal hot Shopee chính hãng mỗi ngày tại Hào Ba Bánh Shop. Giá ưu đãi chọn lọc, không tăng giá, mở link Shopee Mall trực tiếp.';
 
 function readSlugFromPathname(): string | null {
   if (typeof window === 'undefined') return null;
   const match = window.location.pathname.match(/^\/san-pham\/([^/]+)\/?$/);
   return match && match[1] ? decodeURIComponent(match[1]) : null;
+}
+
+function upsertHeadMeta(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function upsertCanonical(href: string) {
+  let el = document.head.querySelector('link[rel="canonical"]');
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', 'canonical');
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
+
+function upsertJsonLd(id: string, payload: unknown | null) {
+  const existing = document.getElementById(id);
+  if (!payload) {
+    existing?.remove();
+    return;
+  }
+  let script = existing as HTMLScriptElement | null;
+  if (!script) {
+    script = document.createElement('script');
+    script.id = id;
+    script.type = 'application/ld+json';
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify(payload);
 }
 
 export default function App() {
@@ -53,14 +92,6 @@ export default function App() {
       ) || null
     );
   }, [activeProductSlug, products]);
-
-  useEffect(() => {
-    if (activeProduct) {
-      document.title = `${activeProduct.name} | Hào Ba Bánh Shop`;
-    } else {
-      document.title = DEFAULT_TITLE;
-    }
-  }, [activeProduct]);
 
   const handleSelectProduct = useCallback((product: ProductItem) => {
     const nextPath = `/san-pham/${product.slug}`;
@@ -105,42 +136,152 @@ export default function App() {
     [handleNavigateHome],
   );
 
-  const productSchemaJson = useMemo(() => {
-    const itemsToInclude = activeProduct ? [activeProduct] : products.slice(0, 20);
-    const schemaItems = itemsToInclude.map((product, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      item: {
-        '@type': 'Product',
-        name: product.name,
-        sku: product.sku,
-        category: product.categoryName,
-        image: product.image || undefined,
-        description: product.description || undefined,
-        offers: {
-          '@type': 'Offer',
-          url: product.affiliateUrl,
-          priceCurrency: 'VND',
-          price: product.salePrice > 0 ? product.salePrice : undefined,
-          availability: 'https://schema.org/InStock',
-          itemCondition: 'https://schema.org/NewCondition',
-        },
-      },
-    }));
+  useEffect(() => {
+    const origin = window.location.origin;
+    const priceValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
 
-    return JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'ItemList',
-      name: activeProduct
-        ? activeProduct.name
-        : 'Hào Ba Bánh Shop – Deal Hot Shopee Chính Hãng',
-      itemListElement: schemaItems,
-    });
+    if (activeProduct) {
+      const productUrl = `${origin}/san-pham/${activeProduct.slug}`;
+      const title = `${activeProduct.name} | Hào Ba Bánh Shop`;
+      const fullDesc = buildProductDescription(activeProduct);
+      const metaDesc =
+        fullDesc.length > 158 ? `${fullDesc.slice(0, 155).trimEnd()}...` : fullDesc;
+
+      document.title = title;
+      upsertCanonical(productUrl);
+      upsertHeadMeta('name', 'description', metaDesc);
+      upsertHeadMeta('property', 'og:type', 'product');
+      upsertHeadMeta('property', 'og:title', title);
+      upsertHeadMeta('property', 'og:description', metaDesc);
+      upsertHeadMeta('property', 'og:url', productUrl);
+      if (activeProduct.image) {
+        const absImg = activeProduct.image.startsWith('http')
+          ? activeProduct.image
+          : `${origin}${activeProduct.image}`;
+        upsertHeadMeta('property', 'og:image', absImg);
+      }
+
+      const productSchema: Record<string, unknown> = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: activeProduct.name,
+        sku: activeProduct.sku,
+        mpn: activeProduct.sku,
+        url: productUrl,
+        category: activeProduct.categoryName,
+        description: fullDesc,
+        brand: {
+          '@type': 'Brand',
+          name: inferBrand(activeProduct.name),
+        },
+      };
+
+      if (activeProduct.image) {
+        productSchema.image = [
+          activeProduct.image.startsWith('http')
+            ? activeProduct.image
+            : `${origin}${activeProduct.image}`,
+        ];
+      }
+
+      if (activeProduct.salePrice > 0) {
+        productSchema.offers = {
+          '@type': 'Offer',
+          url: productUrl,
+          priceCurrency: 'VND',
+          price: String(activeProduct.salePrice),
+          priceValidUntil,
+          itemCondition: 'https://schema.org/NewCondition',
+          availability: 'https://schema.org/InStock',
+          seller: {
+            '@type': 'Organization',
+            name: 'Hào Ba Bánh Shop',
+          },
+        };
+      }
+
+      upsertJsonLd('product-jsonld', productSchema);
+      upsertJsonLd('breadcrumb-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Trang chủ',
+            item: `${origin}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: activeProduct.categoryName,
+            item: `${origin}/#catalog`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: activeProduct.name,
+            item: productUrl,
+          },
+        ],
+      });
+    } else {
+      const homeUrl = `${origin}/`;
+      document.title = DEFAULT_TITLE;
+      upsertCanonical(homeUrl);
+      upsertHeadMeta('name', 'description', DEFAULT_DESCRIPTION);
+      upsertHeadMeta('property', 'og:type', 'website');
+      upsertHeadMeta('property', 'og:title', DEFAULT_TITLE);
+      upsertHeadMeta('property', 'og:description', DEFAULT_DESCRIPTION);
+      upsertHeadMeta('property', 'og:url', homeUrl);
+
+      const schemaItems = products.slice(0, 20).map((product, index) => {
+        const productUrl = `${origin}/san-pham/${product.slug}`;
+        return {
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'Product',
+            name: product.name,
+            sku: product.sku,
+            url: productUrl,
+            category: product.categoryName,
+            image: product.image ? [product.image] : undefined,
+            description: buildProductDescription(product),
+            brand: {
+              '@type': 'Brand',
+              name: inferBrand(product.name),
+            },
+            offers:
+              product.salePrice > 0
+                ? {
+                    '@type': 'Offer',
+                    url: productUrl,
+                    priceCurrency: 'VND',
+                    price: String(product.salePrice),
+                    priceValidUntil,
+                    availability: 'https://schema.org/InStock',
+                    itemCondition: 'https://schema.org/NewCondition',
+                  }
+                : undefined,
+          },
+        };
+      });
+
+      upsertJsonLd('product-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Hào Ba Bánh Shop – Deal Hot Shopee Chính Hãng',
+        itemListElement: schemaItems,
+      });
+      upsertJsonLd('breadcrumb-jsonld', null);
+    }
   }, [activeProduct, products]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900">
-      <script type="application/ld+json">{productSchemaJson}</script>
       <Navbar onNavigateHome={handleNavigateHome} />
       <main className="flex-1">
         {activeProductSlug ? (

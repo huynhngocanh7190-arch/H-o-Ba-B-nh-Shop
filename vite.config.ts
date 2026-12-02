@@ -1,8 +1,15 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 import {defineConfig} from 'vite';
+import {
+  DEFAULT_ORIGIN,
+  SITE_NAME,
+  buildProductJsonLd,
+  escapeHtml,
+  loadCatalogProducts,
+} from './api/_lib/catalog.js';
 
 export default defineConfig(() => {
   return {
@@ -24,6 +31,73 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
+      },
+      // Enriches dist/index.html with initial crawlable product links & Schema.org ItemList
+      // so Googlebot / Merchant Center discovers /san-pham/<slug> pages on initial HTML load.
+      {
+        name: 'prerender-home-seo',
+        apply: 'build',
+        async closeBundle(error?: Error): Promise<void> {
+          if (error) return;
+          const distIndex = path.resolve(import.meta.dirname, 'dist', 'index.html');
+          if (!fs.existsSync(distIndex)) return;
+
+          try {
+            const {products} = await loadCatalogProducts({timeoutMs: 3500});
+            if (!products || products.length === 0) return;
+
+            let html = fs.readFileSync(distIndex, 'utf8');
+            const origin = (process.env.VITE_SITE_URL || DEFAULT_ORIGIN).replace(/\/$/, '');
+
+            const itemListJsonLd = JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'ItemList',
+              name: `${SITE_NAME} – Deal Hot Shopee Chính Hãng`,
+              numberOfItems: products.length,
+              itemListElement: products.slice(0, 40).map((product, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                item: buildProductJsonLd(product, origin),
+              })),
+            });
+
+            const productLinksHtml = products
+              .slice(0, 120)
+              .map(
+                (p) =>
+                  `<li><a href="/san-pham/${escapeHtml(p.slug)}">${escapeHtml(p.name)} — ${escapeHtml(p.priceText)}</a></li>`,
+              )
+              .join('\n          ');
+
+            const prerenderRoot = `<div id="root">
+    <main style="max-width:1120px;margin:0 auto;padding:24px 16px;font-family:sans-serif">
+      <h1>${escapeHtml(SITE_NAME)} – Deal Hot Shopee Chính Hãng Mỗi Ngày</h1>
+      <p>Tổng hợp sản phẩm chính hãng giá ưu đãi từ Shopee, cập nhật liên tục hằng ngày.</p>
+      <ul>
+        ${productLinksHtml}
+      </ul>
+    </main>
+  </div><!--ssr-root-end-->`;
+
+            html = html
+              .replace(
+                /<link\s+rel="canonical"[^>]*>/i,
+                '',
+              )
+              .replace(
+                /<\/head>/i,
+                `    <link rel="canonical" href="${escapeHtml(origin)}/" />\n    <script id="product-jsonld" type="application/ld+json">${itemListJsonLd}</script>\n  </head>`,
+              )
+              .replace(
+                /<div\s+id="root"><\/div>(?:<!--ssr-root-end-->)?/i,
+                prerenderRoot,
+              );
+
+            fs.writeFileSync(distIndex, html, 'utf8');
+          } catch {
+            // Do not fail Vite build if network is unavailable
           }
         },
       },

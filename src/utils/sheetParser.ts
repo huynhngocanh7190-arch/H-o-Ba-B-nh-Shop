@@ -195,6 +195,63 @@ function normalizeHeaderKey(header: string): string {
     .toLowerCase();
 }
 
+const KNOWN_BRANDS = [
+  'OSAKA',
+  'G-Force',
+  'ADO',
+  'Thống Nhất',
+  'Xaming',
+  'MILESCO',
+  'CALIFORNIA',
+  'POSEIDON',
+  'Việt Nhật',
+  'Mingu',
+  'Big Leizhou',
+  'GICYLEX',
+  'QUANTUM',
+  'Asama',
+  'DK Bike',
+  'NewBer',
+  'MoKa',
+  'Xiaomi',
+  'Baseus',
+  'Anker',
+  'Ugreen',
+  'Philips',
+  'Lock&Lock',
+  'Sunhouse',
+  'Elmich',
+  'HJC',
+  'Royal',
+  'Andes',
+  'Nón Sơn',
+  'KYT',
+  'Yohe',
+  'LS2',
+  'AGU',
+];
+
+export function inferBrand(name: string): string {
+  const lower = name.toLowerCase();
+  for (const brand of KNOWN_BRANDS) {
+    if (lower.includes(brand.toLowerCase())) {
+      return brand;
+    }
+  }
+  return 'Hào Ba Bánh Shop';
+}
+
+export function buildProductDescription(product: ProductItem): string {
+  if (product.description && product.description.trim()) {
+    return product.description.trim();
+  }
+  const pricePhrase =
+    product.salePrice > 0
+      ? `Giá ưu đãi ${product.priceText}`
+      : 'Giá ưu đãi mới nhất trên Shopee';
+  return `${product.name} thuộc danh mục ${product.categoryName} được tuyển chọn tại Hào Ba Bánh Shop. ${pricePhrase} (${product.soldCountLabel}). Cam kết sản phẩm chính hãng, chuyển thẳng tới gian hàng Shopee uy tín để đặt mua nhanh chóng.`;
+}
+
 function inferBadge(
   explicitBadge: string | undefined,
   soldCount: number,

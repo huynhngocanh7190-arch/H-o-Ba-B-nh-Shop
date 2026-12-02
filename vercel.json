@@ -3,9 +3,43 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/product.js": {
+      "includeFiles": "{dist/index.html,public/assets/aistudio/**}"
+    },
+    "api/sitemap.js": {
+      "includeFiles": "public/assets/aistudio/**"
+    },
+    "api/merchant-feed.js": {
+      "includeFiles": "public/assets/aistudio/**"
+    },
+    "api/sheet.js": {
+      "includeFiles": "public/assets/aistudio/**"
+    }
+  },
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|favicon\\.svg).*)",
+      "source": "/robots.txt",
+      "destination": "/api/robots"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/merchant-feed.xml",
+      "destination": "/api/merchant-feed"
+    },
+    {
+      "source": "/san-pham/:slug",
+      "destination": "/api/product?slug=:slug"
+    },
+    {
+      "source": "/san-pham/:slug/",
+      "destination": "/api/product?slug=:slug"
+    },
+    {
+      "source": "/((?!api/|assets/|favicon\\.svg|robots\\.txt|sitemap\\.xml|merchant-feed\\.xml).*)",
       "destination": "/index.html"
     }
   ],

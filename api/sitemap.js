@@ -1,0 +1,58 @@
+import { escapeXml, getOriginFromReq, loadCatalogProducts } from './_lib/catalog.js';
+
+export default async function handler(req, res) {
+  const origin = getOriginFromReq(req);
+  const { products } = await loadCatalogProducts({ timeoutMs: 8000 });
+  const today = new Date().toISOString().slice(0, 10);
+
+  const urlEntries = [
+    [
+      '  <url>',
+      `    <loc>${escapeXml(origin)}/</loc>`,
+      `    <lastmod>${today}</lastmod>`,
+      '    <changefreq>daily</changefreq>',
+      '    <priority>1.0</priority>',
+      '  </url>',
+    ].join('\n'),
+  ];
+
+  for (const product of products) {
+    const productUrl = `${origin}/san-pham/${product.slug}`;
+    const imageUrl = product.image
+      ? product.image.startsWith('http')
+        ? product.image
+        : `${origin}${product.image}`
+      : '';
+
+    const parts = [
+      '  <url>',
+      `    <loc>${escapeXml(productUrl)}</loc>`,
+      `    <lastmod>${today}</lastmod>`,
+      '    <changefreq>daily</changefreq>',
+      '    <priority>0.9</priority>',
+    ];
+
+    if (imageUrl) {
+      parts.push('    <image:image>');
+      parts.push(`      <image:loc>${escapeXml(imageUrl)}</image:loc>`);
+      parts.push(`      <image:title>${escapeXml(product.name.slice(0, 150))}</image:title>`);
+      parts.push('    </image:image>');
+    }
+
+    parts.push('  </url>');
+    urlEntries.push(parts.join('\n'));
+  }
+
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...urlEntries,
+    '</urlset>',
+    '',
+  ].join('\n');
+
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+  res.end(xml);
+}
