@@ -20,6 +20,7 @@ interface ProductDetailPageProps {
   allProducts: ProductItem[];
   onBackToList: (categorySlug?: string) => void;
   onSelectProduct: (product: ProductItem) => void;
+  onOpenReturnPolicy?: () => void;
 }
 
 const BADGE_STYLES: Record<ProductBadge, string> = {
@@ -41,6 +42,7 @@ export function ProductDetailPage({
   allProducts,
   onBackToList,
   onSelectProduct,
+  onOpenReturnPolicy,
 }: ProductDetailPageProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -192,6 +194,24 @@ export function ProductDetailPage({
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
                 <span>Không tăng giá, áp dụng đầy đủ mã giảm giá &amp; Freeship trên Shopee</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
+                <span>
+                  Hỗ trợ trả hàng/hoàn tiền 15 ngày theo quy định Shopee{' '}
+                  <a
+                    href="/chinh-sach-tra-hang-hoan-tien"
+                    onClick={(e) => {
+                      if (!onOpenReturnPolicy) return;
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      onOpenReturnPolicy();
+                    }}
+                    className="font-semibold text-[#EE4D2D] hover:underline"
+                  >
+                    (Xem chi tiết)
+                  </a>
+                </span>
               </div>
             </div>
 

@@ -5,12 +5,14 @@ interface FooterProps {
   categories: CategorySummary[];
   onSelectCategory: (categorySlug: string) => void;
   onNavigateHome: (sectionId?: string) => void;
+  onOpenReturnPolicy: () => void;
 }
 
 export function Footer({
   categories,
   onSelectCategory,
   onNavigateHome,
+  onOpenReturnPolicy,
 }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const topCategories = categories.slice(0, 4);
@@ -18,6 +20,12 @@ export function Footer({
   const handleCategoryClick = (slug: string) => {
     onSelectCategory(slug);
     onNavigateHome('catalog');
+  };
+
+  const handleReturnPolicyClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onOpenReturnPolicy();
   };
 
   return (
@@ -67,21 +75,30 @@ export function Footer({
 
           <div className="md:col-span-3 md:text-right">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Kết nối
+              Hỗ trợ &amp; Kết nối
             </span>
-            <div className="mt-3 flex flex-wrap md:justify-end items-center gap-5">
-              {SOCIAL_LINKS.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors whitespace-nowrap"
-                >
-                  <span>{social.label}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              ))}
+            <div className="mt-3 flex flex-col md:items-end gap-2">
+              <a
+                href="/chinh-sach-tra-hang-hoan-tien"
+                onClick={handleReturnPolicyClick}
+                className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+              >
+                Chính sách trả hàng &amp; hoàn tiền
+              </a>
+              <div className="flex flex-wrap md:justify-end items-center gap-5 pt-1">
+                {SOCIAL_LINKS.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors whitespace-nowrap"
+                  >
+                    <span>{social.label}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </div>

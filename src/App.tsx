@@ -7,16 +7,33 @@ import { HeroSection } from './components/HeroSection';
 import { CatalogSection } from './components/CatalogSection';
 import { WhyShopSection } from './components/WhyShopSection';
 import { ProductDetailPage } from './components/ProductDetailPage';
+import { ReturnPolicyPage } from './components/ReturnPolicyPage';
 import { Footer } from './components/Footer';
 
 const DEFAULT_TITLE = 'Hào Ba Bánh Shop – Deal Hot Shopee Chính Hãng Mỗi Ngày';
 const DEFAULT_DESCRIPTION =
   'Tổng hợp deal hot Shopee chính hãng mỗi ngày tại Hào Ba Bánh Shop. Giá ưu đãi chọn lọc, không tăng giá, mở link Shopee Mall trực tiếp.';
+const RETURN_POLICY_PATH = '/chinh-sach-tra-hang-hoan-tien';
+const RETURN_POLICY_TITLE = 'Chính sách Trả hàng & Hoàn tiền Shopee | Hào Ba Bánh Shop';
+const RETURN_POLICY_DESCRIPTION =
+  'Cẩm nang Trả hàng và Hoàn tiền Shopee trong 15 ngày: điều kiện đổi ý, quy trình quay video mở hộp, miễn phí vận chuyển trả hàng và thời gian nhận lại tiền.';
 
-function readSlugFromPathname(): string | null {
-  if (typeof window === 'undefined') return null;
-  const match = window.location.pathname.match(/^\/san-pham\/([^/]+)\/?$/);
-  return match && match[1] ? decodeURIComponent(match[1]) : null;
+type ActiveRoute =
+  | { view: 'home' }
+  | { view: 'return-policy' }
+  | { view: 'product'; slug: string };
+
+function readRouteFromPathname(): ActiveRoute {
+  if (typeof window === 'undefined') return { view: 'home' };
+  const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (cleanPath === RETURN_POLICY_PATH) {
+    return { view: 'return-policy' };
+  }
+  const match = cleanPath.match(/^\/san-pham\/([^/]+)$/);
+  if (match && match[1]) {
+    return { view: 'product', slug: decodeURIComponent(match[1]) };
+  }
+  return { view: 'home' };
 }
 
 function upsertHeadMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -69,17 +86,17 @@ export default function App() {
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedBadge, setSelectedBadge] = useState<ProductBadge | 'all'>('all');
-  const [activeProductSlug, setActiveProductSlug] = useState<string | null>(
-    readSlugFromPathname,
-  );
+  const [route, setRoute] = useState<ActiveRoute>(readRouteFromPathname);
 
   useEffect(() => {
     const handlePopState = () => {
-      setActiveProductSlug(readSlugFromPathname());
+      setRoute(readRouteFromPathname());
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  const activeProductSlug = route.view === 'product' ? route.slug : null;
 
   const activeProduct = useMemo(() => {
     if (!activeProductSlug) return null;
@@ -98,7 +115,15 @@ export default function App() {
     if (window.location.pathname !== nextPath) {
       window.history.pushState({ slug: product.slug }, '', nextPath);
     }
-    setActiveProductSlug(product.slug);
+    setRoute({ view: 'product', slug: product.slug });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenReturnPolicy = useCallback(() => {
+    if (window.location.pathname !== RETURN_POLICY_PATH) {
+      window.history.pushState({}, '', RETURN_POLICY_PATH);
+    }
+    setRoute({ view: 'return-policy' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -106,7 +131,7 @@ export default function App() {
     if (window.location.pathname !== '/') {
       window.history.pushState({}, '', sectionId ? `/#${sectionId}` : '/');
     }
-    setActiveProductSlug(null);
+    setRoute({ view: 'home' });
 
     if (sectionId) {
       window.requestAnimationFrame(() => {
@@ -227,6 +252,36 @@ export default function App() {
           },
         ],
       });
+    } else if (route.view === 'return-policy') {
+      const policyUrl = `${origin}${RETURN_POLICY_PATH}`;
+      document.title = RETURN_POLICY_TITLE;
+      upsertCanonical(policyUrl);
+      upsertHeadMeta('name', 'description', RETURN_POLICY_DESCRIPTION);
+      upsertHeadMeta('property', 'og:type', 'article');
+      upsertHeadMeta('property', 'og:title', RETURN_POLICY_TITLE);
+      upsertHeadMeta('property', 'og:description', RETURN_POLICY_DESCRIPTION);
+      upsertHeadMeta('property', 'og:url', policyUrl);
+      upsertJsonLd('product-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: RETURN_POLICY_TITLE,
+        description: RETURN_POLICY_DESCRIPTION,
+        url: policyUrl,
+        inLanguage: 'vi',
+      });
+      upsertJsonLd('breadcrumb-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Chính sách trả hàng & hoàn tiền Shopee',
+            item: policyUrl,
+          },
+        ],
+      });
     } else {
       const homeUrl = `${origin}/`;
       document.title = DEFAULT_TITLE;
@@ -278,13 +333,15 @@ export default function App() {
       });
       upsertJsonLd('breadcrumb-jsonld', null);
     }
-  }, [activeProduct, products]);
+  }, [activeProduct, products, route.view]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900">
       <Navbar onNavigateHome={handleNavigateHome} />
       <main className="flex-1">
-        {activeProductSlug ? (
+        {route.view === 'return-policy' ? (
+          <ReturnPolicyPage onNavigateHome={handleNavigateHome} />
+        ) : activeProductSlug ? (
           loading && products.length === 0 ? (
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 animate-pulse">
               <div className="h-5 w-64 bg-zinc-200 rounded mb-6" />
@@ -299,6 +356,7 @@ export default function App() {
               allProducts={products}
               onBackToList={handleBackToList}
               onSelectProduct={handleSelectProduct}
+              onOpenReturnPolicy={handleOpenReturnPolicy}
             />
           ) : (
             <section className="py-16 px-4 text-center max-w-lg mx-auto">
@@ -348,6 +406,7 @@ export default function App() {
         categories={categories}
         onSelectCategory={setSelectedCategory}
         onNavigateHome={handleNavigateHome}
+        onOpenReturnPolicy={handleOpenReturnPolicy}
       />
     </div>
   );
