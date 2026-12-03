@@ -16,6 +16,7 @@ export interface ProductItem {
   shopLabel: string;
   affiliateUrl: string;
   image: string;
+  images: string[];
   description?: string;
 }
 
@@ -447,7 +448,14 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
   const colOriginalPrice = findCol('gia goc');
   const colSold = findCol('luot ban', 'da ban');
   const colLink = findCol('link affiliate', 'link', 'url');
-  const colImage = findCol('anh san pham', 'hinh anh', 'anh', 'image', 'hinh');
+  const imageCols = headers
+    .map((h, idx) => ({ h, idx }))
+    .filter(
+      ({ h }) =>
+        /\b(hinh anh|anh san pham|anh|image|hinh)\b/.test(h) &&
+        !h.includes('danh muc'),
+    )
+    .map(({ idx }) => idx);
   const colBadge = findCol('nhan', 'tag', 'badge');
   const colDescription = findCol('mo ta san pham', 'mo ta', 'chi tiet', 'ghi chu', 'description');
   const colDup = findCol('loc trung');
@@ -470,8 +478,17 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
       : rawLink.includes('.') && !rawLink.includes(' ')
         ? `https://${rawLink}`
         : '';
-    const rawImage = (colImage >= 0 ? row[colImage] : row[5] || '').trim();
-    const image = normalizeProductImageUrl(rawImage);
+
+    const rawImageCells =
+      imageCols.length > 0
+        ? imageCols.map((idx) => (row[idx] || '').trim())
+        : [(row[5] || '').trim()];
+    const images = rawImageCells
+      .flatMap((cell) => cell.split(/[\n,;]+/))
+      .map((item) => normalizeProductImageUrl(item))
+      .filter(Boolean);
+    const image = images[0] || '';
+
     const explicitBadge = colBadge >= 0 ? row[colBadge] : undefined;
     const description = colDescription >= 0 ? (row[colDescription] || '').trim() : '';
     const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
@@ -511,6 +528,7 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
         : 'Shopee Uy Tín',
       affiliateUrl,
       image,
+      images,
       description: description || undefined,
     });
   }

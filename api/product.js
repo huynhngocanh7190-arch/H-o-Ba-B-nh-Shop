@@ -55,11 +55,18 @@ async function loadShellHtml(origin) {
 
 function buildSsrProductBody(product, relatedProducts, origin) {
   const desc = buildProductDescription(product);
-  const absoluteImage = product.image
-    ? product.image.startsWith('http')
-      ? product.image
-      : `${origin}${product.image}`
-    : '';
+  const rawImages =
+    Array.isArray(product.images) && product.images.length > 0
+      ? product.images
+      : product.image
+        ? [product.image]
+        : [];
+  const galleryHtml = rawImages
+    .map((img, idx) => {
+      const abs = img.startsWith('http') ? img : `${origin}${img}`;
+      return `<img src="${escapeHtml(abs)}" alt="${escapeHtml(product.name)} (${idx + 1})" width="600" height="600" />`;
+    })
+    .join('\n        ');
 
   const relatedHtml =
     relatedProducts.length > 0
@@ -83,7 +90,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
       </nav>
       <article>
         <h1>${escapeHtml(product.name)}</h1>
-        ${absoluteImage ? `<img src="${escapeHtml(absoluteImage)}" alt="${escapeHtml(product.name)}" width="600" height="600" />` : ''}
+        ${galleryHtml}
         <p><strong>Giá bán:</strong> ${escapeHtml(product.priceText)}</p>
         <p><strong>Tình trạng:</strong> Còn hàng (${escapeHtml(product.soldCountLabel)})</p>
         <p><strong>Mã sản phẩm:</strong> ${escapeHtml(product.sku)}</p>

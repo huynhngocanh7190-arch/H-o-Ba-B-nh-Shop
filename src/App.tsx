@@ -203,12 +203,21 @@ export default function App() {
         },
       };
 
-      if (activeProduct.image) {
-        productSchema.image = [
-          activeProduct.image.startsWith('http')
-            ? activeProduct.image
-            : `${origin}${activeProduct.image}`,
-        ];
+      const rawGallery =
+        activeProduct.images && activeProduct.images.length > 0
+          ? activeProduct.images
+          : activeProduct.image
+            ? [activeProduct.image]
+            : [];
+      const uniqueSchemaImages = Array.from(
+        new Set(
+          rawGallery.map((img) =>
+            img.startsWith('http') ? img : `${origin}${img}`,
+          ),
+        ),
+      );
+      if (uniqueSchemaImages.length > 0) {
+        productSchema.image = uniqueSchemaImages;
       }
 
       if (activeProduct.salePrice > 0) {

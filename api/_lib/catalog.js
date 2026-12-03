@@ -423,7 +423,14 @@ export function parseSheetCsv(csvText) {
   const colOriginalPrice = findCol('gia goc');
   const colSold = findCol('luot ban', 'da ban');
   const colLink = findCol('link affiliate', 'link', 'url');
-  const colImage = findCol('anh san pham', 'hinh anh', 'anh', 'image', 'hinh');
+  const imageCols = headers
+    .map((h, idx) => ({ h, idx }))
+    .filter(
+      ({ h }) =>
+        /\b(hinh anh|anh san pham|anh|image|hinh)\b/.test(h) &&
+        !h.includes('danh muc'),
+    )
+    .map(({ idx }) => idx);
   const colBadge = findCol('nhan', 'tag', 'badge');
   const colDescription = findCol('mo ta san pham', 'mo ta', 'chi tiet', 'ghi chu', 'description');
   const colDup = findCol('loc trung');
@@ -447,8 +454,15 @@ export function parseSheetCsv(csvText) {
       : rawLink.includes('.') && !rawLink.includes(' ')
         ? `https://${rawLink}`
         : '';
-    const rawImage = (colImage >= 0 ? row[colImage] : row[5] || '').trim();
-    const image = normalizeProductImageUrl(rawImage);
+    const rawImageCells =
+      imageCols.length > 0
+        ? imageCols.map((idx) => (row[idx] || '').trim())
+        : [(row[5] || '').trim()];
+    const images = rawImageCells
+      .flatMap((cell) => cell.split(/[\n,;]+/))
+      .map((item) => normalizeProductImageUrl(item))
+      .filter(Boolean);
+    const image = images[0] || '';
     const explicitBadge = colBadge >= 0 ? row[colBadge] : undefined;
     const description = colDescription >= 0 ? (row[colDescription] || '').trim() : '';
     const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
@@ -488,6 +502,7 @@ export function parseSheetCsv(csvText) {
           : 'Shopee Uy Tín',
       affiliateUrl,
       image,
+      images,
       description: description || undefined,
     });
   }
@@ -560,11 +575,19 @@ export async function loadCatalogProducts({ timeoutMs = 8000 } = {}) {
 export function buildProductJsonLd(product, origin) {
   const cleanOrigin = String(origin || DEFAULT_ORIGIN).replace(/\/$/, '');
   const productUrl = `${cleanOrigin}/san-pham/${product.slug}`;
-  const absoluteImage = product.image
-    ? product.image.startsWith('http')
-      ? product.image
-      : `${cleanOrigin}${product.image}`
-    : undefined;
+  const rawImages =
+    Array.isArray(product.images) && product.images.length > 0
+      ? product.images
+      : product.image
+        ? [product.image]
+        : [];
+  const uniqueImages = Array.from(
+    new Set(
+      rawImages.map((img) =>
+        img.startsWith('http') ? img : `${cleanOrigin}${img}`,
+      ),
+    ),
+  );
   const priceValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
     .toISOString()
     .slice(0, 10);
@@ -584,8 +607,8 @@ export function buildProductJsonLd(product, origin) {
     },
   };
 
-  if (absoluteImage) {
-    schema.image = [absoluteImage];
+  if (uniqueImages.length > 0) {
+    schema.image = uniqueImages;
   }
 
   if (product.salePrice > 0) {

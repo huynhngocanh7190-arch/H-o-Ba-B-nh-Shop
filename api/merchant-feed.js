@@ -35,6 +35,14 @@ export default async function handler(req, res) {
     const hasDiscount =
       product.originalPrice && product.originalPrice > product.salePrice;
 
+    const additionalImages = Array.from(
+      new Set(
+        (Array.isArray(product.images) ? product.images : [])
+          .map((img) => (img.startsWith('http') ? img : `${origin}${img}`))
+          .filter((img) => img && img !== imageLink),
+      ),
+    ).slice(0, 10);
+
     const lines = [
       '    <item>',
       `      <g:id>${escapeXml(product.sku)}</g:id>`,
@@ -42,6 +50,9 @@ export default async function handler(req, res) {
       `      <g:description>${wrapCdata(description)}</g:description>`,
       `      <g:link>${escapeXml(link)}</g:link>`,
       `      <g:image_link>${escapeXml(imageLink)}</g:image_link>`,
+      ...additionalImages.map(
+        (extraImg) => `      <g:additional_image_link>${escapeXml(extraImg)}</g:additional_image_link>`,
+      ),
       '      <g:availability>in_stock</g:availability>',
       '      <g:condition>new</g:condition>',
     ];
