@@ -369,6 +369,75 @@ export function buildProductDescription(product) {
   return `${cleanTitle} thuộc danh mục ${product.categoryName} được tổng hợp tại ${SITE_NAME}. ${pricePhrase} (${product.soldCountLabel}). Sản phẩm được liên kết tới gian hàng chính thức trên Shopee Việt Nam với đầy đủ chính sách bảo hành và trả hàng 15 ngày.`;
 }
 
+export const DEFAULT_SHOPEE_AFFILIATE_ID = '17337660318';
+export const SHOPEE_AFFILIATE_ID =
+  String(
+    process.env.SHOPEE_AFFILIATE_ID ||
+      process.env.VITE_SHOPEE_AFFILIATE_ID ||
+      DEFAULT_SHOPEE_AFFILIATE_ID,
+  ).trim() || DEFAULT_SHOPEE_AFFILIATE_ID;
+
+export function buildShopeeAffiliateUrl(rawUrl, affiliateId = SHOPEE_AFFILIATE_ID) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+
+  const normalized = trimmed.startsWith('http')
+    ? trimmed
+    : trimmed.includes('.') && !trimmed.includes(' ')
+      ? `https://${trimmed}`
+      : '';
+
+  if (!normalized || !normalized.startsWith('http')) return '';
+
+  const cleanAffId =
+    String(affiliateId || '').replace(/[^\d]/g, '') || DEFAULT_SHOPEE_AFFILIATE_ID;
+
+  try {
+    const parsed = new URL(normalized);
+    const host = parsed.hostname.toLowerCase();
+
+    if (host === 's.shopee.vn' || host === 'shope.ee') {
+      if (parsed.pathname.startsWith('/an_redir')) {
+        if (!parsed.searchParams.get('affiliate_id')) {
+          parsed.searchParams.set('affiliate_id', cleanAffId);
+        }
+        if (!parsed.searchParams.get('sub_id')) {
+          parsed.searchParams.set('sub_id', 'haobabanhshop');
+        }
+        return parsed.toString();
+      }
+      return parsed.toString();
+    }
+
+    if (host === 'shopee.vn' || host.endsWith('.shopee.vn')) {
+      const utmSource = parsed.searchParams.get('utm_source') || '';
+      const mmpPid = parsed.searchParams.get('mmp_pid') || '';
+      const existingAffId = parsed.searchParams.get('affiliate_id') || '';
+
+      if (
+        existingAffId ||
+        utmSource.startsWith('an_') ||
+        mmpPid.startsWith('an_')
+      ) {
+        return parsed.toString();
+      }
+
+      parsed.searchParams.delete('sp_atk');
+      parsed.searchParams.delete('xptdk');
+
+      const redir = new URL('https://s.shopee.vn/an_redir');
+      redir.searchParams.set('origin_link', parsed.toString());
+      redir.searchParams.set('affiliate_id', cleanAffId);
+      redir.searchParams.set('sub_id', 'haobabanhshop');
+      return redir.toString();
+    }
+
+    return parsed.toString();
+  } catch {
+    return normalized;
+  }
+}
+
 export function normalizeProductImageUrl(rawImage) {
   const trimmed = String(rawImage || '').trim();
   if (!trimmed || (!trimmed.startsWith('http') && !trimmed.startsWith('/'))) {
@@ -417,12 +486,31 @@ export function parseSheetCsv(csvText) {
     );
   };
 
+  const findLinkCol = (...candidates) => {
+    const isImageHeader = (h) =>
+      /\b(hinh anh|anh san pham|anh|image|hinh)\b/.test(h);
+    for (const candidate of candidates) {
+      const exactIdx = headers.findIndex((h) => !isImageHeader(h) && h === candidate);
+      if (exactIdx >= 0) return exactIdx;
+    }
+    for (const candidate of candidates) {
+      const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const wordRegex = new RegExp(`(^|\\s)${escaped}(\\s|$)`);
+      const wordIdx = headers.findIndex((h) => !isImageHeader(h) && wordRegex.test(h));
+      if (wordIdx >= 0) return wordIdx;
+    }
+    return headers.findIndex(
+      (h) => !isImageHeader(h) && candidates.some((c) => c.length >= 4 && h.includes(c)),
+    );
+  };
+
   const colCategory = findCol('danh muc');
   const colName = findCol('ten san pham', 'ten');
   const colPrice = findCol('gia ban', 'gia');
   const colOriginalPrice = findCol('gia goc');
   const colSold = findCol('luot ban', 'da ban');
-  const colLink = findCol('link affiliate', 'link', 'url');
+  const colAffiliateLink = findLinkCol('link affiliate', 'link aff', 'affiliate');
+  const colProductLink = findLinkCol('link san pham', 'san pham url', 'link goc', 'link', 'url');
   const imageCols = headers
     .map((h, idx) => ({ h, idx }))
     .filter(
@@ -448,12 +536,12 @@ export function parseSheetCsv(csvText) {
     const rawPrice = (colPrice >= 0 ? row[colPrice] : row[2] || '').trim();
     const rawOriginalPrice = colOriginalPrice >= 0 ? (row[colOriginalPrice] || '').trim() : '';
     const rawSold = (colSold >= 0 ? row[colSold] : row[3] || '').trim();
-    const rawLink = (colLink >= 0 ? row[colLink] : row[4] || '').trim();
-    const affiliateUrl = rawLink.startsWith('http')
-      ? rawLink
-      : rawLink.includes('.') && !rawLink.includes(' ')
-        ? `https://${rawLink}`
-        : '';
+    const rawAffiliateCell =
+      colAffiliateLink >= 0 ? (row[colAffiliateLink] || '').trim() : '';
+    const rawProductCell =
+      colProductLink >= 0 ? (row[colProductLink] || '').trim() : (row[4] || '').trim();
+    const rawLink = rawAffiliateCell || rawProductCell;
+    const affiliateUrl = buildShopeeAffiliateUrl(rawLink);
     const rawImageCells =
       imageCols.length > 0
         ? imageCols.map((idx) => (row[idx] || '').trim())

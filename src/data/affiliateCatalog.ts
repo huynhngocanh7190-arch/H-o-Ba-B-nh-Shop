@@ -17,7 +17,12 @@ export type {
   ProductItem,
   CategorySummary,
 } from '../utils/sheetParser';
-export { calcDiscountPercent, formatVnd } from '../utils/sheetParser';
+export {
+  calcDiscountPercent,
+  formatVnd,
+  SHOPEE_AFFILIATE_ID,
+  buildShopeeAffiliateUrl,
+} from '../utils/sheetParser';
 
 const ENV_SHEET_URL =
   typeof import.meta !== 'undefined' && import.meta.env?.VITE_SHEET_URL
