@@ -22,6 +22,14 @@ export default async function handler(req, res) {
       '    <priority>0.7</priority>',
       '  </url>',
     ].join('\n'),
+    [
+      '  <url>',
+      `    <loc>${escapeXml(origin)}/lien-he</loc>`,
+      `    <lastmod>${today}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      '    <priority>0.7</priority>',
+      '  </url>',
+    ].join('\n'),
   ];
 
   for (const product of products) {

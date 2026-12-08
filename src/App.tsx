@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ProductBadge, ProductItem } from './data/affiliateCatalog';
+import { CONTACT_INFO, ProductBadge, ProductItem } from './data/affiliateCatalog';
 import { buildProductDescription, inferBrand, sanitizeMerchantTitle } from './utils/sheetParser';
 import { useSheetCatalog } from './hooks/useSheetCatalog';
 import { Navbar } from './components/Navbar';
@@ -8,6 +8,7 @@ import { CatalogSection } from './components/CatalogSection';
 import { WhyShopSection } from './components/WhyShopSection';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { ReturnPolicyPage } from './components/ReturnPolicyPage';
+import { ContactPage } from './components/ContactPage';
 import { Footer } from './components/Footer';
 
 const DEFAULT_TITLE = 'Hào Ba Bánh Shop – Deal Hot Shopee Chính Hãng Mỗi Ngày';
@@ -17,10 +18,15 @@ const RETURN_POLICY_PATH = '/chinh-sach-tra-hang-hoan-tien';
 const RETURN_POLICY_TITLE = 'Chính sách Trả hàng & Hoàn tiền Shopee | Hào Ba Bánh Shop';
 const RETURN_POLICY_DESCRIPTION =
   'Cẩm nang Trả hàng và Hoàn tiền Shopee trong 15 ngày: điều kiện đổi ý, quy trình quay video mở hộp, miễn phí vận chuyển trả hàng và thời gian nhận lại tiền.';
+const CONTACT_PATH = '/lien-he';
+const CONTACT_TITLE = 'Liên hệ Hào Ba Bánh Shop | SĐT & Zalo 0932 574 379';
+const CONTACT_DESCRIPTION =
+  'Thông tin liên hệ Hào Ba Bánh Shop: SĐT/Zalo 0932 574 379, Email doxuanhao@gmail.com, Địa chỉ 101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn, Hồ Chí Minh.';
 
 type ActiveRoute =
   | { view: 'home' }
   | { view: 'return-policy' }
+  | { view: 'contact' }
   | { view: 'product'; slug: string };
 
 function readRouteFromPathname(): ActiveRoute {
@@ -28,6 +34,9 @@ function readRouteFromPathname(): ActiveRoute {
   const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
   if (cleanPath === RETURN_POLICY_PATH) {
     return { view: 'return-policy' };
+  }
+  if (cleanPath === CONTACT_PATH) {
+    return { view: 'contact' };
   }
   const match = cleanPath.match(/^\/san-pham\/([^/]+)$/);
   if (match && match[1]) {
@@ -124,6 +133,14 @@ export default function App() {
       window.history.pushState({}, '', RETURN_POLICY_PATH);
     }
     setRoute({ view: 'return-policy' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenContact = useCallback(() => {
+    if (window.location.pathname !== CONTACT_PATH) {
+      window.history.pushState({}, '', CONTACT_PATH);
+    }
+    setRoute({ view: 'contact' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -291,6 +308,48 @@ export default function App() {
           },
         ],
       });
+    } else if (route.view === 'contact') {
+      const contactUrl = `${origin}${CONTACT_PATH}`;
+      document.title = CONTACT_TITLE;
+      upsertCanonical(contactUrl);
+      upsertHeadMeta('name', 'description', CONTACT_DESCRIPTION);
+      upsertHeadMeta('property', 'og:type', 'website');
+      upsertHeadMeta('property', 'og:title', CONTACT_TITLE);
+      upsertHeadMeta('property', 'og:description', CONTACT_DESCRIPTION);
+      upsertHeadMeta('property', 'og:url', contactUrl);
+      upsertJsonLd('product-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'ContactPage',
+        name: CONTACT_TITLE,
+        description: CONTACT_DESCRIPTION,
+        url: contactUrl,
+        inLanguage: 'vi',
+        mainEntity: {
+          '@type': 'Organization',
+          name: 'Hào Ba Bánh Shop',
+          telephone: '+84932574379',
+          email: CONTACT_INFO.email,
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: '101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn',
+            addressLocality: 'Hồ Chí Minh',
+            addressCountry: 'VN',
+          },
+        },
+      });
+      upsertJsonLd('breadcrumb-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Liên hệ',
+            item: contactUrl,
+          },
+        ],
+      });
     } else {
       const homeUrl = `${origin}/`;
       document.title = DEFAULT_TITLE;
@@ -346,10 +405,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900">
-      <Navbar onNavigateHome={handleNavigateHome} />
+      <Navbar onNavigateHome={handleNavigateHome} onOpenContact={handleOpenContact} />
       <main className="flex-1">
         {route.view === 'return-policy' ? (
           <ReturnPolicyPage onNavigateHome={handleNavigateHome} />
+        ) : route.view === 'contact' ? (
+          <ContactPage
+            onNavigateHome={handleNavigateHome}
+            onOpenReturnPolicy={handleOpenReturnPolicy}
+          />
         ) : activeProductSlug ? (
           loading && products.length === 0 ? (
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 animate-pulse">
@@ -416,6 +480,7 @@ export default function App() {
         onSelectCategory={setSelectedCategory}
         onNavigateHome={handleNavigateHome}
         onOpenReturnPolicy={handleOpenReturnPolicy}
+        onOpenContact={handleOpenContact}
       />
     </div>
   );

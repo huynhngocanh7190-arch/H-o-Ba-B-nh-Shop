@@ -75,7 +75,7 @@ export default defineConfig(() => {
     <main style="max-width:1120px;margin:0 auto;padding:24px 16px;font-family:sans-serif">
       <h1>${escapeHtml(SITE_NAME)} – Deal Hot Shopee Chính Hãng Mỗi Ngày</h1>
       <p>Tổng hợp sản phẩm chính hãng giá ưu đãi từ Shopee, cập nhật liên tục hằng ngày.</p>
-      <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền Shopee (15 ngày)</a></p>
+      <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền Shopee (15 ngày)</a> · <a href="/lien-he">Liên hệ Hào Ba Bánh Shop</a></p>
       <ul>
         ${productLinksHtml}
       </ul>

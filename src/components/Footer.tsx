@@ -1,11 +1,17 @@
 import { ArrowUpRight } from 'lucide-react';
-import { CategorySummary, SITE_CONFIG, SOCIAL_LINKS } from '../data/affiliateCatalog';
+import {
+  CONTACT_INFO,
+  CategorySummary,
+  SITE_CONFIG,
+  SOCIAL_LINKS,
+} from '../data/affiliateCatalog';
 
 interface FooterProps {
   categories: CategorySummary[];
   onSelectCategory: (categorySlug: string) => void;
   onNavigateHome: (sectionId?: string) => void;
   onOpenReturnPolicy: () => void;
+  onOpenContact: () => void;
 }
 
 export function Footer({
@@ -13,6 +19,7 @@ export function Footer({
   onSelectCategory,
   onNavigateHome,
   onOpenReturnPolicy,
+  onOpenContact,
 }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const topCategories = categories.slice(0, 4);
@@ -28,11 +35,17 @@ export function Footer({
     onOpenReturnPolicy();
   };
 
+  const handleContactClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onOpenContact();
+  };
+
   return (
     <footer className="bg-white py-10 sm:py-12 border-t border-zinc-200/80">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-zinc-200/80">
-          <div className="md:col-span-5">
+          <div className="md:col-span-3">
             <a
               href="/#top"
               onClick={(e) => {
@@ -54,9 +67,9 @@ export function Footer({
           </div>
 
           {topCategories.length > 0 && (
-            <div className="md:col-span-4">
+            <div className="md:col-span-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                Ngành hàng nổi bật
+                Ngành hàng
               </span>
               <div className="mt-3 flex flex-col gap-2">
                 {topCategories.map((cat) => (
@@ -73,11 +86,74 @@ export function Footer({
             </div>
           )}
 
+          <div className={topCategories.length > 0 ? 'md:col-span-4' : 'md:col-span-6'}>
+            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              Liên hệ
+            </span>
+            <dl className="mt-3 space-y-2 text-sm text-zinc-600">
+              <div className="flex flex-wrap gap-x-1.5">
+                <dt className="text-zinc-500 shrink-0">SĐT:</dt>
+                <dd className="font-medium text-zinc-800 tabular-nums">
+                  <a
+                    href={CONTACT_INFO.phoneHref}
+                    className="hover:text-[#EE4D2D] transition-colors"
+                  >
+                    {CONTACT_INFO.phone}
+                  </a>
+                </dd>
+              </div>
+              <div className="flex flex-wrap gap-x-1.5">
+                <dt className="text-zinc-500 shrink-0">Zalo:</dt>
+                <dd className="font-medium text-zinc-800 tabular-nums">
+                  <a
+                    href={CONTACT_INFO.zaloHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#EE4D2D] transition-colors"
+                  >
+                    {CONTACT_INFO.zalo}
+                  </a>
+                </dd>
+              </div>
+              <div className="flex flex-wrap gap-x-1.5">
+                <dt className="text-zinc-500 shrink-0">Email:</dt>
+                <dd className="font-medium text-zinc-800 break-all">
+                  <a
+                    href={CONTACT_INFO.emailHref}
+                    className="hover:text-[#EE4D2D] transition-colors"
+                  >
+                    {CONTACT_INFO.email}
+                  </a>
+                </dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-zinc-500">Địa chỉ:</dt>
+                <dd className="text-zinc-700 leading-relaxed">
+                  <a
+                    href={CONTACT_INFO.mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#EE4D2D] transition-colors"
+                  >
+                    {CONTACT_INFO.address}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
           <div className="md:col-span-3 md:text-right">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
               Hỗ trợ &amp; Kết nối
             </span>
             <div className="mt-3 flex flex-col md:items-end gap-2">
+              <a
+                href="/lien-he"
+                onClick={handleContactClick}
+                className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+              >
+                Trang liên hệ
+              </a>
               <a
                 href="/chinh-sach-tra-hang-hoan-tien"
                 onClick={handleReturnPolicyClick}

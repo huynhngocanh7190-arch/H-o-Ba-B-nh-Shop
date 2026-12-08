@@ -2,9 +2,10 @@ import { SITE_CONFIG } from '../data/affiliateCatalog';
 
 interface NavbarProps {
   onNavigateHome?: (sectionId?: string) => void;
+  onOpenContact?: () => void;
 }
 
-export function Navbar({ onNavigateHome }: NavbarProps) {
+export function Navbar({ onNavigateHome, onOpenContact }: NavbarProps) {
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     sectionId: string,
@@ -13,6 +14,13 @@ export function Navbar({ onNavigateHome }: NavbarProps) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     onNavigateHome(sectionId);
+  };
+
+  const handleContactNavClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!onOpenContact) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onOpenContact();
   };
 
   return (
@@ -28,7 +36,7 @@ export function Navbar({ onNavigateHome }: NavbarProps) {
           <span className="text-[#EE4D2D]">{SITE_CONFIG.brandAccent}</span>
         </a>
 
-        {/* Zone 2: 4 concise single-line text nav links */}
+        {/* Zone 2: 5 concise single-line text nav links */}
         <nav
           aria-label="Điều hướng chính"
           className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-600"
@@ -60,6 +68,13 @@ export function Navbar({ onNavigateHome }: NavbarProps) {
             className="hover:text-zinc-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
             Lý do chọn
+          </a>
+          <a
+            href="/lien-he"
+            onClick={handleContactNavClick}
+            className="hover:text-zinc-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Liên hệ
           </a>
         </nav>
 
