@@ -93,7 +93,16 @@
       ]
     },
     {
-      "source": "/(?:src/)?assets/(.*\\.(?:js|css|woff2|svg|png|jpg|webp))",
+      "source": "/assets/(.*\\.(?:js|css|woff2|svg|png|jpg|webp))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/src/assets/(.*\\.(?:js|css|woff2|svg|png|jpg|webp))",
       "headers": [
         {
           "key": "Cache-Control",
