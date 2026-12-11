@@ -20,7 +20,7 @@ interface ContactPageProps {
 
 const INQUIRY_TOPICS = [
   'Tư vấn sản phẩm & cấu hình xe',
-  'Hỏi giá ưu đãi / Link mua Shopee',
+  'Hỏi giá ưu đãi / Link mua chính hãng',
   'Hỗ trợ bảo hành & đổi trả 15 ngày',
   'Hợp tác & góp ý khác',
 ];
@@ -136,7 +136,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
           </h1>
           <p className="mt-3 text-sm sm:text-base text-zinc-600 leading-relaxed">
             Cần tư vấn chọn mẫu xe điện, đồ gia dụng, kiểm tra link mua hàng chính hãng hoặc hướng
-            dẫn trả hàng hoàn tiền Shopee? Bạn có thể gọi điện, nhắn Zalo hoặc gửi email trực tiếp
+            dẫn trả hàng hoàn tiền 15 ngày? Bạn có thể gọi điện, nhắn Zalo hoặc gửi email trực tiếp
             theo thông tin bên dưới.
           </p>
         </header>
@@ -436,7 +436,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
             <div className="mt-7 pt-5 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-zinc-600">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
-                <span>Đơn đặt qua link Shopee được bảo vệ trả hàng &amp; hoàn tiền 15 ngày.</span>
+                <span>Đơn đặt hàng qua liên kết chính hãng được bảo vệ trả hàng &amp; hoàn tiền 15 ngày.</span>
               </div>
               <a
                 href="/chinh-sach-tra-hang-hoan-tien"

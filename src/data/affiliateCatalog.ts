@@ -59,7 +59,7 @@ export const SITE_CONFIG = {
   heroBadge: 'Link Sản Phẩm Chính Hãng',
   heroTitle: 'Deal hot mỗi ngày – mua ngay kẻo lỡ',
   heroSubtitle:
-    'Tổng hợp xe điện ba bánh, mũ bảo hiểm, công nghệ và thiết bị gia đình chính hãng từ Shopee. Tự động cập nhật giá bán & lượt mua thực tế, bấm mua chuyển thẳng sang Shopee.',
+    'Tổng hợp xe điện ba bánh, mũ bảo hiểm, công nghệ và thiết bị gia đình chính hãng. Tự động cập nhật giá bán & lượt mua thực tế, bấm mua đặt hàng nhanh chóng với giá ưu đãi tốt nhất.',
   heroCtaText: 'Xem deal hot hôm nay',
   footerDisclaimer: 'Website chia sẻ các sản phẩm chất lượng, với giá ưu đãi.',
   footerPrivacyNote: 'Không cần đăng nhập, không thu thập dữ liệu người dùng.',
@@ -77,13 +77,13 @@ export const REASONS_TO_BUY = [
     number: '02',
     title: 'Không tăng giá',
     description:
-      'Giá hiển thị được đồng bộ trực tiếp từ bảng dữ liệu và chuyển thẳng sang Shopee, không cộng thêm chi phí trung gian.',
+      'Giá hiển thị được đồng bộ trực tiếp từ bảng dữ liệu và chuyển thẳng tới gian hàng chính hãng, không cộng thêm chi phí trung gian.',
   },
   {
     number: '03',
     title: 'Link Sản Phẩm Chính Hãng',
     description:
-      'Ưu tiên đường dẫn tới gian hàng Shopee Mall và nhà bán uy tín có chính sách đổi trả, bảo hành rõ ràng.',
+      'Ưu tiên đường dẫn tới các gian hàng chính hãng và nhà bán uy tín có chính sách đổi trả, bảo hành rõ ràng.',
   },
   {
     number: '04',

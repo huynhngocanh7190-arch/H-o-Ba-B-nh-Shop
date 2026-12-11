@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 import {
   DEFAULT_ORIGIN,
   SITE_NAME,
+  buildOrganizationJsonLd,
   buildProductJsonLd,
   escapeHtml,
   loadCatalogProducts,
@@ -34,8 +35,8 @@ export default defineConfig(() => {
           }
         },
       },
-      // Enriches dist/index.html with initial crawlable product links & Schema.org ItemList
-      // so Googlebot / Merchant Center discovers /san-pham/<slug> pages on initial HTML load.
+      // Enriches dist/index.html with initial crawlable product links & Schema.org ItemList + Organization
+      // so Googlebot / Merchant Center discovers /san-pham/<slug> & policy pages on initial HTML load.
       {
         name: 'prerender-home-seo',
         apply: 'build',
@@ -51,10 +52,11 @@ export default defineConfig(() => {
             let html = fs.readFileSync(distIndex, 'utf8');
             const origin = (process.env.VITE_SITE_URL || DEFAULT_ORIGIN).replace(/\/$/, '');
 
+            const orgJsonLd = JSON.stringify(buildOrganizationJsonLd(origin));
             const itemListJsonLd = JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'ItemList',
-              name: `${SITE_NAME} – Deal Hot Shopee Chính Hãng`,
+              name: `${SITE_NAME} – Deal Hot Chính Hãng`,
               numberOfItems: products.length,
               itemListElement: products.slice(0, 40).map((product, index) => ({
                 '@type': 'ListItem',
@@ -73,9 +75,9 @@ export default defineConfig(() => {
 
             const prerenderRoot = `<div id="root">
     <main style="max-width:1120px;margin:0 auto;padding:24px 16px;font-family:sans-serif">
-      <h1>${escapeHtml(SITE_NAME)} – Deal Hot Shopee Chính Hãng Mỗi Ngày</h1>
-      <p>Tổng hợp sản phẩm chính hãng giá ưu đãi từ Shopee, cập nhật liên tục hằng ngày.</p>
-      <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền Shopee (15 ngày)</a> · <a href="/lien-he">Liên hệ Hào Ba Bánh Shop</a></p>
+      <h1>${escapeHtml(SITE_NAME)} – Deal Hot Chính Hãng Mỗi Ngày</h1>
+      <p>Tổng hợp sản phẩm chính hãng giá ưu đãi, cập nhật liên tục hằng ngày.</p>
+      <p><a href="/gioi-thieu">Giới thiệu Shop</a> · <a href="/lien-he">Liên hệ</a> · <a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền (15 ngày)</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
       <ul>
         ${productLinksHtml}
       </ul>
@@ -84,12 +86,12 @@ export default defineConfig(() => {
 
             html = html
               .replace(
-                /<link\s+rel="canonical"[^>]*>/i,
+                /<link\s+rel="canonical"[^>]*>\s*/gi,
                 '',
               )
               .replace(
                 /<\/head>/i,
-                `    <link rel="canonical" href="${escapeHtml(origin)}/" />\n    <script id="product-jsonld" type="application/ld+json">${itemListJsonLd}</script>\n  </head>`,
+                `    <link rel="canonical" href="${escapeHtml(origin)}/" />\n    <script id="org-jsonld" type="application/ld+json">${orgJsonLd}</script>\n    <script id="product-jsonld" type="application/ld+json">${itemListJsonLd}</script>\n  </head>`,
               )
               .replace(
                 /<div\s+id="root"><\/div>(?:<!--ssr-root-end-->)?/i,

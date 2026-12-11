@@ -95,8 +95,8 @@ function buildSsrProductBody(product, relatedProducts, origin) {
         <p><strong>Tình trạng:</strong> Còn hàng (${escapeHtml(product.soldCountLabel)})</p>
         <p><strong>Mã sản phẩm:</strong> ${escapeHtml(product.sku)}</p>
         <p>${escapeHtml(desc)}</p>
-        <p><a href="${escapeHtml(product.affiliateUrl)}" rel="noopener noreferrer sponsored">Mua Ngay Trên Shopee</a></p>
-        <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền Shopee (15 ngày)</a></p>
+        <p><a href="${escapeHtml(product.affiliateUrl)}" rel="noopener noreferrer sponsored">Mua Ngay Giá Ưu Đãi</a></p>
+        <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền (15 ngày)</a> · <a href="/lien-he">Liên hệ</a> · <a href="/gioi-thieu">Giới thiệu</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
       </article>
       ${relatedHtml}
     </main>
@@ -130,6 +130,7 @@ export default async function handler(req, res) {
 
   if (!product) {
     const notFoundHtml = shellHtml
+      .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
       .replace(/<title>[\s\S]*?<\/title>/i, `<title>Không tìm thấy sản phẩm | ${escapeHtml(SITE_NAME)}</title>`)
       .replace(/<meta\s+name="robots"[^>]*>/i, '<meta name="robots" content="noindex, follow" />');
 
@@ -180,6 +181,7 @@ export default async function handler(req, res) {
   const extraHeadTags = [
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
     imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}" />` : '',
+    imageUrl ? `<meta name="twitter:image" content="${escapeHtml(imageUrl)}" />` : '',
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
     product.salePrice > 0
       ? `<meta property="product:price:amount" content="${product.salePrice}" />\n    <meta property="product:price:currency" content="VND" />`
@@ -191,6 +193,9 @@ export default async function handler(req, res) {
     .join('\n    ');
 
   let html = shellHtml
+    .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
+    .replace(/<meta\s+property="og:(?:image|url)"[^>]*>\s*/gi, '')
+    .replace(/<meta\s+name="twitter:image"[^>]*>\s*/gi, '')
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(pageTitle)}</title>`)
     .replace(
       /<meta\s+name="description"[^>]*>/i,

@@ -5,7 +5,25 @@ export const DEFAULT_SHEET_URL =
   'https://docs.google.com/spreadsheets/d/1YdIEZTTSlj6pnxOXGDqWnHgMIxefh6sGufqwCAm8t0E/edit?gid=0#gid=0';
 
 export const SITE_NAME = 'Hào Ba Bánh Shop';
-export const DEFAULT_ORIGIN = 'https://haobabanh.vercel.app';
+export const DEFAULT_ORIGIN = 'https://www.haobabanh.com';
+export const DEFAULT_OG_IMAGE_PATH = '/src/assets/images/og_haobabanh_shop_1796956395217.jpg';
+
+export const CONTACT_DETAILS = {
+  phoneDisplay: '0932 574 379',
+  phoneE164: '+84932574379',
+  zaloDisplay: '0932 574 379',
+  zaloUrl: 'https://zalo.me/0932574379',
+  email: 'doxuanhao@gmail.com',
+  streetAddress: '101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn',
+  locality: 'Hồ Chí Minh',
+  country: 'VN',
+  fullAddress: '101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn, Hồ Chí Minh',
+  workingHours: '08:00 – 21:00 (Thứ 2 – Chủ Nhật)',
+  socialUrls: [
+    'https://www.facebook.com/haobabanhshop',
+    'https://www.tiktok.com/@haobabanh',
+  ],
+};
 
 const KNOWN_BRANDS = [
   'OSAKA',
@@ -197,7 +215,7 @@ function parseSoldCount(raw) {
 }
 
 export function formatVnd(amount) {
-  if (!amount || amount <= 0) return 'Xem giá Shopee';
+  if (!amount || amount <= 0) return 'Xem giá ưu đãi';
   return `${new Intl.NumberFormat('vi-VN').format(amount)}₫`;
 }
 
@@ -322,19 +340,20 @@ function toNaturalVietnameseCase(text) {
 
 export function sanitizeMerchantTitle(rawName) {
   let title = String(rawName || '')
-    .replace(/[(\（][^)\）]*(?:quà tặng|tặng kèm|freeship|giá tốt|giao nhanh)[^)\）]*[)\）]/gi, ' ')
+    .replace(/[(\（][^)\）]*(?:quà tặng|tặng kèm|tặng pk|freeship|giá tốt|giao nhanh)[^)\）]*[)\）]/gi, ' ')
     .replace(/\[[^\]]*(?:hỏa tốc|freeship|free ship|tặng|quà|giảm|sale|khuyến mãi|chính hãng|loại tốt|new|hot|sẵn hàng|fullbox|giá tốt|giá rẻ)[^\]]*\]/gi, ' ');
 
   title = stripEmojisAndSymbols(title)
-    .replace(/\b(?:sẵn hàng|new\s*20\d{2}|freeship|miễn phí vận chuyển|giá tốt|giao nhanh|giá rẻ|siêu rẻ|xả kho|hotrend|hot trend|mua ngay|quà tặng)\b/gi, ' ')
-    .replace(/\|[^|]*(?:giá tốt|giao nhanh|freeship|giá rẻ|mẫu mới)[^|]*/gi, ' ');
+    .replace(/(?:tặng\s*pk|tặng\s*kèm[^,|–-]*|quà\s*tặng[^,|–-]*)/gi, ' ')
+    .replace(/\b(?:sẵn hàng|new\s*20\d{2}|new\s*\d{2}\/\d{2}|freeship|miễn phí vận chuyển|giá tốt|giao nhanh|giá rẻ|siêu rẻ|xả kho|hotrend|hot trend|mua ngay)\b/gi, ' ')
+    .replace(/\|[^|]*(?:giá tốt|giao nhanh|freeship|giá rẻ|mẫu mới|tặng\s*pk)[^|]*/gi, ' ');
 
   // Clean stray bracket punctuation and repeated separators
   title = title
     .replace(/\[\s*1\s*cặp\s*\]/gi, '1 cặp')
     .replace(/[“”"]/g, '')
-    .replace(/\s*[,;|]+\s*$/g, '')
-    .replace(/^\s*[-–,;|]+\s*/g, '')
+    .replace(/\s*[,;|–-]+\s*$/g, '')
+    .replace(/^\s*[-–,;|+]+\s*/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 
@@ -346,7 +365,7 @@ export function sanitizeMerchantTitle(rawName) {
   }
 
   if (!title) {
-    title = String(rawName || 'Sản phẩm Shopee').trim();
+    title = String(rawName || 'Sản phẩm chính hãng').trim();
   }
 
   // Trim cleanly at word boundary within Google's 150-char limit
@@ -359,14 +378,49 @@ export function sanitizeMerchantTitle(rawName) {
   return title;
 }
 
+export function getGoogleProductCategory(categoryName, productName = '') {
+  const combined = normalizeHeaderKey(`${categoryName || ''} ${productName || ''}`);
+  if (
+    combined.includes('ba banh') ||
+    combined.includes('3 banh') ||
+    combined.includes('nguoi gia') ||
+    combined.includes('khuyet tat')
+  ) {
+    return '3512';
+  }
+  if (combined.includes('xe dap') || combined.includes('xe dien')) {
+    return '1026';
+  }
+  if (combined.includes('mu bao hiem') || combined.includes('non bao hiem')) {
+    return '2110';
+  }
+  if (combined.includes('dien thoai') || combined.includes('smartphone')) {
+    return '267';
+  }
+  if (combined.includes('may tinh ban') || combined.includes('may tinh')) {
+    return '325';
+  }
+  if (combined.includes('do an vat') || combined.includes('an vat')) {
+    return '423';
+  }
+  return '';
+}
+
 export function buildProductDescription(product) {
   if (product.description && product.description.trim()) {
-    return stripEmojisAndSymbols(product.description.trim()).replace(/\s{2,}/g, ' ').trim();
+    const cleaned = stripEmojisAndSymbols(product.description.trim())
+      .replace(/^mô\s*tả\s*sản\s*phẩm\s*[:–-]?\s*/i, '')
+      .replace(/[-=_*~#]{4,}/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (cleaned.length >= 40) {
+      return cleaned;
+    }
   }
   const cleanTitle = sanitizeMerchantTitle(product.name);
   const pricePhrase =
-    product.salePrice > 0 ? `Giá tham khảo ${product.priceText}` : 'Giá ưu đãi mới nhất trên Shopee';
-  return `${cleanTitle} thuộc danh mục ${product.categoryName} được tổng hợp tại ${SITE_NAME}. ${pricePhrase} (${product.soldCountLabel}). Sản phẩm được liên kết tới gian hàng chính thức trên Shopee Việt Nam với đầy đủ chính sách bảo hành và trả hàng 15 ngày.`;
+    product.salePrice > 0 ? `Giá tham khảo ${product.priceText}` : 'Giá ưu đãi mới nhất';
+  return `${cleanTitle} thuộc danh mục ${product.categoryName} được tổng hợp tại ${SITE_NAME}. ${pricePhrase} (${product.soldCountLabel}). Miễn phí vận chuyển toàn quốc theo chương trình ưu đãi, hỗ trợ trả hàng và hoàn tiền 15 ngày.`;
 }
 
 export const DEFAULT_SHOPEE_AFFILIATE_ID = '17337660318';
@@ -587,7 +641,7 @@ export function parseSheetCsv(csvText) {
       shopLabel:
         name.toLowerCase().includes('chính hãng') || name.toLowerCase().includes('mall')
           ? 'Chính hãng'
-          : 'Shopee Uy Tín',
+          : 'Gian hàng uy tín',
       affiliateUrl,
       image,
       images,
@@ -660,6 +714,33 @@ export async function loadCatalogProducts({ timeoutMs = 8000 } = {}) {
   return { products: fallbackProducts, source: 'fallback' };
 }
 
+export function buildOrganizationJsonLd(origin) {
+  const cleanOrigin = String(origin || DEFAULT_ORIGIN).replace(/\/$/, '');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: `${cleanOrigin}/`,
+    logo: `${cleanOrigin}${DEFAULT_OG_IMAGE_PATH}`,
+    telephone: CONTACT_DETAILS.phoneE164,
+    email: CONTACT_DETAILS.email,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: CONTACT_DETAILS.streetAddress,
+      addressLocality: CONTACT_DETAILS.locality,
+      addressCountry: CONTACT_DETAILS.country,
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: CONTACT_DETAILS.phoneE164,
+      contactType: 'customer service',
+      areaServed: 'VN',
+      availableLanguage: ['Vietnamese'],
+    },
+    sameAs: CONTACT_DETAILS.socialUrls,
+  };
+}
+
 export function buildProductJsonLd(product, origin) {
   const cleanOrigin = String(origin || DEFAULT_ORIGIN).replace(/\/$/, '');
   const productUrl = `${cleanOrigin}/san-pham/${product.slug}`;
@@ -708,6 +789,42 @@ export function buildProductJsonLd(product, origin) {
       priceValidUntil,
       itemCondition: 'https://schema.org/NewCondition',
       availability: 'https://schema.org/InStock',
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: {
+          '@type': 'MonetaryAmount',
+          value: '0',
+          currency: 'VND',
+        },
+        shippingDestination: {
+          '@type': 'DefinedRegion',
+          addressCountry: 'VN',
+        },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 0,
+            maxValue: 1,
+            unitCode: 'DAY',
+          },
+          transitTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 1,
+            maxValue: 5,
+            unitCode: 'DAY',
+          },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'VN',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 15,
+        returnMethod: 'https://schema.org/ReturnByMail',
+        returnFees: 'https://schema.org/FreeReturn',
+        merchantReturnLink: `${cleanOrigin}/chinh-sach-tra-hang-hoan-tien`,
+      },
       seller: {
         '@type': 'Organization',
         name: SITE_NAME,

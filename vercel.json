@@ -7,6 +7,9 @@
     "api/product.js": {
       "includeFiles": "{dist/index.html,public/assets/aistudio/**}"
     },
+    "api/page.js": {
+      "includeFiles": "dist/index.html"
+    },
     "api/sitemap.js": {
       "includeFiles": "public/assets/aistudio/**"
     },
@@ -39,7 +42,39 @@
       "destination": "/api/product?slug=:slug"
     },
     {
-      "source": "/((?!api/|assets/|favicon\\.svg|robots\\.txt|sitemap\\.xml|merchant-feed\\.xml).*)",
+      "source": "/lien-he",
+      "destination": "/api/page?page=lien-he"
+    },
+    {
+      "source": "/lien-he/",
+      "destination": "/api/page?page=lien-he"
+    },
+    {
+      "source": "/chinh-sach-tra-hang-hoan-tien",
+      "destination": "/api/page?page=chinh-sach-tra-hang-hoan-tien"
+    },
+    {
+      "source": "/chinh-sach-tra-hang-hoan-tien/",
+      "destination": "/api/page?page=chinh-sach-tra-hang-hoan-tien"
+    },
+    {
+      "source": "/chinh-sach-bao-mat",
+      "destination": "/api/page?page=chinh-sach-bao-mat"
+    },
+    {
+      "source": "/chinh-sach-bao-mat/",
+      "destination": "/api/page?page=chinh-sach-bao-mat"
+    },
+    {
+      "source": "/gioi-thieu",
+      "destination": "/api/page?page=gioi-thieu"
+    },
+    {
+      "source": "/gioi-thieu/",
+      "destination": "/api/page?page=gioi-thieu"
+    },
+    {
+      "source": "/((?!api/|assets/|src/assets/|favicon\\.svg|robots\\.txt|sitemap\\.xml|merchant-feed\\.xml).*)",
       "destination": "/index.html"
     }
   ],
@@ -58,7 +93,7 @@
       ]
     },
     {
-      "source": "/assets/(.*\\.(?:js|css|woff2|svg|png|jpg|webp))",
+      "source": "/(?:src/)?assets/(.*\\.(?:js|css|woff2|svg|png|jpg|webp))",
       "headers": [
         {
           "key": "Cache-Control",

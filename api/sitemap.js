@@ -30,6 +30,22 @@ export default async function handler(req, res) {
       '    <priority>0.7</priority>',
       '  </url>',
     ].join('\n'),
+    [
+      '  <url>',
+      `    <loc>${escapeXml(origin)}/chinh-sach-bao-mat</loc>`,
+      `    <lastmod>${today}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      '    <priority>0.6</priority>',
+      '  </url>',
+    ].join('\n'),
+    [
+      '  <url>',
+      `    <loc>${escapeXml(origin)}/gioi-thieu</loc>`,
+      `    <lastmod>${today}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      '    <priority>0.7</priority>',
+      '  </url>',
+    ].join('\n'),
   ];
 
   for (const product of products) {

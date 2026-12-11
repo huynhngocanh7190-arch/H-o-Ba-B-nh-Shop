@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CONTACT_INFO, ProductBadge, ProductItem } from './data/affiliateCatalog';
+import {
+  CONTACT_INFO,
+  ProductBadge,
+  ProductItem,
+  SOCIAL_LINKS,
+} from './data/affiliateCatalog';
 import { buildProductDescription, inferBrand, sanitizeMerchantTitle } from './utils/sheetParser';
 import { useSheetCatalog } from './hooks/useSheetCatalog';
 import { Navbar } from './components/Navbar';
@@ -9,24 +14,37 @@ import { WhyShopSection } from './components/WhyShopSection';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { ReturnPolicyPage } from './components/ReturnPolicyPage';
 import { ContactPage } from './components/ContactPage';
+import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
+import { AboutPage } from './components/AboutPage';
 import { Footer } from './components/Footer';
 
-const DEFAULT_TITLE = 'Hào Ba Bánh Shop – Deal Hot Shopee Chính Hãng Mỗi Ngày';
+const DEFAULT_TITLE = 'Hào Ba Bánh Shop – Deal Hot Chính Hãng Mỗi Ngày';
 const DEFAULT_DESCRIPTION =
-  'Tổng hợp deal hot Shopee chính hãng mỗi ngày tại Hào Ba Bánh Shop. Giá ưu đãi chọn lọc, không tăng giá, mở link Shopee Mall trực tiếp.';
+  'Tổng hợp deal hot chính hãng mỗi ngày tại Hào Ba Bánh Shop. Giá ưu đãi chọn lọc, không tăng giá, đặt mua trực tiếp tại gian hàng uy tín.';
+const DEFAULT_OG_IMAGE_PATH = '/src/assets/images/og_haobabanh_shop_1796956395217.jpg';
 const RETURN_POLICY_PATH = '/chinh-sach-tra-hang-hoan-tien';
-const RETURN_POLICY_TITLE = 'Chính sách Trả hàng & Hoàn tiền Shopee | Hào Ba Bánh Shop';
+const RETURN_POLICY_TITLE = 'Chính sách Trả hàng & Hoàn tiền | Hào Ba Bánh Shop';
 const RETURN_POLICY_DESCRIPTION =
-  'Cẩm nang Trả hàng và Hoàn tiền Shopee trong 15 ngày: điều kiện đổi ý, quy trình quay video mở hộp, miễn phí vận chuyển trả hàng và thời gian nhận lại tiền.';
+  'Cẩm nang Trả hàng và Hoàn tiền trong 15 ngày: điều kiện đổi ý, quy trình quay video mở hộp, miễn phí vận chuyển trả hàng và thời gian nhận lại tiền.';
 const CONTACT_PATH = '/lien-he';
 const CONTACT_TITLE = 'Liên hệ Hào Ba Bánh Shop | SĐT & Zalo 0932 574 379';
 const CONTACT_DESCRIPTION =
   'Thông tin liên hệ Hào Ba Bánh Shop: SĐT/Zalo 0932 574 379, Email doxuanhao@gmail.com, Địa chỉ 101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn, Hồ Chí Minh.';
+const PRIVACY_PATH = '/chinh-sach-bao-mat';
+const PRIVACY_TITLE = 'Chính sách Bảo mật Thông tin | Hào Ba Bánh Shop';
+const PRIVACY_DESCRIPTION =
+  'Chính sách bảo mật dữ liệu người dùng tại Hào Ba Bánh Shop: không yêu cầu đăng nhập, không thu thập thẻ thanh toán, minh bạch cookie đo lường và liên kết chính hãng.';
+const ABOUT_PATH = '/gioi-thieu';
+const ABOUT_TITLE = 'Giới thiệu Hào Ba Bánh Shop & Điều khoản hoạt động';
+const ABOUT_DESCRIPTION =
+  'Tìm hiểu về Hào Ba Bánh Shop tại Hóc Môn, TP.HCM: kênh tổng hợp xe điện ba bánh, xe đạp, mũ bảo hiểm, công nghệ và đồ ăn vặt chính hãng minh bạch giá bán.';
 
 type ActiveRoute =
   | { view: 'home' }
   | { view: 'return-policy' }
   | { view: 'contact' }
+  | { view: 'privacy' }
+  | { view: 'about' }
   | { view: 'product'; slug: string };
 
 function readRouteFromPathname(): ActiveRoute {
@@ -38,6 +56,12 @@ function readRouteFromPathname(): ActiveRoute {
   if (cleanPath === CONTACT_PATH) {
     return { view: 'contact' };
   }
+  if (cleanPath === PRIVACY_PATH) {
+    return { view: 'privacy' };
+  }
+  if (cleanPath === ABOUT_PATH) {
+    return { view: 'about' };
+  }
   const match = cleanPath.match(/^\/san-pham\/([^/]+)$/);
   if (match && match[1]) {
     return { view: 'product', slug: decodeURIComponent(match[1]) };
@@ -46,7 +70,11 @@ function readRouteFromPathname(): ActiveRoute {
 }
 
 function upsertHeadMeta(attr: 'name' | 'property', key: string, content: string) {
-  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  const existing = document.head.querySelectorAll(`meta[${attr}="${key}"]`);
+  let el = existing[0] as Element | undefined;
+  for (let i = 1; i < existing.length; i++) {
+    existing[i].remove();
+  }
   if (!el) {
     el = document.createElement('meta');
     el.setAttribute(attr, key);
@@ -56,7 +84,11 @@ function upsertHeadMeta(attr: 'name' | 'property', key: string, content: string)
 }
 
 function upsertCanonical(href: string) {
-  let el = document.head.querySelector('link[rel="canonical"]');
+  const existing = document.head.querySelectorAll('link[rel="canonical"]');
+  let el = existing[0] as Element | undefined;
+  for (let i = 1; i < existing.length; i++) {
+    existing[i].remove();
+  }
   if (!el) {
     el = document.createElement('link');
     el.setAttribute('rel', 'canonical');
@@ -144,6 +176,22 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleOpenPrivacyPolicy = useCallback(() => {
+    if (window.location.pathname !== PRIVACY_PATH) {
+      window.history.pushState({}, '', PRIVACY_PATH);
+    }
+    setRoute({ view: 'privacy' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenAbout = useCallback(() => {
+    if (window.location.pathname !== ABOUT_PATH) {
+      window.history.pushState({}, '', ABOUT_PATH);
+    }
+    setRoute({ view: 'about' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleNavigateHome = useCallback((sectionId?: string) => {
     if (window.location.pathname !== '/') {
       window.history.pushState({}, '', sectionId ? `/#${sectionId}` : '/');
@@ -180,9 +228,75 @@ export default function App() {
 
   useEffect(() => {
     const origin = window.location.origin;
+    const defaultOgImage = `${origin}${DEFAULT_OG_IMAGE_PATH}`;
     const priceValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
       .toISOString()
       .slice(0, 10);
+
+    const orgSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'Hào Ba Bánh Shop',
+      url: `${origin}/`,
+      logo: defaultOgImage,
+      telephone: '+84932574379',
+      email: CONTACT_INFO.email,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn',
+        addressLocality: 'Hồ Chí Minh',
+        addressCountry: 'VN',
+      },
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: '+84932574379',
+        contactType: 'customer service',
+        areaServed: 'VN',
+        availableLanguage: ['Vietnamese'],
+      },
+      sameAs: SOCIAL_LINKS.map((item) => item.href),
+    };
+
+    const buildOfferShippingAndReturn = () => ({
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: {
+          '@type': 'MonetaryAmount',
+          value: '0',
+          currency: 'VND',
+        },
+        shippingDestination: {
+          '@type': 'DefinedRegion',
+          addressCountry: 'VN',
+        },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 0,
+            maxValue: 1,
+            unitCode: 'DAY',
+          },
+          transitTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 1,
+            maxValue: 5,
+            unitCode: 'DAY',
+          },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'VN',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 15,
+        returnMethod: 'https://schema.org/ReturnByMail',
+        returnFees: 'https://schema.org/FreeReturn',
+        merchantReturnLink: `${origin}${RETURN_POLICY_PATH}`,
+      },
+    });
+
+    upsertJsonLd('org-jsonld', orgSchema);
 
     if (activeProduct) {
       const productUrl = `${origin}/san-pham/${activeProduct.slug}`;
@@ -190,6 +304,11 @@ export default function App() {
       const fullDesc = buildProductDescription(activeProduct);
       const metaDesc =
         fullDesc.length > 158 ? `${fullDesc.slice(0, 155).trimEnd()}...` : fullDesc;
+      const absImg = activeProduct.image
+        ? activeProduct.image.startsWith('http')
+          ? activeProduct.image
+          : `${origin}${activeProduct.image}`
+        : defaultOgImage;
 
       document.title = title;
       upsertCanonical(productUrl);
@@ -198,12 +317,10 @@ export default function App() {
       upsertHeadMeta('property', 'og:title', title);
       upsertHeadMeta('property', 'og:description', metaDesc);
       upsertHeadMeta('property', 'og:url', productUrl);
-      if (activeProduct.image) {
-        const absImg = activeProduct.image.startsWith('http')
-          ? activeProduct.image
-          : `${origin}${activeProduct.image}`;
-        upsertHeadMeta('property', 'og:image', absImg);
-      }
+      upsertHeadMeta('property', 'og:image', absImg);
+      upsertHeadMeta('name', 'twitter:title', title);
+      upsertHeadMeta('name', 'twitter:description', metaDesc);
+      upsertHeadMeta('name', 'twitter:image', absImg);
 
       const productSchema: Record<string, unknown> = {
         '@context': 'https://schema.org',
@@ -246,6 +363,7 @@ export default function App() {
           priceValidUntil,
           itemCondition: 'https://schema.org/NewCondition',
           availability: 'https://schema.org/InStock',
+          ...buildOfferShippingAndReturn(),
           seller: {
             '@type': 'Organization',
             name: 'Hào Ba Bánh Shop',
@@ -287,6 +405,10 @@ export default function App() {
       upsertHeadMeta('property', 'og:title', RETURN_POLICY_TITLE);
       upsertHeadMeta('property', 'og:description', RETURN_POLICY_DESCRIPTION);
       upsertHeadMeta('property', 'og:url', policyUrl);
+      upsertHeadMeta('property', 'og:image', defaultOgImage);
+      upsertHeadMeta('name', 'twitter:title', RETURN_POLICY_TITLE);
+      upsertHeadMeta('name', 'twitter:description', RETURN_POLICY_DESCRIPTION);
+      upsertHeadMeta('name', 'twitter:image', defaultOgImage);
       upsertJsonLd('product-jsonld', {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
@@ -303,7 +425,7 @@ export default function App() {
           {
             '@type': 'ListItem',
             position: 2,
-            name: 'Chính sách trả hàng & hoàn tiền Shopee',
+            name: 'Chính sách trả hàng & hoàn tiền',
             item: policyUrl,
           },
         ],
@@ -317,6 +439,10 @@ export default function App() {
       upsertHeadMeta('property', 'og:title', CONTACT_TITLE);
       upsertHeadMeta('property', 'og:description', CONTACT_DESCRIPTION);
       upsertHeadMeta('property', 'og:url', contactUrl);
+      upsertHeadMeta('property', 'og:image', defaultOgImage);
+      upsertHeadMeta('name', 'twitter:title', CONTACT_TITLE);
+      upsertHeadMeta('name', 'twitter:description', CONTACT_DESCRIPTION);
+      upsertHeadMeta('name', 'twitter:image', defaultOgImage);
       upsertJsonLd('product-jsonld', {
         '@context': 'https://schema.org',
         '@type': 'ContactPage',
@@ -324,18 +450,7 @@ export default function App() {
         description: CONTACT_DESCRIPTION,
         url: contactUrl,
         inLanguage: 'vi',
-        mainEntity: {
-          '@type': 'Organization',
-          name: 'Hào Ba Bánh Shop',
-          telephone: '+84932574379',
-          email: CONTACT_INFO.email,
-          address: {
-            '@type': 'PostalAddress',
-            streetAddress: '101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn',
-            addressLocality: 'Hồ Chí Minh',
-            addressCountry: 'VN',
-          },
-        },
+        mainEntity: orgSchema,
       });
       upsertJsonLd('breadcrumb-jsonld', {
         '@context': 'https://schema.org',
@@ -350,6 +465,75 @@ export default function App() {
           },
         ],
       });
+    } else if (route.view === 'privacy') {
+      const privacyUrl = `${origin}${PRIVACY_PATH}`;
+      document.title = PRIVACY_TITLE;
+      upsertCanonical(privacyUrl);
+      upsertHeadMeta('name', 'description', PRIVACY_DESCRIPTION);
+      upsertHeadMeta('property', 'og:type', 'article');
+      upsertHeadMeta('property', 'og:title', PRIVACY_TITLE);
+      upsertHeadMeta('property', 'og:description', PRIVACY_DESCRIPTION);
+      upsertHeadMeta('property', 'og:url', privacyUrl);
+      upsertHeadMeta('property', 'og:image', defaultOgImage);
+      upsertHeadMeta('name', 'twitter:title', PRIVACY_TITLE);
+      upsertHeadMeta('name', 'twitter:description', PRIVACY_DESCRIPTION);
+      upsertHeadMeta('name', 'twitter:image', defaultOgImage);
+      upsertJsonLd('product-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: PRIVACY_TITLE,
+        description: PRIVACY_DESCRIPTION,
+        url: privacyUrl,
+        inLanguage: 'vi',
+      });
+      upsertJsonLd('breadcrumb-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Chính sách bảo mật',
+            item: privacyUrl,
+          },
+        ],
+      });
+    } else if (route.view === 'about') {
+      const aboutUrl = `${origin}${ABOUT_PATH}`;
+      document.title = ABOUT_TITLE;
+      upsertCanonical(aboutUrl);
+      upsertHeadMeta('name', 'description', ABOUT_DESCRIPTION);
+      upsertHeadMeta('property', 'og:type', 'website');
+      upsertHeadMeta('property', 'og:title', ABOUT_TITLE);
+      upsertHeadMeta('property', 'og:description', ABOUT_DESCRIPTION);
+      upsertHeadMeta('property', 'og:url', aboutUrl);
+      upsertHeadMeta('property', 'og:image', defaultOgImage);
+      upsertHeadMeta('name', 'twitter:title', ABOUT_TITLE);
+      upsertHeadMeta('name', 'twitter:description', ABOUT_DESCRIPTION);
+      upsertHeadMeta('name', 'twitter:image', defaultOgImage);
+      upsertJsonLd('product-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name: ABOUT_TITLE,
+        description: ABOUT_DESCRIPTION,
+        url: aboutUrl,
+        inLanguage: 'vi',
+        mainEntity: orgSchema,
+      });
+      upsertJsonLd('breadcrumb-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Giới thiệu',
+            item: aboutUrl,
+          },
+        ],
+      });
     } else {
       const homeUrl = `${origin}/`;
       document.title = DEFAULT_TITLE;
@@ -359,6 +543,10 @@ export default function App() {
       upsertHeadMeta('property', 'og:title', DEFAULT_TITLE);
       upsertHeadMeta('property', 'og:description', DEFAULT_DESCRIPTION);
       upsertHeadMeta('property', 'og:url', homeUrl);
+      upsertHeadMeta('property', 'og:image', defaultOgImage);
+      upsertHeadMeta('name', 'twitter:title', DEFAULT_TITLE);
+      upsertHeadMeta('name', 'twitter:description', DEFAULT_DESCRIPTION);
+      upsertHeadMeta('name', 'twitter:image', defaultOgImage);
 
       const schemaItems = products.slice(0, 20).map((product, index) => {
         const productUrl = `${origin}/san-pham/${product.slug}`;
@@ -387,6 +575,7 @@ export default function App() {
                     priceValidUntil,
                     availability: 'https://schema.org/InStock',
                     itemCondition: 'https://schema.org/NewCondition',
+                    ...buildOfferShippingAndReturn(),
                   }
                 : undefined,
           },
@@ -396,7 +585,7 @@ export default function App() {
       upsertJsonLd('product-jsonld', {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: 'Hào Ba Bánh Shop – Deal Hot Shopee Chính Hãng',
+        name: 'Hào Ba Bánh Shop – Deal Hot Chính Hãng',
         itemListElement: schemaItems,
       });
       upsertJsonLd('breadcrumb-jsonld', null);
@@ -413,6 +602,19 @@ export default function App() {
           <ContactPage
             onNavigateHome={handleNavigateHome}
             onOpenReturnPolicy={handleOpenReturnPolicy}
+          />
+        ) : route.view === 'privacy' ? (
+          <PrivacyPolicyPage
+            onNavigateHome={handleNavigateHome}
+            onOpenContact={handleOpenContact}
+            onOpenReturnPolicy={handleOpenReturnPolicy}
+          />
+        ) : route.view === 'about' ? (
+          <AboutPage
+            onNavigateHome={handleNavigateHome}
+            onOpenContact={handleOpenContact}
+            onOpenReturnPolicy={handleOpenReturnPolicy}
+            onOpenPrivacyPolicy={handleOpenPrivacyPolicy}
           />
         ) : activeProductSlug ? (
           loading && products.length === 0 ? (
@@ -481,6 +683,8 @@ export default function App() {
         onNavigateHome={handleNavigateHome}
         onOpenReturnPolicy={handleOpenReturnPolicy}
         onOpenContact={handleOpenContact}
+        onOpenPrivacyPolicy={handleOpenPrivacyPolicy}
+        onOpenAbout={handleOpenAbout}
       />
     </div>
   );

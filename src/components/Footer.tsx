@@ -12,6 +12,8 @@ interface FooterProps {
   onNavigateHome: (sectionId?: string) => void;
   onOpenReturnPolicy: () => void;
   onOpenContact: () => void;
+  onOpenPrivacyPolicy: () => void;
+  onOpenAbout: () => void;
 }
 
 export function Footer({
@@ -20,6 +22,8 @@ export function Footer({
   onNavigateHome,
   onOpenReturnPolicy,
   onOpenContact,
+  onOpenPrivacyPolicy,
+  onOpenAbout,
 }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const topCategories = categories.slice(0, 4);
@@ -39,6 +43,18 @@ export function Footer({
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     onOpenContact();
+  };
+
+  const handlePrivacyClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onOpenPrivacyPolicy();
+  };
+
+  const handleAboutClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onOpenAbout();
   };
 
   return (
@@ -148,6 +164,13 @@ export function Footer({
             </span>
             <div className="mt-3 flex flex-col md:items-end gap-2">
               <a
+                href="/gioi-thieu"
+                onClick={handleAboutClick}
+                className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+              >
+                Giới thiệu Shop
+              </a>
+              <a
                 href="/lien-he"
                 onClick={handleContactClick}
                 className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
@@ -160,6 +183,13 @@ export function Footer({
                 className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
               >
                 Chính sách trả hàng &amp; hoàn tiền
+              </a>
+              <a
+                href="/chinh-sach-bao-mat"
+                onClick={handlePrivacyClick}
+                className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+              >
+                Chính sách bảo mật
               </a>
               <div className="flex flex-wrap md:justify-end items-center gap-5 pt-1">
                 {SOCIAL_LINKS.map((social) => (
@@ -181,9 +211,9 @@ export function Footer({
 
         <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-500">
           <span>
-            © {currentYear} {SITE_CONFIG.brandName}. Tất cả liên kết mua hàng chuyển trực tiếp tới Shopee.
+            © {currentYear} {SITE_CONFIG.brandName}. Tất cả liên kết mua hàng chuyển trực tiếp tới gian hàng chính hãng.
           </span>
-          <span>Giá và tồn kho có thể thay đổi theo chương trình khuyến mãi của Shopee.</span>
+          <span>Giá và tồn kho có thể thay đổi theo chương trình khuyến mãi từng thời điểm.</span>
         </div>
       </div>
     </footer>

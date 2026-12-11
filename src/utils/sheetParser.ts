@@ -177,7 +177,7 @@ function parseSoldCount(raw: string): { count: number; label: string } {
 }
 
 export function formatVnd(amount: number): string {
-  if (!amount || amount <= 0) return 'Xem giá Shopee';
+  if (!amount || amount <= 0) return 'Xem giá ưu đãi';
   return `${new Intl.NumberFormat('vi-VN').format(amount)}₫`;
 }
 
@@ -324,18 +324,19 @@ function toNaturalVietnameseCase(text: string): string {
 
 export function sanitizeMerchantTitle(rawName: string): string {
   let title = String(rawName || '')
-    .replace(/[(\（][^)\）]*(?:quà tặng|tặng kèm|freeship|giá tốt|giao nhanh)[^)\）]*[)\）]/gi, ' ')
+    .replace(/[(\（][^)\）]*(?:quà tặng|tặng kèm|tặng pk|freeship|giá tốt|giao nhanh)[^)\）]*[)\）]/gi, ' ')
     .replace(/\[[^\]]*(?:hỏa tốc|freeship|free ship|tặng|quà|giảm|sale|khuyến mãi|chính hãng|loại tốt|new|hot|sẵn hàng|fullbox|giá tốt|giá rẻ)[^\]]*\]/gi, ' ');
 
   title = stripEmojisAndSymbols(title)
-    .replace(/\b(?:sẵn hàng|new\s*20\d{2}|freeship|miễn phí vận chuyển|giá tốt|giao nhanh|giá rẻ|siêu rẻ|xả kho|hotrend|hot trend|mua ngay|quà tặng)\b/gi, ' ')
-    .replace(/\|[^|]*(?:giá tốt|giao nhanh|freeship|giá rẻ|mẫu mới)[^|]*/gi, ' ');
+    .replace(/(?:tặng\s*pk|tặng\s*kèm[^,|–-]*|quà\s*tặng[^,|–-]*)/gi, ' ')
+    .replace(/\b(?:sẵn hàng|new\s*20\d{2}|new\s*\d{2}\/\d{2}|freeship|miễn phí vận chuyển|giá tốt|giao nhanh|giá rẻ|siêu rẻ|xả kho|hotrend|hot trend|mua ngay)\b/gi, ' ')
+    .replace(/\|[^|]*(?:giá tốt|giao nhanh|freeship|giá rẻ|mẫu mới|tặng\s*pk)[^|]*/gi, ' ');
 
   title = title
     .replace(/\[\s*1\s*cặp\s*\]/gi, '1 cặp')
     .replace(/[“”"]/g, '')
-    .replace(/\s*[,;|]+\s*$/g, '')
-    .replace(/^\s*[-–,;|]+\s*/g, '')
+    .replace(/\s*[,;|–-]+\s*$/g, '')
+    .replace(/^\s*[-–,;|+]+\s*/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 
@@ -346,7 +347,7 @@ export function sanitizeMerchantTitle(rawName: string): string {
   }
 
   if (!title) {
-    title = String(rawName || 'Sản phẩm Shopee').trim();
+    title = String(rawName || 'Sản phẩm chính hãng').trim();
   }
 
   if (title.length > 150) {
@@ -360,14 +361,21 @@ export function sanitizeMerchantTitle(rawName: string): string {
 
 export function buildProductDescription(product: ProductItem): string {
   if (product.description && product.description.trim()) {
-    return stripEmojisAndSymbols(product.description.trim()).replace(/\s{2,}/g, ' ').trim();
+    const cleaned = stripEmojisAndSymbols(product.description.trim())
+      .replace(/^mô\s*tả\s*sản\s*phẩm\s*[:–-]?\s*/i, '')
+      .replace(/[-=_*~#]{4,}/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (cleaned.length >= 40) {
+      return cleaned;
+    }
   }
   const cleanTitle = sanitizeMerchantTitle(product.name);
   const pricePhrase =
     product.salePrice > 0
       ? `Giá tham khảo ${product.priceText}`
-      : 'Giá ưu đãi mới nhất trên Shopee';
-  return `${cleanTitle} thuộc danh mục ${product.categoryName} được tổng hợp tại Hào Ba Bánh Shop. ${pricePhrase} (${product.soldCountLabel}). Sản phẩm được liên kết tới gian hàng chính thức trên Shopee Việt Nam với đầy đủ chính sách bảo hành và trả hàng 15 ngày.`;
+      : 'Giá ưu đãi mới nhất';
+  return `${cleanTitle} thuộc danh mục ${product.categoryName} được tổng hợp tại Hào Ba Bánh Shop. ${pricePhrase} (${product.soldCountLabel}). Miễn phí vận chuyển toàn quốc theo chương trình ưu đãi, hỗ trợ trả hàng và hoàn tiền 15 ngày.`;
 }
 
 function inferBadge(
@@ -620,7 +628,7 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
       badge: inferBadge(explicitBadge, soldCountNumber, salePrice, originalPrice, i),
       shopLabel: name.toLowerCase().includes('chính hãng') || name.toLowerCase().includes('mall')
         ? 'Chính hãng'
-        : 'Shopee Uy Tín',
+        : 'Gian hàng uy tín',
       affiliateUrl,
       image,
       images,

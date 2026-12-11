@@ -2,6 +2,7 @@ import {
   SITE_NAME,
   buildProductDescription,
   escapeXml,
+  getGoogleProductCategory,
   getOriginFromReq,
   inferBrand,
   loadCatalogProducts,
@@ -32,6 +33,7 @@ export default async function handler(req, res) {
     const title = sanitizeMerchantTitle(product.name);
     const description = buildProductDescription(product).slice(0, 5000);
     const brand = inferBrand(product.name);
+    const googleCategory = getGoogleProductCategory(product.categoryName, product.name);
     const hasDiscount =
       product.originalPrice && product.originalPrice > product.salePrice;
 
@@ -64,8 +66,16 @@ export default async function handler(req, res) {
       lines.push(`      <g:price>${product.salePrice} VND</g:price>`);
     }
 
+    lines.push('      <g:shipping>');
+    lines.push('        <g:country>VN</g:country>');
+    lines.push('        <g:service>Miễn phí vận chuyển toàn quốc</g:service>');
+    lines.push('        <g:price>0 VND</g:price>');
+    lines.push('      </g:shipping>');
     lines.push(`      <g:brand>${wrapCdata(brand)}</g:brand>`);
     lines.push(`      <g:mpn>${escapeXml(product.sku)}</g:mpn>`);
+    if (googleCategory) {
+      lines.push(`      <g:google_product_category>${escapeXml(googleCategory)}</g:google_product_category>`);
+    }
     lines.push(`      <g:product_type>${wrapCdata(product.categoryName)}</g:product_type>`);
     lines.push('    </item>');
     return lines.join('\n');

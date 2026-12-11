@@ -317,16 +317,16 @@ export function ProductDetailPage({
             <div className="mt-6 pt-5 border-t border-zinc-100 space-y-2.5 text-xs sm:text-sm text-zinc-600">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
-                <span>Link Sản Phẩm Chính Hãng – Chuyển thẳng tới trang Shopee của nhà bán</span>
+                <span>Link Sản Phẩm Chính Hãng – Chuyển thẳng tới trang đặt hàng của nhà bán</span>
               </div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
-                <span>Không tăng giá, áp dụng đầy đủ mã giảm giá &amp; Freeship trên Shopee</span>
+                <span>Không tăng giá, áp dụng đầy đủ mã giảm giá &amp; miễn phí vận chuyển</span>
               </div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
                 <span>
-                  Hỗ trợ trả hàng/hoàn tiền 15 ngày theo quy định Shopee{' '}
+                  Hỗ trợ trả hàng/hoàn tiền 15 ngày minh bạch{' '}
                   <a
                     href="/chinh-sach-tra-hang-hoan-tien"
                     onClick={(e) => {
@@ -343,7 +343,7 @@ export function ProductDetailPage({
               </div>
             </div>
 
-            {/* Primary Shopee Affiliate CTA */}
+            {/* Primary Purchase CTA */}
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
               <a
                 href={product.affiliateUrl}
@@ -352,7 +352,7 @@ export function ProductDetailPage({
                 onClick={() => window.gtag_report_conversion?.()}
                 className="flex-1 min-h-[50px] px-6 py-3.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.5)] flex items-center justify-center gap-2 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
               >
-                <span>Mua Ngay Trên Shopee</span>
+                <span>Mua Ngay Giá Ưu Đãi</span>
                 <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
 
@@ -388,7 +388,7 @@ export function ProductDetailPage({
                       {product.categoryName}
                     </strong>
                     , được Hào Ba Bánh Shop tuyển chọn dựa trên mức độ uy tín của gian hàng và
-                    phản hồi tích cực từ người mua thực tế trên Shopee.
+                    phản hồi tích cực từ người mua thực tế.
                   </p>
                   <p>
                     Sản phẩm hiện có mức giá tham khảo{' '}
@@ -397,11 +397,11 @@ export function ProductDetailPage({
                     </strong>{' '}
                     ({product.soldCountLabel}). Khi bấm vào nút{' '}
                     <strong className="font-semibold text-zinc-900">
-                      Mua Ngay Trên Shopee
+                      Mua Ngay Giá Ưu Đãi
                     </strong>
-                    , hệ thống sẽ chuyển bạn trực tiếp sang trang sản phẩm chính thức trên
-                    Shopee để xem đầy đủ hình ảnh chi tiết, phân loại màu sắc/phiên bản, đánh
-                    giá từ người mua trước và áp dụng voucher Shopee của bạn.
+                    , hệ thống sẽ chuyển bạn trực tiếp sang trang đặt hàng chính thức của nhà bán
+                    để xem đầy đủ hình ảnh chi tiết, phân loại màu sắc/phiên bản, đánh giá từ
+                    người mua trước và áp dụng mã ưu đãi của bạn.
                   </p>
                 </>
               )}

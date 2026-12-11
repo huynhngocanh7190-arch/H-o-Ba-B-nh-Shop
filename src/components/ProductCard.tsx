@@ -118,7 +118,7 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
             target="_blank"
             rel="noopener noreferrer sponsored"
             onClick={() => window.gtag_report_conversion?.()}
-            aria-label={`Mua ngay ${product.name} trên Shopee (mở tab mới)`}
+            aria-label={`Mua ngay ${product.name} (mở tab mới)`}
             className="mt-3 w-full min-h-[42px] sm:min-h-[44px] px-4 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
           >
             <span>Mua Ngay</span>
