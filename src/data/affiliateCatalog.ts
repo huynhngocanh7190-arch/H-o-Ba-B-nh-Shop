@@ -19,7 +19,11 @@ export type {
 } from '../utils/sheetParser';
 export {
   calcDiscountPercent,
+  createSlug,
+  findCategoryBySlug,
+  findProductBySlug,
   formatVnd,
+  slugifyCategory,
   SHOPEE_AFFILIATE_ID,
   buildShopeeAffiliateUrl,
 } from '../utils/sheetParser';

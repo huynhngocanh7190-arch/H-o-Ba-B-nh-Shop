@@ -1,9 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useMatch,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
+import {
   CONTACT_INFO,
+  CategorySummary,
   ProductBadge,
   ProductItem,
   SOCIAL_LINKS,
+  findCategoryBySlug,
+  findProductBySlug,
 } from './data/affiliateCatalog';
 import { buildProductDescription, inferBrand, sanitizeMerchantTitle } from './utils/sheetParser';
 import { useSheetCatalog } from './hooks/useSheetCatalog';
@@ -38,36 +52,6 @@ const ABOUT_PATH = '/gioi-thieu';
 const ABOUT_TITLE = 'Giới thiệu Hào Ba Bánh Shop & Điều khoản hoạt động';
 const ABOUT_DESCRIPTION =
   'Tìm hiểu về Hào Ba Bánh Shop tại Hóc Môn, TP.HCM: kênh tổng hợp xe điện ba bánh, xe đạp, mũ bảo hiểm, công nghệ và đồ ăn vặt chính hãng minh bạch giá bán.';
-
-type ActiveRoute =
-  | { view: 'home' }
-  | { view: 'return-policy' }
-  | { view: 'contact' }
-  | { view: 'privacy' }
-  | { view: 'about' }
-  | { view: 'product'; slug: string };
-
-function readRouteFromPathname(): ActiveRoute {
-  if (typeof window === 'undefined') return { view: 'home' };
-  const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-  if (cleanPath === RETURN_POLICY_PATH) {
-    return { view: 'return-policy' };
-  }
-  if (cleanPath === CONTACT_PATH) {
-    return { view: 'contact' };
-  }
-  if (cleanPath === PRIVACY_PATH) {
-    return { view: 'privacy' };
-  }
-  if (cleanPath === ABOUT_PATH) {
-    return { view: 'about' };
-  }
-  const match = cleanPath.match(/^\/san-pham\/([^/]+)$/);
-  if (match && match[1]) {
-    return { view: 'product', slug: decodeURIComponent(match[1]) };
-  }
-  return { view: 'home' };
-}
 
 function upsertHeadMeta(attr: 'name' | 'property', key: string, content: string) {
   const existing = document.head.querySelectorAll(`meta[${attr}="${key}"]`);
@@ -113,6 +97,145 @@ function upsertJsonLd(id: string, payload: unknown | null) {
   script.textContent = JSON.stringify(payload);
 }
 
+interface CategoryRouteViewProps {
+  products: ProductItem[];
+  categories: CategorySummary[];
+  selectedBadge: ProductBadge | 'all';
+  loading: boolean;
+  refreshing: boolean;
+  error: string | null;
+  isLiveExternalSheet: boolean;
+  isFallback: boolean;
+  onSelectCategory: (categorySlug: string) => void;
+  onSelectBadge: (badge: ProductBadge | 'all') => void;
+  onRefresh: () => Promise<void>;
+}
+
+function CategoryRouteView({
+  products,
+  categories,
+  selectedBadge,
+  loading,
+  refreshing,
+  error,
+  isLiveExternalSheet,
+  isFallback,
+  onSelectCategory,
+  onSelectBadge,
+  onRefresh,
+}: CategoryRouteViewProps) {
+  const { slug } = useParams<{ slug: string }>();
+  const matchedCategory = useMemo(
+    () => findCategoryBySlug(categories, slug),
+    [categories, slug],
+  );
+
+  if (!loading && categories.length > 0 && !matchedCategory) {
+    return (
+      <section className="py-16 px-4 text-center max-w-lg mx-auto">
+        <h1 className="font-display text-2xl font-bold text-zinc-900">
+          Không tìm thấy danh mục này
+        </h1>
+        <p className="mt-2 text-sm text-zinc-600">
+          Danh mục có thể đã được đổi tên hoặc cập nhật mới. Bạn hãy quay lại trang chủ để xem toàn
+          bộ sản phẩm đang có ưu đãi.
+        </p>
+        <Link
+          to="/"
+          className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors"
+        >
+          Quay lại trang chủ
+        </Link>
+      </section>
+    );
+  }
+
+  const activeCategorySlug = matchedCategory ? matchedCategory.slug : slug || 'all';
+
+  return (
+    <>
+      <div className="bg-white border-b border-zinc-200/80">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 overflow-x-auto">
+          <Link
+            to="/"
+            className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
+          >
+            Trang chủ
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <span className="text-zinc-900 font-medium truncate">
+            {matchedCategory?.name || 'Danh mục sản phẩm'}
+          </span>
+        </div>
+      </div>
+
+      <CatalogSection
+        products={products}
+        categories={categories}
+        selectedCategory={activeCategorySlug}
+        selectedBadge={selectedBadge}
+        isCategoryPage
+        loading={loading}
+        refreshing={refreshing}
+        error={error}
+        isLiveExternalSheet={isLiveExternalSheet}
+        isFallback={isFallback}
+        onSelectCategory={onSelectCategory}
+        onSelectBadge={onSelectBadge}
+        onRefresh={onRefresh}
+      />
+      <WhyShopSection />
+    </>
+  );
+}
+
+interface ProductRouteViewProps {
+  products: ProductItem[];
+  loading: boolean;
+}
+
+function ProductRouteView({ products, loading }: ProductRouteViewProps) {
+  const { slug } = useParams<{ slug: string }>();
+  const activeProduct = useMemo(
+    () => findProductBySlug(products, slug),
+    [products, slug],
+  );
+
+  if (loading && products.length === 0) {
+    return (
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 animate-pulse">
+        <div className="h-5 w-64 bg-zinc-200 rounded mb-6" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-6 aspect-square bg-zinc-200 rounded-2xl" />
+          <div className="lg:col-span-6 h-[380px] bg-zinc-200 rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!activeProduct) {
+    return (
+      <section className="py-16 px-4 text-center max-w-lg mx-auto">
+        <h1 className="font-display text-2xl font-bold text-zinc-900">
+          Không tìm thấy sản phẩm này
+        </h1>
+        <p className="mt-2 text-sm text-zinc-600">
+          Sản phẩm có thể đã thay đổi hoặc ngừng ưu đãi. Bạn hãy quay lại danh sách để xem các deal
+          mới nhất hôm nay.
+        </p>
+        <Link
+          to="/"
+          className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors"
+        >
+          Quay lại trang chủ
+        </Link>
+      </section>
+    );
+  }
+
+  return <ProductDetailPage product={activeProduct} allProducts={products} />;
+}
+
 export default function App() {
   const {
     products,
@@ -125,107 +248,86 @@ export default function App() {
     refresh,
   } = useSheetCatalog();
 
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedBadge, setSelectedBadge] = useState<ProductBadge | 'all'>('all');
-  const [route, setRoute] = useState<ActiveRoute>(readRouteFromPathname);
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  useEffect(() => {
-    const handlePopState = () => {
-      setRoute(readRouteFromPathname());
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  const productMatch = useMatch('/san-pham/:slug');
+  const categoryMatch = useMatch('/danh-muc/:slug');
+  const cleanPathname = location.pathname.replace(/\/+$/, '') || '/';
 
-  const activeProductSlug = route.view === 'product' ? route.slug : null;
-
-  const activeProduct = useMemo(() => {
-    if (!activeProductSlug) return null;
-    const normalized = activeProductSlug.toLowerCase();
-    return (
-      products.find(
-        (p) =>
-          p.slug.toLowerCase() === normalized ||
-          p.sku.toLowerCase() === normalized,
-      ) || null
-    );
-  }, [activeProductSlug, products]);
-
-  const handleSelectProduct = useCallback((product: ProductItem) => {
-    const nextPath = `/san-pham/${product.slug}`;
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({ slug: product.slug }, '', nextPath);
-    }
-    setRoute({ view: 'product', slug: product.slug });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  const handleOpenReturnPolicy = useCallback(() => {
-    if (window.location.pathname !== RETURN_POLICY_PATH) {
-      window.history.pushState({}, '', RETURN_POLICY_PATH);
-    }
-    setRoute({ view: 'return-policy' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  const handleOpenContact = useCallback(() => {
-    if (window.location.pathname !== CONTACT_PATH) {
-      window.history.pushState({}, '', CONTACT_PATH);
-    }
-    setRoute({ view: 'contact' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  const handleOpenPrivacyPolicy = useCallback(() => {
-    if (window.location.pathname !== PRIVACY_PATH) {
-      window.history.pushState({}, '', PRIVACY_PATH);
-    }
-    setRoute({ view: 'privacy' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  const handleOpenAbout = useCallback(() => {
-    if (window.location.pathname !== ABOUT_PATH) {
-      window.history.pushState({}, '', ABOUT_PATH);
-    }
-    setRoute({ view: 'about' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  const handleNavigateHome = useCallback((sectionId?: string) => {
-    if (window.location.pathname !== '/') {
-      window.history.pushState({}, '', sectionId ? `/#${sectionId}` : '/');
-    }
-    setRoute({ view: 'home' });
-
-    if (sectionId) {
-      window.requestAnimationFrame(() => {
-        window.setTimeout(() => {
-          const el = document.getElementById(sectionId);
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        }, 40);
-      });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
-
-  const handleBackToList = useCallback(
-    (categorySlug?: string) => {
-      if (categorySlug) {
-        setSelectedCategory(categorySlug);
-        handleNavigateHome('catalog');
-      } else {
-        handleNavigateHome('catalog');
-      }
-    },
-    [handleNavigateHome],
+  const activeProduct = useMemo(
+    () => findProductBySlug(products, productMatch?.params.slug),
+    [products, productMatch?.params.slug],
   );
 
+  const activeCategory = useMemo(
+    () => findCategoryBySlug(categories, categoryMatch?.params.slug),
+    [categories, categoryMatch?.params.slug],
+  );
+
+  const scrollToElementOrTop = useCallback((sectionId?: string) => {
+    if (!sectionId || sectionId === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 40);
+    });
+  }, []);
+
+  const handleNavigateHome = useCallback(
+    (sectionId?: string) => {
+      if (cleanPathname !== '/') {
+        navigate('/', { state: sectionId ? { scrollTo: sectionId } : undefined });
+      } else {
+        scrollToElementOrTop(sectionId);
+      }
+    },
+    [cleanPathname, navigate, scrollToElementOrTop],
+  );
+
+  const handleSelectCategory = useCallback(
+    (categorySlug: string) => {
+      if (!categorySlug || categorySlug === 'all') {
+        navigate('/');
+      } else {
+        navigate(`/danh-muc/${categorySlug}`);
+      }
+    },
+    [navigate],
+  );
+
+  const handleOpenReturnPolicy = useCallback(() => {
+    navigate(RETURN_POLICY_PATH);
+  }, [navigate]);
+
+  const handleOpenContact = useCallback(() => {
+    navigate(CONTACT_PATH);
+  }, [navigate]);
+
+  const handleOpenPrivacyPolicy = useCallback(() => {
+    navigate(PRIVACY_PATH);
+  }, [navigate]);
+
+  // Cuộn mượt lên đầu trang hoặc tới section chỉ định (không dùng dấu # trên URL)
+  useEffect(() => {
+    const state = location.state as { scrollTo?: string } | null;
+    if (state?.scrollTo) {
+      scrollToElementOrTop(state.scrollTo);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [location.pathname, location.state, scrollToElementOrTop]);
+
+  // Cập nhật SEO metadata, canonical và Schema.org JSON-LD theo đúng route hiện tại
   useEffect(() => {
     const origin = window.location.origin;
     const defaultOgImage = `${origin}${DEFAULT_OG_IMAGE_PATH}`;
@@ -300,6 +402,7 @@ export default function App() {
 
     if (activeProduct) {
       const productUrl = `${origin}/san-pham/${activeProduct.slug}`;
+      const categoryUrl = `${origin}/danh-muc/${activeProduct.categorySlug}`;
       const title = `${activeProduct.name} | Hào Ba Bánh Shop`;
       const fullDesc = buildProductDescription(activeProduct);
       const metaDesc =
@@ -386,7 +489,7 @@ export default function App() {
             '@type': 'ListItem',
             position: 2,
             name: activeProduct.categoryName,
-            item: `${origin}/#catalog`,
+            item: categoryUrl,
           },
           {
             '@type': 'ListItem',
@@ -396,7 +499,65 @@ export default function App() {
           },
         ],
       });
-    } else if (route.view === 'return-policy') {
+    } else if (activeCategory) {
+      const categoryUrl = `${origin}/danh-muc/${activeCategory.slug}`;
+      const categoryTitle = `${activeCategory.name} Chính Hãng Giá Ưu Đãi | Hào Ba Bánh Shop`;
+      const categoryDesc = `Tổng hợp ${activeCategory.count} sản phẩm ${activeCategory.name} chính hãng giá tốt tại Hào Ba Bánh Shop. Cập nhật giá bán thực tế, miễn phí vận chuyển, đổi trả 15 ngày.`;
+      const categoryProducts = products.filter(
+        (item) => item.categorySlug === activeCategory.slug,
+      );
+      const firstImage = categoryProducts.find((item) => Boolean(item.image))?.image;
+      const ogImage = firstImage
+        ? firstImage.startsWith('http')
+          ? firstImage
+          : `${origin}${firstImage}`
+        : defaultOgImage;
+
+      document.title = categoryTitle;
+      upsertCanonical(categoryUrl);
+      upsertHeadMeta('name', 'description', categoryDesc);
+      upsertHeadMeta('property', 'og:type', 'website');
+      upsertHeadMeta('property', 'og:title', categoryTitle);
+      upsertHeadMeta('property', 'og:description', categoryDesc);
+      upsertHeadMeta('property', 'og:url', categoryUrl);
+      upsertHeadMeta('property', 'og:image', ogImage);
+      upsertHeadMeta('name', 'twitter:title', categoryTitle);
+      upsertHeadMeta('name', 'twitter:description', categoryDesc);
+      upsertHeadMeta('name', 'twitter:image', ogImage);
+
+      upsertJsonLd('product-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: activeCategory.name,
+        description: categoryDesc,
+        url: categoryUrl,
+        inLanguage: 'vi',
+        mainEntity: {
+          '@type': 'ItemList',
+          name: `${activeCategory.name} – Hào Ba Bánh Shop`,
+          numberOfItems: categoryProducts.length,
+          itemListElement: categoryProducts.slice(0, 20).map((product, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            url: `${origin}/san-pham/${product.slug}`,
+            name: sanitizeMerchantTitle(product.name),
+          })),
+        },
+      });
+      upsertJsonLd('breadcrumb-jsonld', {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: activeCategory.name,
+            item: categoryUrl,
+          },
+        ],
+      });
+    } else if (cleanPathname === RETURN_POLICY_PATH) {
       const policyUrl = `${origin}${RETURN_POLICY_PATH}`;
       document.title = RETURN_POLICY_TITLE;
       upsertCanonical(policyUrl);
@@ -430,7 +591,7 @@ export default function App() {
           },
         ],
       });
-    } else if (route.view === 'contact') {
+    } else if (cleanPathname === CONTACT_PATH) {
       const contactUrl = `${origin}${CONTACT_PATH}`;
       document.title = CONTACT_TITLE;
       upsertCanonical(contactUrl);
@@ -465,7 +626,7 @@ export default function App() {
           },
         ],
       });
-    } else if (route.view === 'privacy') {
+    } else if (cleanPathname === PRIVACY_PATH) {
       const privacyUrl = `${origin}${PRIVACY_PATH}`;
       document.title = PRIVACY_TITLE;
       upsertCanonical(privacyUrl);
@@ -499,7 +660,7 @@ export default function App() {
           },
         ],
       });
-    } else if (route.view === 'about') {
+    } else if (cleanPathname === ABOUT_PATH) {
       const aboutUrl = `${origin}${ABOUT_PATH}`;
       document.title = ABOUT_TITLE;
       upsertCanonical(aboutUrl);
@@ -590,102 +751,96 @@ export default function App() {
       });
       upsertJsonLd('breadcrumb-jsonld', null);
     }
-  }, [activeProduct, products, route.view]);
+  }, [activeCategory, activeProduct, cleanPathname, products]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900">
-      <Navbar onNavigateHome={handleNavigateHome} onOpenContact={handleOpenContact} />
+      <Navbar onNavigateHome={handleNavigateHome} />
       <main className="flex-1">
-        {route.view === 'return-policy' ? (
-          <ReturnPolicyPage onNavigateHome={handleNavigateHome} />
-        ) : route.view === 'contact' ? (
-          <ContactPage
-            onNavigateHome={handleNavigateHome}
-            onOpenReturnPolicy={handleOpenReturnPolicy}
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <HeroSection products={products} loading={loading} />
+                <CatalogSection
+                  products={products}
+                  categories={categories}
+                  selectedCategory="all"
+                  selectedBadge={selectedBadge}
+                  loading={loading}
+                  refreshing={refreshing}
+                  error={error}
+                  isLiveExternalSheet={isLiveExternalSheet}
+                  isFallback={isFallback}
+                  onSelectCategory={handleSelectCategory}
+                  onSelectBadge={setSelectedBadge}
+                  onRefresh={refresh}
+                />
+                <WhyShopSection />
+              </>
+            }
           />
-        ) : route.view === 'privacy' ? (
-          <PrivacyPolicyPage
-            onNavigateHome={handleNavigateHome}
-            onOpenContact={handleOpenContact}
-            onOpenReturnPolicy={handleOpenReturnPolicy}
+          <Route
+            path="/danh-muc/:slug"
+            element={
+              <CategoryRouteView
+                products={products}
+                categories={categories}
+                selectedBadge={selectedBadge}
+                loading={loading}
+                refreshing={refreshing}
+                error={error}
+                isLiveExternalSheet={isLiveExternalSheet}
+                isFallback={isFallback}
+                onSelectCategory={handleSelectCategory}
+                onSelectBadge={setSelectedBadge}
+                onRefresh={refresh}
+              />
+            }
           />
-        ) : route.view === 'about' ? (
-          <AboutPage
-            onNavigateHome={handleNavigateHome}
-            onOpenContact={handleOpenContact}
-            onOpenReturnPolicy={handleOpenReturnPolicy}
-            onOpenPrivacyPolicy={handleOpenPrivacyPolicy}
+          <Route
+            path="/san-pham/:slug"
+            element={<ProductRouteView products={products} loading={loading} />}
           />
-        ) : activeProductSlug ? (
-          loading && products.length === 0 ? (
-            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 animate-pulse">
-              <div className="h-5 w-64 bg-zinc-200 rounded mb-6" />
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div className="lg:col-span-6 aspect-square bg-zinc-200 rounded-2xl" />
-                <div className="lg:col-span-6 h-[380px] bg-zinc-200 rounded-2xl" />
-              </div>
-            </div>
-          ) : activeProduct ? (
-            <ProductDetailPage
-              product={activeProduct}
-              allProducts={products}
-              onBackToList={handleBackToList}
-              onSelectProduct={handleSelectProduct}
-              onOpenReturnPolicy={handleOpenReturnPolicy}
-            />
-          ) : (
-            <section className="py-16 px-4 text-center max-w-lg mx-auto">
-              <h1 className="font-display text-2xl font-bold text-zinc-900">
-                Không tìm thấy sản phẩm này
-              </h1>
-              <p className="mt-2 text-sm text-zinc-600">
-                Sản phẩm có thể đã thay đổi hoặc ngừng ưu đãi. Bạn hãy quay lại danh sách để xem
-                các deal mới nhất hôm nay.
-              </p>
-              <button
-                type="button"
-                onClick={() => handleNavigateHome('catalog')}
-                className="mt-6 px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors"
-              >
-                Quay lại trang chủ
-              </button>
-            </section>
-          )
-        ) : (
-          <>
-            <HeroSection
-              products={products}
-              loading={loading}
-              onSelectProduct={handleSelectProduct}
-            />
-            <CatalogSection
-              products={products}
-              categories={categories}
-              selectedCategory={selectedCategory}
-              selectedBadge={selectedBadge}
-              loading={loading}
-              refreshing={refreshing}
-              error={error}
-              isLiveExternalSheet={isLiveExternalSheet}
-              isFallback={isFallback}
-              onSelectCategory={setSelectedCategory}
-              onSelectBadge={setSelectedBadge}
-              onSelectProduct={handleSelectProduct}
-              onRefresh={refresh}
-            />
-            <WhyShopSection />
-          </>
-        )}
+          <Route
+            path={RETURN_POLICY_PATH}
+            element={<ReturnPolicyPage onNavigateHome={handleNavigateHome} />}
+          />
+          <Route
+            path={CONTACT_PATH}
+            element={
+              <ContactPage
+                onNavigateHome={handleNavigateHome}
+                onOpenReturnPolicy={handleOpenReturnPolicy}
+              />
+            }
+          />
+          <Route
+            path={PRIVACY_PATH}
+            element={
+              <PrivacyPolicyPage
+                onNavigateHome={handleNavigateHome}
+                onOpenContact={handleOpenContact}
+                onOpenReturnPolicy={handleOpenReturnPolicy}
+              />
+            }
+          />
+          <Route
+            path={ABOUT_PATH}
+            element={
+              <AboutPage
+                onNavigateHome={handleNavigateHome}
+                onOpenContact={handleOpenContact}
+                onOpenReturnPolicy={handleOpenReturnPolicy}
+                onOpenPrivacyPolicy={handleOpenPrivacyPolicy}
+              />
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
-      <Footer
-        categories={categories}
-        onSelectCategory={setSelectedCategory}
-        onNavigateHome={handleNavigateHome}
-        onOpenReturnPolicy={handleOpenReturnPolicy}
-        onOpenContact={handleOpenContact}
-        onOpenPrivacyPolicy={handleOpenPrivacyPolicy}
-        onOpenAbout={handleOpenAbout}
-      />
+      <Footer categories={categories} onNavigateHome={handleNavigateHome} />
     </div>
   );
 }

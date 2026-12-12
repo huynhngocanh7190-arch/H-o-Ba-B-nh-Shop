@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -21,9 +22,7 @@ import { ProductCard } from './ProductCard';
 interface ProductDetailPageProps {
   product: ProductItem;
   allProducts: ProductItem[];
-  onBackToList: (categorySlug?: string) => void;
-  onSelectProduct: (product: ProductItem) => void;
-  onOpenReturnPolicy?: () => void;
+  onSelectProduct?: (product: ProductItem) => void;
 }
 
 const BADGE_STYLES: Record<ProductBadge, string> = {
@@ -43,9 +42,7 @@ function extractTitleHighlights(name: string): string[] {
 export function ProductDetailPage({
   product,
   allProducts,
-  onBackToList,
   onSelectProduct,
-  onOpenReturnPolicy,
 }: ProductDetailPageProps) {
   const galleryImages = useMemo(() => {
     if (product.images && product.images.length > 0) {
@@ -103,21 +100,19 @@ export function ProductDetailPage({
       {/* Breadcrumb Bar */}
       <div className="bg-white border-b border-zinc-200/80">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => onBackToList('all')}
+          <Link
+            to="/"
             className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
           >
             Trang chủ
-          </button>
+          </Link>
           <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
-          <button
-            type="button"
-            onClick={() => onBackToList(product.categorySlug)}
+          <Link
+            to={`/danh-muc/${product.categorySlug}`}
             className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0"
           >
             {product.categoryName}
-          </button>
+          </Link>
           <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">{product.name}</span>
         </div>
@@ -125,14 +120,13 @@ export function ProductDetailPage({
 
       {/* Main Product Container */}
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
-        <button
-          type="button"
-          onClick={() => onBackToList()}
+        <Link
+          to={`/danh-muc/${product.categorySlug}`}
           className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#EE4D2D] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Quay lại danh sách sản phẩm</span>
-        </button>
+        </Link>
 
         {/* Contiguous Purchase Module: Sticky 4-Image Gallery Left + Purchase Info Right */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
@@ -327,18 +321,12 @@ export function ProductDetailPage({
                 <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
                 <span>
                   Hỗ trợ trả hàng/hoàn tiền 15 ngày minh bạch{' '}
-                  <a
-                    href="/chinh-sach-tra-hang-hoan-tien"
-                    onClick={(e) => {
-                      if (!onOpenReturnPolicy) return;
-                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                      e.preventDefault();
-                      onOpenReturnPolicy();
-                    }}
+                  <Link
+                    to="/chinh-sach-tra-hang-hoan-tien"
                     className="font-semibold text-[#EE4D2D] hover:underline"
                   >
                     (Xem chi tiết)
-                  </a>
+                  </Link>
                 </span>
               </div>
             </div>
@@ -356,13 +344,12 @@ export function ProductDetailPage({
                 <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
 
-              <button
-                type="button"
-                onClick={() => onBackToList(product.categorySlug)}
-                className="min-h-[50px] px-5 py-3.5 bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 font-semibold text-sm rounded-xl transition-colors whitespace-nowrap shrink-0"
+              <Link
+                to={`/danh-muc/${product.categorySlug}`}
+                className="min-h-[50px] px-5 py-3.5 bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 font-semibold text-sm rounded-xl transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center"
               >
                 Xem cùng danh mục
-              </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -449,13 +436,12 @@ export function ProductDetailPage({
               <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-900">
                 Sản phẩm cùng danh mục
               </h2>
-              <button
-                type="button"
-                onClick={() => onBackToList(product.categorySlug)}
+              <Link
+                to={`/danh-muc/${product.categorySlug}`}
                 className="text-xs sm:text-sm font-semibold text-[#EE4D2D] hover:underline whitespace-nowrap"
               >
                 Xem tất cả
-              </button>
+              </Link>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">

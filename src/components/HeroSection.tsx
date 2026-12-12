@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUpRight, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { ProductItem, SITE_CONFIG } from '../data/affiliateCatalog';
 
 interface HeroSectionProps {
   products: ProductItem[];
   loading: boolean;
-  onSelectProduct: (product: ProductItem) => void;
+  onSelectProduct?: (product: ProductItem) => void;
 }
 
 export function HeroSection({
@@ -57,13 +58,11 @@ export function HeroSection({
   const primaryDeal = featuredProducts[0];
   const secondaryDeals = featuredProducts.slice(1, 3);
 
-  const handleOpenDetail = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    item: ProductItem,
-  ) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    onSelectProduct(item);
+  const scrollToSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const renderThumb = (item: ProductItem, sizesClass: string) => {
@@ -111,19 +110,21 @@ export function HeroSection({
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a
-                href="#catalog"
-                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-sm sm:text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.5)] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
+              <button
+                type="button"
+                onClick={() => scrollToSection('catalog')}
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-sm sm:text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.5)] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D] cursor-pointer"
               >
                 <span>{SITE_CONFIG.heroCtaText}</span>
                 <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </a>
-              <a
-                href="#categories"
-                className="inline-flex items-center justify-center min-h-[46px] px-5 py-3 bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 font-medium text-sm rounded-xl transition-colors whitespace-nowrap shrink-0"
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('categories')}
+                className="inline-flex items-center justify-center min-h-[46px] px-5 py-3 bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 font-medium text-sm rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Khám phá danh mục
-              </a>
+              </button>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
@@ -159,13 +160,13 @@ export function HeroSection({
                       </span>
                     </div>
 
-                    <a
-                      href={`/san-pham/${primaryDeal.slug}`}
-                      onClick={(e) => handleOpenDetail(e, primaryDeal)}
+                    <Link
+                      to={`/san-pham/${primaryDeal.slug}`}
+                      onClick={() => onSelectProduct?.(primaryDeal)}
                       className="block relative aspect-square max-h-[250px] mx-auto w-full rounded-xl overflow-hidden bg-white border border-zinc-100"
                     >
                       {renderThumb(primaryDeal, 'w-full h-full')}
-                    </a>
+                    </Link>
                   </div>
 
                   <div className="mt-3 pt-3 border-t border-zinc-100">
@@ -173,13 +174,13 @@ export function HeroSection({
                       {primaryDeal.categoryName} · {primaryDeal.soldCountLabel}
                     </p>
                     <h2 className="mt-1 font-display text-sm sm:text-base font-semibold text-zinc-900 line-clamp-2">
-                      <a
-                        href={`/san-pham/${primaryDeal.slug}`}
-                        onClick={(e) => handleOpenDetail(e, primaryDeal)}
+                      <Link
+                        to={`/san-pham/${primaryDeal.slug}`}
+                        onClick={() => onSelectProduct?.(primaryDeal)}
                         className="hover:text-[#EE4D2D] transition-colors"
                       >
                         {primaryDeal.name}
-                      </a>
+                      </Link>
                     </h2>
                     <div className="mt-2.5 flex items-center justify-between gap-3">
                       <span className="text-lg font-bold text-[#EE4D2D] tabular-nums">
@@ -207,25 +208,25 @@ export function HeroSection({
                       className="bg-white rounded-2xl border border-zinc-200/85 p-3.5 flex flex-col justify-between transition-shadow duration-200 hover:shadow-[0_10px_24px_-14px_rgba(17,24,39,0.14)]"
                     >
                       <div className="flex items-start gap-3">
-                        <a
-                          href={`/san-pham/${item.slug}`}
-                          onClick={(e) => handleOpenDetail(e, item)}
+                        <Link
+                          to={`/san-pham/${item.slug}`}
+                          onClick={() => onSelectProduct?.(item)}
                           className="w-20 h-20 rounded-xl overflow-hidden border border-zinc-100 bg-white shrink-0 block"
                         >
                           {renderThumb(item, 'w-full h-full')}
-                        </a>
+                        </Link>
                         <div className="min-w-0 flex-1">
                           <p className="text-[11px] font-medium text-zinc-500 truncate">
                             {item.categoryName}
                           </p>
                           <h3 className="mt-0.5 text-xs sm:text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
-                            <a
-                              href={`/san-pham/${item.slug}`}
-                              onClick={(e) => handleOpenDetail(e, item)}
+                            <Link
+                              to={`/san-pham/${item.slug}`}
+                              onClick={() => onSelectProduct?.(item)}
                               className="hover:text-[#EE4D2D] transition-colors"
                             >
                               {item.name}
-                            </a>
+                            </Link>
                           </h3>
                           <p className="mt-1 text-[11px] text-zinc-500 tabular-nums">
                             {item.soldCountLabel}

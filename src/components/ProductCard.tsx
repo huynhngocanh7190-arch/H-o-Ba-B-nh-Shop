@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ExternalLink, ShoppingBag } from 'lucide-react';
 import {
   ProductBadge,
@@ -9,7 +10,7 @@ import {
 
 interface ProductCardProps {
   product: ProductItem;
-  onSelectProduct: (product: ProductItem) => void;
+  onSelectProduct?: (product: ProductItem) => void;
 }
 
 const BADGE_STYLES: Record<ProductBadge, string> = {
@@ -23,17 +24,15 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
   const discountPercent = calcDiscountPercent(product.originalPrice, product.salePrice);
   const detailHref = `/san-pham/${product.slug}`;
 
-  const handleOpenDetail = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    onSelectProduct(product);
+  const handleOpenDetail = () => {
+    onSelectProduct?.(product);
   };
 
   return (
     <article className="group bg-white rounded-2xl border border-zinc-200/85 overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(17,24,39,0.14)]">
       {/* Full uncropped 1:1 product image — opens Product Detail Page */}
-      <a
-        href={detailHref}
+      <Link
+        to={detailHref}
         onClick={handleOpenDetail}
         aria-label={`Xem chi tiết sản phẩm ${product.name}`}
         className="relative aspect-square w-full bg-white border-b border-zinc-100 overflow-hidden block"
@@ -62,26 +61,31 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
         >
           {product.badge}
         </span>
-      </a>
+      </Link>
 
       {/* Card Body */}
       <div className="p-3.5 sm:p-4 flex flex-col flex-1">
         {/* Clean unboxed metadata */}
         <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-zinc-500">
-          <span className="truncate">{product.categoryName}</span>
+          <Link
+            to={`/danh-muc/${product.categorySlug}`}
+            className="truncate hover:text-[#EE4D2D] transition-colors"
+          >
+            {product.categoryName}
+          </Link>
           <span aria-hidden="true">·</span>
           <span className="shrink-0 font-medium text-zinc-700">{product.shopLabel}</span>
         </div>
 
         {/* Concise Product Name — opens Product Detail Page */}
         <h3 className="mt-1.5 font-display text-sm sm:text-[15px] font-semibold text-zinc-900 leading-snug line-clamp-2 min-h-[2.5rem]">
-          <a
-            href={detailHref}
+          <Link
+            to={detailHref}
             onClick={handleOpenDetail}
             className="hover:text-[#EE4D2D] transition-colors"
           >
             {product.name}
-          </a>
+          </Link>
         </h3>
 
         {/* Price + Sold Count Block */}

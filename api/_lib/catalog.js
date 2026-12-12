@@ -77,15 +77,130 @@ export function getOriginFromReq(req) {
   return `${proto}://${host}`;
 }
 
-export function slugifyCategory(name) {
-  return String(name || '')
+const SLUG_JUNK_TAG_PATTERN =
+  /(?:h[oỏ]a\s*t[oố]c|freeship|free\s*ship|mi[eễ]n\s*ph[ií](?:\s*ship|\s*v[aậ]n\s*chuy[eể]n)?|t[aặ]ng(?:\s*k[eè]m|\s*pk)?|qu[aà]\s*t[aặ]ng|gi[aả]m\s*gi[aá]|sale|khuy[eế]n\s*m[aã]i|ch[ií]nh\s*h[aã]ng|lo[aạ]i\s*t[oố]t|new\s*\d*|hot(?:\s*trend)?|s[aẵ]n\s*h[aà]ng|full\s*box|gi[aá]\s*t[oố]t|gi[aá]\s*r[eẻ]|si[eê]u\s*r[eẻ]|x[aả]\s*kho|giao\s*nhanh|hcm|tp\.?\s*hcm|hn|h[aà]\s*n[oộ]i|to[aà]n\s*qu[oố]c|voucher|deal\s*hot|mall|auth|bh\s*\d+|b[aả]o\s*h[aà]nh)/i;
+
+function toBasicVietnameseSlug(text) {
+  return String(text || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
     .replace(/Đ/g, 'D')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-{2,}/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+function truncateSlugAtWordBoundary(slug, maxLength) {
+  if (!slug || maxLength <= 0 || slug.length <= maxLength) return slug;
+  const sliced = slug.slice(0, maxLength);
+  const lastDash = sliced.lastIndexOf('-');
+  const trimmed = lastDash >= Math.floor(maxLength * 0.5) ? sliced.slice(0, lastDash) : sliced;
+  return trimmed.replace(/-+$/g, '');
+}
+
+export function createSlug(input, maxLength = 65) {
+  const original = String(input || '').trim();
+  if (!original) return '';
+
+  let cleaned = original
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}]/gu, ' ')
+    .replace(/[•●▪▫★☆✦✧❖►▶✔✓✕✖]/g, ' ');
+
+  cleaned = cleaned
+    .replace(/\[([^\]]{1,60})\]/g, (match, inner) =>
+      SLUG_JUNK_TAG_PATTERN.test(inner) ? ' ' : match,
+    )
+    .replace(/[(（]([^)）]{1,60})[)）]/g, (match, inner) =>
+      SLUG_JUNK_TAG_PATTERN.test(inner) ? ' ' : match,
+    )
+    .replace(/【([^】]{1,60})】/g, (match, inner) =>
+      SLUG_JUNK_TAG_PATTERN.test(inner) ? ' ' : match,
+    );
+
+  let prev = '';
+  while (cleaned !== prev) {
+    prev = cleaned;
+    cleaned = cleaned
+      .replace(/^\s*(?:\[[^\]]{1,40}\]|[(（][^)）]{1,40}[)）]|【[^】]{1,40}】)\s*[-:|/–—]?\s*/u, '')
+      .replace(
+        /^\s*(?:h[oỏ]a\s*t[oố]c(?:\s*(?:hcm|tp\.?\s*hcm|hn|h[aà]\s*n[oộ]i|2h|to[aà]n\s*qu[oố]c))?|freeship|free\s*ship|giao\s*nhanh|s[aẵ]n\s*h[aà]ng|x[aả]\s*kho|sale)\s*[-:|/–—]+\s*/iu,
+        '',
+      );
+  }
+
+  cleaned = cleaned
+    .replace(/\|[^|]*(?:gi[aá]\s*t[oố]t|giao\s*nhanh|freeship|gi[aá]\s*r[eẻ]|t[aặ]ng\s*pk|qu[aà]\s*t[aặ]ng|h[oỏ]a\s*t[oố]c)[^|]*/gi, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  let slug = toBasicVietnameseSlug(cleaned);
+  if (!slug) {
+    slug = toBasicVietnameseSlug(original);
+  }
+
+  return truncateSlugAtWordBoundary(slug, maxLength);
+}
+
+export function slugifyCategory(name) {
+  return createSlug(name, 60) || 'san-pham-khac';
+}
+
+export function extractCategories(products) {
+  const map = new Map();
+  for (const item of products) {
+    const existing = map.get(item.categorySlug);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      map.set(item.categorySlug, {
+        slug: item.categorySlug,
+        name: item.categoryName,
+        count: 1,
+      });
+    }
+  }
+  return Array.from(map.values());
+}
+
+export function findProductBySlug(products, rawSlug) {
+  if (!rawSlug) return null;
+  let decoded = String(rawSlug);
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+    decoded = String(rawSlug);
+  }
+  const normalized = decoded.trim().toLowerCase();
+  if (!normalized) return null;
+
+  return (
+    products.find(
+      (p) =>
+        p.slug.toLowerCase() === normalized ||
+        p.sku.toLowerCase() === normalized ||
+        normalized.endsWith(`-${p.sku.toLowerCase()}`),
+    ) || null
+  );
+}
+
+export function findCategoryBySlug(categories, rawSlug) {
+  if (!rawSlug) return null;
+  let decoded = String(rawSlug);
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+    decoded = String(rawSlug);
+  }
+  const normalized = decoded.trim().toLowerCase();
+  if (!normalized) return null;
+
+  return (
+    categories.find((c) => c.slug.toLowerCase() === normalized) ||
+    categories.find((c) => toBasicVietnameseSlug(c.name) === normalized) ||
+    null
+  );
 }
 
 export function getCandidateCsvUrls(rawUrl) {
@@ -578,6 +693,7 @@ export function parseSheetCsv(csvText) {
   const colDup = findCol('loc trung');
 
   const seenUrlsByCategory = new Set();
+  const usedProductSlugs = new Set();
   const products = [];
 
   for (let i = 1; i < matrix.length; i++) {
@@ -622,8 +738,12 @@ export function parseSheetCsv(csvText) {
     const { count: soldCountNumber, label: soldCountLabel } = parseSoldCount(rawSold);
 
     const sku = `HBB-${String(i).padStart(4, '0')}`;
-    const baseSlug = slugifyCategory(name).slice(0, 72) || 'san-pham';
-    const slug = `${baseSlug}-${sku.toLowerCase()}`;
+    const baseSlug = createSlug(name, 65) || `san-pham-${sku.toLowerCase()}`;
+    let slug = baseSlug;
+    if (usedProductSlugs.has(slug)) {
+      slug = `${truncateSlugAtWordBoundary(baseSlug, 55)}-${sku.toLowerCase()}`;
+    }
+    usedProductSlugs.add(slug);
 
     products.push({
       id: `sheet-row-${i}`,

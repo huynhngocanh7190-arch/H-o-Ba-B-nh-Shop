@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import {
   CONTACT_INFO,
@@ -8,62 +9,20 @@ import {
 
 interface FooterProps {
   categories: CategorySummary[];
-  onSelectCategory: (categorySlug: string) => void;
   onNavigateHome: (sectionId?: string) => void;
-  onOpenReturnPolicy: () => void;
-  onOpenContact: () => void;
-  onOpenPrivacyPolicy: () => void;
-  onOpenAbout: () => void;
 }
 
-export function Footer({
-  categories,
-  onSelectCategory,
-  onNavigateHome,
-  onOpenReturnPolicy,
-  onOpenContact,
-  onOpenPrivacyPolicy,
-  onOpenAbout,
-}: FooterProps) {
+export function Footer({ categories, onNavigateHome }: FooterProps) {
   const currentYear = new Date().getFullYear();
-  const topCategories = categories.slice(0, 4);
-
-  const handleCategoryClick = (slug: string) => {
-    onSelectCategory(slug);
-    onNavigateHome('catalog');
-  };
-
-  const handleReturnPolicyClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    onOpenReturnPolicy();
-  };
-
-  const handleContactClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    onOpenContact();
-  };
-
-  const handlePrivacyClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    onOpenPrivacyPolicy();
-  };
-
-  const handleAboutClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    onOpenAbout();
-  };
+  const topCategories = categories.slice(0, 6);
 
   return (
     <footer className="bg-white py-10 sm:py-12 border-t border-zinc-200/80">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-zinc-200/80">
           <div className="md:col-span-3">
-            <a
-              href="/#top"
+            <Link
+              to="/"
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
@@ -73,7 +32,7 @@ export function Footer({
             >
               {SITE_CONFIG.brandPrefix}{' '}
               <span className="text-[#EE4D2D]">{SITE_CONFIG.brandAccent}</span>
-            </a>
+            </Link>
             <p className="mt-2.5 text-sm text-zinc-700 font-medium">
               {SITE_CONFIG.footerDisclaimer}
             </p>
@@ -89,14 +48,13 @@ export function Footer({
               </span>
               <div className="mt-3 flex flex-col gap-2">
                 {topCategories.map((cat) => (
-                  <button
+                  <Link
                     key={cat.slug}
-                    type="button"
-                    onClick={() => handleCategoryClick(cat.slug)}
+                    to={`/danh-muc/${cat.slug}`}
                     className="text-left text-sm text-zinc-600 hover:text-[#EE4D2D] transition-colors truncate"
                   >
                     {cat.name}
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -163,34 +121,30 @@ export function Footer({
               Hỗ trợ &amp; Kết nối
             </span>
             <div className="mt-3 flex flex-col md:items-end gap-2">
-              <a
-                href="/gioi-thieu"
-                onClick={handleAboutClick}
+              <Link
+                to="/gioi-thieu"
                 className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
               >
                 Giới thiệu Shop
-              </a>
-              <a
-                href="/lien-he"
-                onClick={handleContactClick}
+              </Link>
+              <Link
+                to="/lien-he"
                 className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
               >
                 Trang liên hệ
-              </a>
-              <a
-                href="/chinh-sach-tra-hang-hoan-tien"
-                onClick={handleReturnPolicyClick}
+              </Link>
+              <Link
+                to="/chinh-sach-tra-hang-hoan-tien"
                 className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
               >
                 Chính sách trả hàng &amp; hoàn tiền
-              </a>
-              <a
-                href="/chinh-sach-bao-mat"
-                onClick={handlePrivacyClick}
+              </Link>
+              <Link
+                to="/chinh-sach-bao-mat"
                 className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
               >
                 Chính sách bảo mật
-              </a>
+              </Link>
               <div className="flex flex-wrap md:justify-end items-center gap-5 pt-1">
                 {SOCIAL_LINKS.map((social) => (
                   <a

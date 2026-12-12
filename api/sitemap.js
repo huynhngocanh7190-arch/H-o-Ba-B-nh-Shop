@@ -1,8 +1,14 @@
-import { escapeXml, getOriginFromReq, loadCatalogProducts } from './_lib/catalog.js';
+import {
+  escapeXml,
+  extractCategories,
+  getOriginFromReq,
+  loadCatalogProducts,
+} from './_lib/catalog.js';
 
 export default async function handler(req, res) {
   const origin = getOriginFromReq(req);
   const { products } = await loadCatalogProducts({ timeoutMs: 8000 });
+  const categories = extractCategories(products);
   const today = new Date().toISOString().slice(0, 10);
 
   const urlEntries = [
@@ -47,6 +53,19 @@ export default async function handler(req, res) {
       '  </url>',
     ].join('\n'),
   ];
+
+  for (const category of categories) {
+    urlEntries.push(
+      [
+        '  <url>',
+        `    <loc>${escapeXml(`${origin}/danh-muc/${category.slug}`)}</loc>`,
+        `    <lastmod>${today}</lastmod>`,
+        '    <changefreq>daily</changefreq>',
+        '    <priority>0.8</priority>',
+        '  </url>',
+      ].join('\n'),
+    );
+  }
 
   for (const product of products) {
     const productUrl = `${origin}/san-pham/${product.slug}`;

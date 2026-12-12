@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   BatteryCharging,
   Bike,
@@ -37,6 +38,7 @@ interface CatalogSectionProps {
   categories: CategorySummary[];
   selectedCategory: string;
   selectedBadge: ProductBadge | 'all';
+  isCategoryPage?: boolean;
   loading: boolean;
   refreshing: boolean;
   error: string | null;
@@ -44,7 +46,7 @@ interface CatalogSectionProps {
   isFallback: boolean;
   onSelectCategory: (categorySlug: string) => void;
   onSelectBadge: (badge: ProductBadge | 'all') => void;
-  onSelectProduct: (product: ProductItem) => void;
+  onSelectProduct?: (product: ProductItem) => void;
   onRefresh: () => Promise<void>;
 }
 
@@ -92,6 +94,7 @@ export function CatalogSection({
   categories,
   selectedCategory,
   selectedBadge,
+  isCategoryPage = false,
   loading,
   refreshing,
   error,
@@ -187,13 +190,10 @@ export function CatalogSection({
           Danh mục sản phẩm
         </h3>
         <div className="space-y-1">
-          <button
-            type="button"
-            onClick={() => {
-              onSelectCategory('all');
-              setMobileFiltersOpen(false);
-            }}
-            aria-pressed={selectedCategory === 'all'}
+          <Link
+            to="/"
+            onClick={() => setMobileFiltersOpen(false)}
+            aria-current={selectedCategory === 'all' ? 'page' : undefined}
             className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition-colors ${
               selectedCategory === 'all'
                 ? 'bg-[#EE4D2D]/10 text-[#EE4D2D] font-semibold'
@@ -207,20 +207,17 @@ export function CatalogSection({
             <span className="text-xs tabular-nums shrink-0 opacity-80">
               {products.length}
             </span>
-          </button>
+          </Link>
 
           {categories.map((category) => {
             const Icon = getCategoryIcon(category.slug);
             const active = selectedCategory === category.slug;
             return (
-              <button
+              <Link
                 key={category.slug}
-                type="button"
-                onClick={() => {
-                  onSelectCategory(category.slug);
-                  setMobileFiltersOpen(false);
-                }}
-                aria-pressed={active}
+                to={`/danh-muc/${category.slug}`}
+                onClick={() => setMobileFiltersOpen(false)}
+                aria-current={active ? 'page' : undefined}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition-colors ${
                   active
                     ? 'bg-[#EE4D2D]/10 text-[#EE4D2D] font-semibold'
@@ -234,7 +231,7 @@ export function CatalogSection({
                 <span className="text-xs tabular-nums shrink-0 opacity-80">
                   {category.count}
                 </span>
-              </button>
+              </Link>
             );
           })}
         </div>
@@ -308,9 +305,15 @@ export function CatalogSection({
         {/* Section Heading + Mobile Category Strip */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
           <div>
-            <h2 className="font-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-zinc-900">
-              Danh mục &amp; Sản phẩm chọn lọc
-            </h2>
+            {isCategoryPage ? (
+              <h1 className="font-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-zinc-900">
+                {activeCategoryName}
+              </h1>
+            ) : (
+              <h2 className="font-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-zinc-900">
+                Danh mục &amp; Sản phẩm chọn lọc
+              </h2>
+            )}
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-zinc-600 tabular-nums">
               <span>
                 {activeCategoryName} · {filteredProducts.length} sản phẩm
@@ -350,9 +353,8 @@ export function CatalogSection({
 
         {/* Mobile Quick Category Horizontal Strip */}
         <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-4">
-          <button
-            type="button"
-            onClick={() => onSelectCategory('all')}
+          <Link
+            to="/"
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
               selectedCategory === 'all'
                 ? 'bg-[#EE4D2D] border-[#EE4D2D] text-white'
@@ -360,14 +362,13 @@ export function CatalogSection({
             }`}
           >
             Tất cả ({products.length})
-          </button>
+          </Link>
           {categories.map((category) => {
             const active = selectedCategory === category.slug;
             return (
-              <button
+              <Link
                 key={category.slug}
-                type="button"
-                onClick={() => onSelectCategory(category.slug)}
+                to={`/danh-muc/${category.slug}`}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#EE4D2D] border-[#EE4D2D] text-white'
@@ -375,7 +376,7 @@ export function CatalogSection({
                 }`}
               >
                 {category.name} ({category.count})
-              </button>
+              </Link>
             );
           })}
         </div>

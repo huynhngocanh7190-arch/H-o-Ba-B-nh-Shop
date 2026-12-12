@@ -7,6 +7,9 @@
     "api/product.js": {
       "includeFiles": "{dist/index.html,public/assets/aistudio/**}"
     },
+    "api/category.js": {
+      "includeFiles": "{dist/index.html,public/assets/aistudio/**}"
+    },
     "api/page.js": {
       "includeFiles": "dist/index.html"
     },
@@ -32,6 +35,14 @@
     {
       "source": "/merchant-feed.xml",
       "destination": "/api/merchant-feed"
+    },
+    {
+      "source": "/danh-muc/:slug",
+      "destination": "/api/category?slug=:slug"
+    },
+    {
+      "source": "/danh-muc/:slug/",
+      "destination": "/api/category?slug=:slug"
     },
     {
       "source": "/san-pham/:slug",
@@ -74,7 +85,7 @@
       "destination": "/api/page?page=gioi-thieu"
     },
     {
-      "source": "/((?!api/|assets/|src/assets/|favicon\\.svg|robots\\.txt|sitemap\\.xml|merchant-feed\\.xml).*)",
+      "source": "/((?!api/|assets/|src/assets/|favicon\\.svg|robots\\.txt|sitemap\\.xml|merchant-feed\\.xml|_redirects).*)",
       "destination": "/index.html"
     }
   ],

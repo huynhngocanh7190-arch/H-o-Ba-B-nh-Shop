@@ -5,6 +5,7 @@ import {
   buildProductDescription,
   buildProductJsonLd,
   escapeHtml,
+  findProductBySlug,
   getOriginFromReq,
   loadCatalogProducts,
 } from './_lib/catalog.js';
@@ -86,7 +87,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
   return `<div id="root">
     <main style="max-width:1120px;margin:0 auto;padding:24px 16px;font-family:sans-serif">
       <nav aria-label="Breadcrumb">
-        <a href="/">Trang chủ</a> / <span>${escapeHtml(product.categoryName)}</span> / <span>${escapeHtml(product.name)}</span>
+        <a href="/">Trang chủ</a> / <a href="/danh-muc/${escapeHtml(product.categorySlug)}">${escapeHtml(product.categoryName)}</a> / <span>${escapeHtml(product.name)}</span>
       </nav>
       <article>
         <h1>${escapeHtml(product.name)}</h1>
@@ -122,11 +123,7 @@ export default async function handler(req, res) {
     loadShellHtml(origin),
   ]);
 
-  const normalized = decodedSlug.trim().toLowerCase();
-  const product = products.find(
-    (p) =>
-      p.slug.toLowerCase() === normalized || p.sku.toLowerCase() === normalized,
-  );
+  const product = findProductBySlug(products, decodedSlug);
 
   if (!product) {
     const notFoundHtml = shellHtml
@@ -167,7 +164,7 @@ export default async function handler(req, res) {
         '@type': 'ListItem',
         position: 2,
         name: product.categoryName,
-        item: `${origin}/#catalog`,
+        item: `${origin}/danh-muc/${product.categorySlug}`,
       },
       {
         '@type': 'ListItem',

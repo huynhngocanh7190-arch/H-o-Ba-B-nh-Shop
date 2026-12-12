@@ -9,6 +9,7 @@ import {
   buildOrganizationJsonLd,
   buildProductJsonLd,
   escapeHtml,
+  extractCategories,
   loadCatalogProducts,
 } from './api/_lib/catalog.js';
 
@@ -65,6 +66,14 @@ export default defineConfig(() => {
               })),
             });
 
+            const categories = extractCategories(products);
+            const categoryLinksHtml = categories
+              .map(
+                (cat) =>
+                  `<a href="/danh-muc/${escapeHtml(cat.slug)}">${escapeHtml(cat.name)} (${cat.count})</a>`,
+              )
+              .join(' · ');
+
             const productLinksHtml = products
               .slice(0, 120)
               .map(
@@ -77,6 +86,7 @@ export default defineConfig(() => {
     <main style="max-width:1120px;margin:0 auto;padding:24px 16px;font-family:sans-serif">
       <h1>${escapeHtml(SITE_NAME)} – Deal Hot Chính Hãng Mỗi Ngày</h1>
       <p>Tổng hợp sản phẩm chính hãng giá ưu đãi, cập nhật liên tục hằng ngày.</p>
+      <p>${categoryLinksHtml}</p>
       <p><a href="/gioi-thieu">Giới thiệu Shop</a> · <a href="/lien-he">Liên hệ</a> · <a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền (15 ngày)</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
       <ul>
         ${productLinksHtml}
