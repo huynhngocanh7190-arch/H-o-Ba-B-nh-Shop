@@ -6,12 +6,14 @@ import {
   extractCategories,
   loadCatalogProducts,
 } from '../api/_lib/catalog.js';
+import { BLOG_POSTS } from '../api/_lib/blogData.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'sitemap.xml');
 
 const STATIC_PAGES = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
+  { path: '/blog', changefreq: 'weekly', priority: '0.8' },
   { path: '/gioi-thieu', changefreq: 'monthly', priority: '0.7' },
   { path: '/lien-he', changefreq: 'monthly', priority: '0.7' },
   { path: '/chinh-sach-tra-hang-hoan-tien', changefreq: 'monthly', priority: '0.7' },
@@ -35,6 +37,30 @@ function buildSitemapXml(origin, categories, products) {
         '  </url>',
       ].join('\n'),
     );
+  }
+
+  for (const post of BLOG_POSTS) {
+    const postUrl = `${cleanOrigin}/blog/${post.slug}`;
+    const coverUrl = post.coverImage
+      ? post.coverImage.startsWith('http')
+        ? post.coverImage
+        : `${cleanOrigin}${post.coverImage}`
+      : '';
+    const parts = [
+      '  <url>',
+      `    <loc>${escapeXml(postUrl)}</loc>`,
+      `    <lastmod>${post.publishedDate || today}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      '    <priority>0.8</priority>',
+    ];
+    if (coverUrl) {
+      parts.push('    <image:image>');
+      parts.push(`      <image:loc>${escapeXml(coverUrl)}</image:loc>`);
+      parts.push(`      <image:title>${escapeXml(post.title.slice(0, 150))}</image:title>`);
+      parts.push('    </image:image>');
+    }
+    parts.push('  </url>');
+    urlEntries.push(parts.join('\n'));
   }
 
   for (const category of categories) {
@@ -100,9 +126,9 @@ async function main() {
   await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
   await fs.writeFile(OUTPUT_PATH, xml, 'utf8');
 
-  const totalUrls = STATIC_PAGES.length + categories.length + products.length;
+  const totalUrls = STATIC_PAGES.length + BLOG_POSTS.length + categories.length + products.length;
   console.log(
-    `[generate-sitemap] Generated public/sitemap.xml (${totalUrls} URLs: ${STATIC_PAGES.length} static, ${categories.length} categories, ${products.length} products; source=${source})`,
+    `[generate-sitemap] Generated public/sitemap.xml (${totalUrls} URLs: ${STATIC_PAGES.length} static, ${BLOG_POSTS.length} blog posts, ${categories.length} categories, ${products.length} products; source=${source})`,
   );
 }
 

@@ -1,0 +1,433 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronRight,
+  ExternalLink,
+  ShoppingBag,
+} from 'lucide-react';
+import { BlogPost } from '../data/blogPosts';
+import { ProductItem, findProductBySlug, formatVnd } from '../data/affiliateCatalog';
+import { ProductCard } from './ProductCard';
+
+interface BlogDetailPageProps {
+  post: BlogPost;
+  allProducts: ProductItem[];
+  loadingProducts: boolean;
+}
+
+function resolveEmbeddedProduct(
+  products: ProductItem[],
+  sku: string,
+  fallbackSlug: string,
+): ProductItem | null {
+  const normalizedSku = sku.trim().toLowerCase();
+  if (normalizedSku) {
+    const bySku = products.find((item) => item.sku.toLowerCase() === normalizedSku);
+    if (bySku) return bySku;
+  }
+  return findProductBySlug(products, fallbackSlug);
+}
+
+export function BlogDetailPage({
+  post,
+  allProducts,
+  loadingProducts,
+}: BlogDetailPageProps) {
+  const [coverFailed, setCoverFailed] = useState(false);
+  const [failedProductIds, setFailedProductIds] = useState<Record<string, boolean>>({});
+
+  const headings = useMemo(
+    () =>
+      post.blocks.filter(
+        (block): block is Extract<BlogPost['blocks'][number], { type: 'heading' }> =>
+          block.type === 'heading',
+      ),
+    [post.blocks],
+  );
+
+  const relatedProducts = useMemo(() => {
+    const picked: ProductItem[] = [];
+    const seenIds = new Set<string>();
+
+    for (const sku of post.relatedProductSkus) {
+      const found = allProducts.find((item) => item.sku.toLowerCase() === sku.toLowerCase());
+      if (found && !seenIds.has(found.id)) {
+        seenIds.add(found.id);
+        picked.push(found);
+      }
+    }
+
+    if (picked.length < 3) {
+      const fromCategory = allProducts
+        .filter(
+          (item) => item.categorySlug === post.relatedCategorySlug && !seenIds.has(item.id),
+        )
+        .sort((a, b) => b.soldCountNumber - a.soldCountNumber);
+
+      for (const item of fromCategory) {
+        if (picked.length >= 3) break;
+        seenIds.add(item.id);
+        picked.push(item);
+      }
+    }
+
+    return picked;
+  }, [allProducts, post.relatedCategorySlug, post.relatedProductSkus]);
+
+  const scrollToHeading = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <div className="bg-[#F8F8FA] min-h-[70vh] pb-16">
+      {/* Breadcrumb Bar */}
+      <div className="bg-white border-b border-zinc-200/80">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 overflow-x-auto">
+          <Link
+            to="/"
+            className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
+          >
+            Trang chủ
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <Link
+            to="/blog"
+            className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0"
+          >
+            Kinh nghiệm mua hàng
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <span className="text-zinc-900 font-medium truncate">{post.title}</span>
+        </div>
+      </div>
+
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+        <Link
+          to="/blog"
+          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#EE4D2D] transition-colors whitespace-nowrap"
+        >
+          <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Quay lại Kinh nghiệm mua hàng</span>
+        </Link>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Main Editorial Article */}
+          <article className="lg:col-span-8 bg-white rounded-2xl border border-zinc-200/85 overflow-hidden">
+            <div className="p-6 sm:p-8 lg:p-10">
+              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-500">
+                <span className="font-semibold text-[#EE4D2D]">{post.category}</span>
+                <span aria-hidden="true">·</span>
+                <time dateTime={post.publishedDate} className="tabular-nums">
+                  {post.publishedDateLabel}
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>{post.readTimeLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span>{post.author}</span>
+              </div>
+
+              <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-zinc-900 leading-tight tracking-tight [text-wrap:balance]">
+                {post.title}
+              </h1>
+
+              <p className="mt-4 text-base text-zinc-600 leading-relaxed">{post.excerpt}</p>
+
+              {/* Cover Image */}
+              <figure className="mt-6 rounded-xl overflow-hidden border border-zinc-200/80 bg-zinc-100 aspect-[16/9]">
+                {coverFailed ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-400">
+                    <BookOpen className="w-10 h-10" aria-hidden="true" />
+                    <span className="text-xs font-medium text-zinc-500">{post.category}</span>
+                  </div>
+                ) : (
+                  <img
+                    src={post.coverImage}
+                    alt={post.coverAlt}
+                    referrerPolicy="no-referrer"
+                    onError={() => setCoverFailed(true)}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </figure>
+
+              {/* Mobile / Tablet Table of Contents */}
+              {headings.length > 0 && (
+                <nav
+                  aria-label="Mục lục bài viết"
+                  className="lg:hidden mt-6 p-4 rounded-xl bg-[#F8F8FA] border border-zinc-200/75"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2.5">
+                    Nội dung chính
+                  </p>
+                  <ol className="space-y-1.5 text-sm">
+                    {headings.map((h) => (
+                      <li key={h.id}>
+                        <button
+                          type="button"
+                          onClick={() => scrollToHeading(h.id)}
+                          className="text-left text-zinc-700 hover:text-[#EE4D2D] transition-colors font-medium"
+                        >
+                          {h.text}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
+
+              {/* Article Body Blocks */}
+              <div className="mt-7 space-y-5 text-zinc-700 leading-relaxed">
+                {post.blocks.map((block, index) => {
+                  if (block.type === 'heading') {
+                    return (
+                      <h2
+                        key={block.id}
+                        id={block.id}
+                        className="scroll-mt-20 pt-3 font-display text-lg sm:text-xl font-bold text-zinc-900 leading-snug"
+                      >
+                        {block.text}
+                      </h2>
+                    );
+                  }
+
+                  if (block.type === 'paragraph') {
+                    return (
+                      <p key={index} className="text-sm sm:text-base leading-relaxed">
+                        {block.text}
+                      </p>
+                    );
+                  }
+
+                  if (block.type === 'bullets') {
+                    return (
+                      <ul key={index} className="space-y-2.5 text-sm sm:text-base">
+                        {block.items.map((item, itemIdx) => (
+                          <li key={itemIdx} className="flex items-start gap-2.5">
+                            <CheckCircle2
+                              className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-1"
+                              aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  }
+
+                  if (block.type === 'callout') {
+                    return (
+                      <aside
+                        key={index}
+                        className="my-2 rounded-xl bg-[#F8F8FA] border border-zinc-200/85 p-4 sm:p-5"
+                      >
+                        <p className="font-display text-sm sm:text-base font-bold text-zinc-900">
+                          {block.title}
+                        </p>
+                        <p className="mt-1.5 text-sm text-zinc-600 leading-relaxed">{block.text}</p>
+                      </aside>
+                    );
+                  }
+
+                  if (block.type === 'product-embed') {
+                    const embedded = resolveEmbeddedProduct(
+                      allProducts,
+                      block.sku,
+                      block.fallbackSlug,
+                    );
+
+                    if (!embedded && loadingProducts) {
+                      return (
+                        <div
+                          key={`embed-skeleton-${index}`}
+                          className="my-4 rounded-2xl border border-zinc-200/85 bg-[#F8F8FA] p-4 animate-pulse flex gap-4"
+                        >
+                          <div className="w-24 h-24 rounded-xl bg-zinc-200 shrink-0" />
+                          <div className="flex-1 space-y-2 py-1">
+                            <div className="h-4 w-3/4 bg-zinc-200 rounded" />
+                            <div className="h-4 w-1/3 bg-zinc-200 rounded" />
+                            <div className="h-9 w-40 bg-zinc-200 rounded-lg" />
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    if (!embedded) return null;
+
+                    const imgFailed = Boolean(failedProductIds[embedded.id]) || !embedded.image;
+
+                    return (
+                      <div
+                        key={`embed-${embedded.id}-${index}`}
+                        className="my-5 rounded-2xl border border-zinc-200/90 bg-[#F8F8FA]/80 p-4 sm:p-5"
+                      >
+                        <div className="flex flex-col sm:flex-row gap-4 items-start">
+                          <Link
+                            to={`/san-pham/${embedded.slug}`}
+                            className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-white border border-zinc-200/80 overflow-hidden shrink-0 flex items-center justify-center"
+                          >
+                            {imgFailed ? (
+                              <ShoppingBag className="w-7 h-7 text-zinc-400" aria-hidden="true" />
+                            ) : (
+                              <img
+                                src={embedded.image}
+                                alt={embedded.name}
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                onError={() =>
+                                  setFailedProductIds((prev) => ({
+                                    ...prev,
+                                    [embedded.id]: true,
+                                  }))
+                                }
+                                className="w-full h-full object-contain p-1.5"
+                              />
+                            )}
+                          </Link>
+
+                          <div className="flex-1 min-w-0">
+                            {block.label && (
+                              <p className="text-xs font-semibold text-[#EE4D2D]">{block.label}</p>
+                            )}
+                            <h3 className="mt-0.5 font-display text-sm sm:text-base font-bold text-zinc-900 leading-snug line-clamp-2">
+                              <Link
+                                to={`/san-pham/${embedded.slug}`}
+                                className="hover:text-[#EE4D2D] transition-colors"
+                              >
+                                {embedded.name}
+                              </Link>
+                            </h3>
+                            <p className="mt-1.5 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                              {block.reason}
+                            </p>
+
+                            <div className="mt-3 flex flex-wrap items-baseline gap-2.5 tabular-nums">
+                              <span className="text-lg font-bold text-[#EE4D2D]">
+                                {embedded.priceText}
+                              </span>
+                              {embedded.originalPrice && (
+                                <span className="text-xs text-zinc-400 line-through">
+                                  {formatVnd(embedded.originalPrice)}
+                                </span>
+                              )}
+                              <span className="text-xs text-zinc-500">
+                                · {embedded.soldCountLabel}
+                              </span>
+                            </div>
+
+                            <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+                              <Link
+                                to={`/san-pham/${embedded.slug}`}
+                                className="px-4 py-2 rounded-lg bg-white hover:bg-zinc-100 border border-zinc-300 text-xs sm:text-sm font-semibold text-zinc-800 transition-colors whitespace-nowrap"
+                              >
+                                Xem chi tiết &amp; thông số
+                              </Link>
+                              <a
+                                href={embedded.affiliateUrl}
+                                target="_blank"
+                                rel="sponsored nofollow noopener noreferrer"
+                                onClick={() => window.gtag_report_conversion?.()}
+                                className="px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                              >
+                                <span>Mua Ngay</span>
+                                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return null;
+                })}
+              </div>
+            </div>
+          </article>
+
+          {/* Desktop Sticky Sidebar: Table of Contents & Category CTA */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-5">
+            {headings.length > 0 && (
+              <nav
+                aria-label="Mục lục bài viết"
+                className="hidden lg:block bg-white rounded-2xl border border-zinc-200/85 p-5"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  Mục lục bài viết
+                </p>
+                <ol className="mt-3 space-y-2.5 text-sm">
+                  {headings.map((h) => (
+                    <li key={h.id}>
+                      <button
+                        type="button"
+                        onClick={() => scrollToHeading(h.id)}
+                        className="text-left text-zinc-700 hover:text-[#EE4D2D] transition-colors font-medium leading-snug"
+                      >
+                        {h.text}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+
+            <div className="bg-white rounded-2xl border border-zinc-200/85 p-5 sm:p-6">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#EE4D2D]">
+                Danh mục liên quan
+              </p>
+              <h2 className="mt-1.5 font-display text-base font-bold text-zinc-900 leading-snug">
+                {post.relatedCategoryName}
+              </h2>
+              <p className="mt-2 text-sm text-zinc-600 leading-relaxed">
+                Xem đầy đủ mẫu xe điện 3 bánh chính hãng đang có ưu đãi, giá cập nhật thực tế mỗi
+                ngày và chính sách đổi trả 15 ngày minh bạch.
+              </p>
+              <Link
+                to={`/danh-muc/${post.relatedCategorySlug}`}
+                className="mt-4 w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span>Xem toàn bộ mẫu xe</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/lien-he"
+                className="mt-2.5 w-full min-h-[42px] px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 text-sm font-semibold inline-flex items-center justify-center transition-colors"
+              >
+                Nhờ tư vấn qua Zalo / SĐT
+              </Link>
+            </div>
+          </aside>
+        </div>
+
+        {/* Bottom Related Products Grid */}
+        {relatedProducts.length > 0 && (
+          <section className="mt-12">
+            <div className="flex items-center justify-between gap-4 mb-5">
+              <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-900">
+                Sản phẩm được nhắc đến trong bài viết
+              </h2>
+              <Link
+                to={`/danh-muc/${post.relatedCategorySlug}`}
+                className="text-xs sm:text-sm font-semibold text-[#EE4D2D] hover:underline whitespace-nowrap"
+              >
+                Xem tất cả
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
+              {relatedProducts.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

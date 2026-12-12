@@ -4,6 +4,7 @@ import {
   getOriginFromReq,
   loadCatalogProducts,
 } from './_lib/catalog.js';
+import { BLOG_POSTS } from './_lib/blogData.js';
 
 export default async function handler(req, res) {
   const origin = getOriginFromReq(req);
@@ -52,7 +53,39 @@ export default async function handler(req, res) {
       '    <priority>0.7</priority>',
       '  </url>',
     ].join('\n'),
+    [
+      '  <url>',
+      `    <loc>${escapeXml(origin)}/blog</loc>`,
+      `    <lastmod>${today}</lastmod>`,
+      '    <changefreq>weekly</changefreq>',
+      '    <priority>0.8</priority>',
+      '  </url>',
+    ].join('\n'),
   ];
+
+  for (const post of BLOG_POSTS) {
+    const postUrl = `${origin}/blog/${post.slug}`;
+    const coverUrl = post.coverImage
+      ? post.coverImage.startsWith('http')
+        ? post.coverImage
+        : `${origin}${post.coverImage}`
+      : '';
+    const parts = [
+      '  <url>',
+      `    <loc>${escapeXml(postUrl)}</loc>`,
+      `    <lastmod>${post.publishedDate || today}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      '    <priority>0.8</priority>',
+    ];
+    if (coverUrl) {
+      parts.push('    <image:image>');
+      parts.push(`      <image:loc>${escapeXml(coverUrl)}</image:loc>`);
+      parts.push(`      <image:title>${escapeXml(post.title.slice(0, 150))}</image:title>`);
+      parts.push('    </image:image>');
+    }
+    parts.push('  </url>');
+    urlEntries.push(parts.join('\n'));
+  }
 
   for (const category of categories) {
     urlEntries.push(

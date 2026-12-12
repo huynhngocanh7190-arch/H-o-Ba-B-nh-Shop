@@ -1,4 +1,11 @@
+import { getProductReviewEnrichment } from '../data/productReviews';
+
 export type ProductBadge = 'Deal hot' | 'Bán chạy' | 'Giảm sâu';
+
+export interface ProductSpec {
+  label: string;
+  value: string;
+}
 
 export interface ProductItem {
   id: string;
@@ -18,6 +25,10 @@ export interface ProductItem {
   image: string;
   images: string[];
   description?: string;
+  specs?: ProductSpec[];
+  pros?: string[];
+  cons?: string[];
+  reviewContent?: string;
 }
 
 export interface CategorySummary {
@@ -740,7 +751,35 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
     .map(({ idx }) => idx);
   const colBadge = findCol('nhan', 'tag', 'badge');
   const colDescription = findCol('mo ta san pham', 'mo ta', 'chi tiet', 'ghi chu', 'description');
+  const colSpecs = findCol('thong so ky thuat', 'thong so', 'specs');
+  const colPros = findCol('uu diem', 'pros');
+  const colCons = findCol('nhuoc diem', 'cons');
+  const colReviewContent = findCol('danh gia chi tiet', 'bai danh gia', 'review');
   const colDup = findCol('loc trung');
+
+  const parseSpecList = (raw: string): ProductSpec[] | undefined => {
+    const items = raw
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const sepIdx = line.indexOf(':');
+        if (sepIdx <= 0) return null;
+        const label = line.slice(0, sepIdx).trim();
+        const value = line.slice(sepIdx + 1).trim();
+        return label && value ? { label, value } : null;
+      })
+      .filter((item): item is ProductSpec => Boolean(item));
+    return items.length > 0 ? items : undefined;
+  };
+
+  const parseBulletList = (raw: string): string[] | undefined => {
+    const items = raw
+      .split(/[\n;]+/)
+      .map((item) => item.replace(/^[-•*+]\s*/, '').trim())
+      .filter(Boolean);
+    return items.length > 0 ? items : undefined;
+  };
 
   const seenUrlsByCategory = new Set<string>();
   const usedProductSlugs = new Set<string>();
@@ -774,6 +813,10 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
 
     const explicitBadge = colBadge >= 0 ? row[colBadge] : undefined;
     const description = colDescription >= 0 ? (row[colDescription] || '').trim() : '';
+    const rawSpecs = colSpecs >= 0 ? (row[colSpecs] || '').trim() : '';
+    const rawPros = colPros >= 0 ? (row[colPros] || '').trim() : '';
+    const rawCons = colCons >= 0 ? (row[colCons] || '').trim() : '';
+    const rawReviewContent = colReviewContent >= 0 ? (row[colReviewContent] || '').trim() : '';
     const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
 
     if (!name || !affiliateUrl || !affiliateUrl.startsWith('http')) continue;
@@ -797,6 +840,12 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
     }
     usedProductSlugs.add(slug);
 
+    const enrichment = getProductReviewEnrichment(sku, slug, products.length + 1);
+    const specs = (rawSpecs ? parseSpecList(rawSpecs) : undefined) || enrichment?.specs;
+    const pros = (rawPros ? parseBulletList(rawPros) : undefined) || enrichment?.pros;
+    const cons = (rawCons ? parseBulletList(rawCons) : undefined) || enrichment?.cons;
+    const reviewContent = rawReviewContent || enrichment?.reviewContent;
+
     products.push({
       id: `sheet-row-${i}`,
       sku,
@@ -817,6 +866,10 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
       image,
       images,
       description: description || undefined,
+      specs,
+      pros,
+      cons,
+      reviewContent: reviewContent || undefined,
     });
   }
 

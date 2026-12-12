@@ -15,6 +15,7 @@
 export type {
   ProductBadge,
   ProductItem,
+  ProductSpec,
   CategorySummary,
 } from '../utils/sheetParser';
 export {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowLeft,
   CheckCircle2,
   ChevronLeft,
@@ -353,6 +354,151 @@ export function ProductDetailPage({
             </div>
           </div>
         </div>
+
+        {/* Optional Pros & Cons Section (hidden when empty) */}
+        {((product.pros && product.pros.length > 0) ||
+          (product.cons && product.cons.length > 0)) && (
+          <section className="mt-8 bg-white rounded-2xl border border-zinc-200/85 p-5 sm:p-8">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-900 pb-4 border-b border-zinc-100">
+              Đánh giá nhanh: Ưu &amp; Nhược điểm
+            </h2>
+
+            <div
+              className={`mt-5 grid grid-cols-1 ${
+                product.pros?.length && product.cons?.length ? 'md:grid-cols-2' : ''
+              } gap-5`}
+            >
+              {product.pros && product.pros.length > 0 && (
+                <div className="rounded-xl bg-emerald-50/45 border border-emerald-200/70 p-4 sm:p-5">
+                  <h3 className="font-display text-sm sm:text-base font-bold text-emerald-900">
+                    Ưu điểm nổi bật
+                  </h3>
+                  <ul className="mt-3 space-y-2.5 text-sm text-zinc-700 leading-relaxed">
+                    {product.pros.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <CheckCircle2
+                          className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {product.cons && product.cons.length > 0 && (
+                <div className="rounded-xl bg-amber-50/45 border border-amber-200/75 p-4 sm:p-5">
+                  <h3 className="font-display text-sm sm:text-base font-bold text-amber-900">
+                    Nhược điểm cần lưu ý
+                  </h3>
+                  <ul className="mt-3 space-y-2.5 text-sm text-zinc-700 leading-relaxed">
+                    {product.cons.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <AlertCircle
+                          className="w-4 h-4 text-amber-600 shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* Optional Technical Specs Table (hidden when empty) */}
+        {product.specs && product.specs.length > 0 && (
+          <section className="mt-8 bg-white rounded-2xl border border-zinc-200/85 p-5 sm:p-8">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-900 pb-4 border-b border-zinc-100">
+              Thông số kỹ thuật
+            </h2>
+
+            <div className="mt-5 border border-zinc-200/80 rounded-xl overflow-hidden">
+              <table className="w-full text-left border-collapse text-sm">
+                <tbody className="divide-y divide-zinc-100">
+                  {product.specs.map((spec, idx) => (
+                    <tr
+                      key={`${spec.label}-${idx}`}
+                      className={idx % 2 === 0 ? 'bg-[#F8F8FA]' : 'bg-white'}
+                    >
+                      <th
+                        scope="row"
+                        className="w-[38%] sm:w-[32%] px-4 py-3 font-medium text-zinc-500 align-top"
+                      >
+                        {spec.label}
+                      </th>
+                      <td className="px-4 py-3 font-medium text-zinc-900 tabular-nums align-top">
+                        {spec.value}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* Optional Long-form Review Content (hidden when empty) */}
+        {product.reviewContent && product.reviewContent.trim().length > 0 && (
+          <section className="mt-8 bg-white rounded-2xl border border-zinc-200/85 p-5 sm:p-8">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-900 pb-4 border-b border-zinc-100">
+              Đánh giá chi tiết sản phẩm
+            </h2>
+
+            <div className="mt-5 space-y-4 max-w-[74ch] text-sm sm:text-base text-zinc-700 leading-relaxed">
+              {product.reviewContent
+                .split(/\n{2,}/)
+                .map((chunk) => chunk.trim())
+                .filter(Boolean)
+                .map((chunk, idx) => {
+                  const lines = chunk
+                    .split('\n')
+                    .map((line) => line.trim())
+                    .filter(Boolean);
+
+                  return (
+                    <div key={idx} className="space-y-2.5">
+                      {lines.map((line, lineIdx) => {
+                        if (line.startsWith('## ')) {
+                          return (
+                            <h3
+                              key={lineIdx}
+                              className="pt-2 font-display text-base sm:text-lg font-bold text-zinc-900 leading-snug"
+                            >
+                              {line.replace(/^##\s+/, '')}
+                            </h3>
+                          );
+                        }
+                        return <p key={lineIdx}>{line}</p>;
+                      })}
+                    </div>
+                  );
+                })}
+            </div>
+
+            <div className="mt-6 pt-5 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3">
+              <Link
+                to="/blog/kinh-nghiem-chon-mua-xe-dien-3-banh-cho-nguoi-gia"
+                className="text-sm font-semibold text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+              >
+                Xem thêm: Kinh nghiệm chọn mua xe điện 3 bánh cho người già →
+              </Link>
+              <a
+                href={product.affiliateUrl}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                onClick={() => window.gtag_report_conversion?.()}
+                className="px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <span>Mua Ngay Giá Ưu Đãi</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+          </section>
+        )}
 
         {/* Detailed Description & Product Info Card */}
         <section className="mt-8 bg-white rounded-2xl border border-zinc-200/85 p-5 sm:p-8">

@@ -122,6 +122,12 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
             </span>
             <div className="mt-3 flex flex-col md:items-end gap-2">
               <Link
+                to="/blog"
+                className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+              >
+                Kinh nghiệm mua hàng
+              </Link>
+              <Link
                 to="/gioi-thieu"
                 className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
               >

@@ -13,6 +13,9 @@
     "api/page.js": {
       "includeFiles": "dist/index.html"
     },
+    "api/blog.js": {
+      "includeFiles": "{dist/index.html,public/assets/aistudio/**}"
+    },
     "api/sitemap.js": {
       "includeFiles": "public/assets/aistudio/**"
     },
@@ -51,6 +54,22 @@
     {
       "source": "/san-pham/:slug/",
       "destination": "/api/product?slug=:slug"
+    },
+    {
+      "source": "/blog",
+      "destination": "/api/blog"
+    },
+    {
+      "source": "/blog/",
+      "destination": "/api/blog"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog?slug=:slug"
+    },
+    {
+      "source": "/blog/:slug/",
+      "destination": "/api/blog?slug=:slug"
     },
     {
       "source": "/lien-he",

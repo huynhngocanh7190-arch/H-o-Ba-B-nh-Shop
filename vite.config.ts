@@ -12,6 +12,7 @@ import {
   extractCategories,
   loadCatalogProducts,
 } from './api/_lib/catalog.js';
+import {BLOG_POSTS} from './api/_lib/blogData.js';
 
 export default defineConfig(() => {
   return {
@@ -82,12 +83,17 @@ export default defineConfig(() => {
               )
               .join('\n          ');
 
+            const blogLinksHtml = BLOG_POSTS.map(
+              (post) => `<a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a>`,
+            ).join(' · ');
+
             const prerenderRoot = `<div id="root">
     <main style="max-width:1120px;margin:0 auto;padding:24px 16px;font-family:sans-serif">
       <h1>${escapeHtml(SITE_NAME)} – Deal Hot Chính Hãng Mỗi Ngày</h1>
       <p>Tổng hợp sản phẩm chính hãng giá ưu đãi, cập nhật liên tục hằng ngày.</p>
       <p>${categoryLinksHtml}</p>
-      <p><a href="/gioi-thieu">Giới thiệu Shop</a> · <a href="/lien-he">Liên hệ</a> · <a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền (15 ngày)</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
+      <p><a href="/blog">Kinh nghiệm mua hàng</a> · <a href="/gioi-thieu">Giới thiệu Shop</a> · <a href="/lien-he">Liên hệ</a> · <a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền (15 ngày)</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
+      <p>${blogLinksHtml}</p>
       <ul>
         ${productLinksHtml}
       </ul>
