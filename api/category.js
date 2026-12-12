@@ -83,8 +83,8 @@ export default async function handler(req, res) {
     (item) => item.categorySlug === category.slug,
   );
   const canonicalUrl = `${origin}/danh-muc/${category.slug}`;
-  const pageTitle = `${category.name} Chính Hãng Giá Ưu Đãi | ${SITE_NAME}`;
-  const metaDesc = `Tổng hợp ${category.count} sản phẩm ${category.name} chính hãng giá tốt tại ${SITE_NAME}. Cập nhật giá bán thực tế, miễn phí vận chuyển, đổi trả 15 ngày.`;
+  const pageTitle = `${category.name} Chính Hãng Giá Tốt | ${SITE_NAME}`;
+  const metaDesc = `Mua ${category.name} chính hãng giá tốt (${category.count} sản phẩm chọn lọc) tại ${SITE_NAME}. Cập nhật giá bán thực tế, miễn phí vận chuyển, đổi trả 15 ngày.`;
   const firstImage = categoryProducts.find((item) => Boolean(item.image))?.image;
   const ogImageUrl = firstImage
     ? firstImage.startsWith('http')

@@ -2,8 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
   SITE_NAME,
+  buildConciseProductTitle,
   buildProductDescription,
   buildProductJsonLd,
+  buildProductMetaDescription,
   escapeHtml,
   findProductBySlug,
   getOriginFromReq,
@@ -96,7 +98,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
         <p><strong>Tình trạng:</strong> Còn hàng (${escapeHtml(product.soldCountLabel)})</p>
         <p><strong>Mã sản phẩm:</strong> ${escapeHtml(product.sku)}</p>
         <p>${escapeHtml(desc)}</p>
-        <p><a href="${escapeHtml(product.affiliateUrl)}" rel="noopener noreferrer sponsored">Mua Ngay Giá Ưu Đãi</a></p>
+        <p><a href="${escapeHtml(product.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Mua Ngay Giá Ưu Đãi</a></p>
         <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền (15 ngày)</a> · <a href="/lien-he">Liên hệ</a> · <a href="/gioi-thieu">Giới thiệu</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
       </article>
       ${relatedHtml}
@@ -139,10 +141,8 @@ export default async function handler(req, res) {
   }
 
   const canonicalUrl = `${origin}/san-pham/${product.slug}`;
-  const pageTitle = `${product.name} | ${SITE_NAME}`;
-  const fullDesc = buildProductDescription(product);
-  const metaDesc =
-    fullDesc.length > 158 ? `${fullDesc.slice(0, 155).trimEnd()}...` : fullDesc;
+  const pageTitle = `${buildConciseProductTitle(product.name, 58)} | ${SITE_NAME}`;
+  const metaDesc = buildProductMetaDescription(product);
   const imageUrl = product.image
     ? product.image.startsWith('http')
       ? product.image

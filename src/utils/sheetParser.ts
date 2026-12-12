@@ -491,6 +491,72 @@ export function buildProductDescription(product: ProductItem): string {
   return `${cleanTitle} thuộc danh mục ${product.categoryName} được tổng hợp tại Hào Ba Bánh Shop. ${pricePhrase} (${product.soldCountLabel}). Miễn phí vận chuyển toàn quốc theo chương trình ưu đãi, hỗ trợ trả hàng và hoàn tiền 15 ngày.`;
 }
 
+/**
+ * Rút gọn tên sản phẩm gọn gàng dưới 60 ký tự (mặc định 58) theo ranh giới từ
+ * để thẻ <title> chuẩn SEO và không bị cắt giữa chữ trên Google Search.
+ */
+export function buildConciseProductTitle(rawName: string, maxChars = 58): string {
+  const clean = sanitizeMerchantTitle(rawName)
+    .replace(/\s*[|–—]+\s*/g, ' - ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  if (!clean) return 'Sản phẩm chính hãng';
+  if (clean.length <= maxChars) return clean;
+
+  const sliced = clean.slice(0, maxChars);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = lastSpace >= Math.floor(maxChars * 0.55) ? sliced.slice(0, lastSpace) : sliced;
+  return trimmed.replace(/[,;:.|\-–—\s]+$/g, '').trim() || clean.slice(0, maxChars).trim();
+}
+
+/**
+ * Tạo meta description chuẩn SEO (120–158 ký tự) tóm tắt rõ giá bán và điểm nổi bật sản phẩm.
+ */
+export function buildProductMetaDescription(product: ProductItem): string {
+  const shortName = buildConciseProductTitle(product.name, 52);
+  const discount = calcDiscountPercent(product.originalPrice, product.salePrice);
+  const priceSummary =
+    product.salePrice > 0
+      ? `giá ${product.priceText}${discount > 0 ? ` (giảm ${discount}%)` : ''}`
+      : 'giá ưu đãi mới nhất';
+
+  let highlight = '';
+  if (product.description && product.description.trim()) {
+    const cleanedDesc = stripEmojisAndSymbols(product.description.trim())
+      .replace(/^mô\s*tả\s*sản\s*phẩm\s*[:–-]?\s*/i, '')
+      .replace(/[-=_*~#]{3,}/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (cleanedDesc.length >= 20) {
+      highlight = cleanedDesc;
+    }
+  }
+
+  if (!highlight) {
+    const titleParts = sanitizeMerchantTitle(product.name)
+      .split(/[,|]+/)
+      .map((part) => part.trim())
+      .filter((part) => part.length > 3);
+    if (titleParts.length > 1) {
+      highlight = titleParts.slice(1).join(', ');
+    }
+  }
+
+  const base = `${shortName} ${priceSummary} (${product.soldCountLabel}).`;
+  const suffix = highlight
+    ? `${highlight}. Miễn phí vận chuyển, đổi trả 15 ngày.`
+    : `Danh mục ${product.categoryName}, miễn phí vận chuyển, đổi trả 15 ngày tại Hào Ba Bánh Shop.`;
+
+  const combined = `${base} ${suffix}`.replace(/\.\s*\./g, '.').replace(/\s{2,}/g, ' ').trim();
+  if (combined.length <= 158) return combined;
+
+  const sliced = combined.slice(0, 155);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = lastSpace > 100 ? sliced.slice(0, lastSpace) : sliced;
+  return `${trimmed.replace(/[,;:.|\-–—\s]+$/g, '').trim()}...`;
+}
+
 function inferBadge(
   explicitBadge: string | undefined,
   soldCount: number,

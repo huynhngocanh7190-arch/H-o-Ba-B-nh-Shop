@@ -19,7 +19,13 @@ import {
   findCategoryBySlug,
   findProductBySlug,
 } from './data/affiliateCatalog';
-import { buildProductDescription, inferBrand, sanitizeMerchantTitle } from './utils/sheetParser';
+import {
+  buildConciseProductTitle,
+  buildProductDescription,
+  buildProductMetaDescription,
+  inferBrand,
+  sanitizeMerchantTitle,
+} from './utils/sheetParser';
 import { useSheetCatalog } from './hooks/useSheetCatalog';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -403,10 +409,10 @@ export default function App() {
     if (activeProduct) {
       const productUrl = `${origin}/san-pham/${activeProduct.slug}`;
       const categoryUrl = `${origin}/danh-muc/${activeProduct.categorySlug}`;
-      const title = `${activeProduct.name} | Hào Ba Bánh Shop`;
+      const conciseName = buildConciseProductTitle(activeProduct.name, 58);
+      const title = `${conciseName} | Hào Ba Bánh Shop`;
       const fullDesc = buildProductDescription(activeProduct);
-      const metaDesc =
-        fullDesc.length > 158 ? `${fullDesc.slice(0, 155).trimEnd()}...` : fullDesc;
+      const metaDesc = buildProductMetaDescription(activeProduct);
       const absImg = activeProduct.image
         ? activeProduct.image.startsWith('http')
           ? activeProduct.image
@@ -425,21 +431,6 @@ export default function App() {
       upsertHeadMeta('name', 'twitter:description', metaDesc);
       upsertHeadMeta('name', 'twitter:image', absImg);
 
-      const productSchema: Record<string, unknown> = {
-        '@context': 'https://schema.org',
-        '@type': 'Product',
-        name: sanitizeMerchantTitle(activeProduct.name),
-        sku: activeProduct.sku,
-        mpn: activeProduct.sku,
-        url: productUrl,
-        category: activeProduct.categoryName,
-        description: fullDesc,
-        brand: {
-          '@type': 'Brand',
-          name: inferBrand(activeProduct.name),
-        },
-      };
-
       const rawGallery =
         activeProduct.images && activeProduct.images.length > 0
           ? activeProduct.images
@@ -453,16 +444,26 @@ export default function App() {
           ),
         ),
       );
-      if (uniqueSchemaImages.length > 0) {
-        productSchema.image = uniqueSchemaImages;
-      }
 
-      if (activeProduct.salePrice > 0) {
-        productSchema.offers = {
+      const productSchema: Record<string, unknown> = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: sanitizeMerchantTitle(activeProduct.name),
+        sku: activeProduct.sku,
+        mpn: activeProduct.sku,
+        url: productUrl,
+        category: activeProduct.categoryName,
+        description: fullDesc,
+        image: uniqueSchemaImages.length > 0 ? uniqueSchemaImages : [defaultOgImage],
+        brand: {
+          '@type': 'Brand',
+          name: inferBrand(activeProduct.name),
+        },
+        offers: {
           '@type': 'Offer',
           url: productUrl,
           priceCurrency: 'VND',
-          price: String(activeProduct.salePrice),
+          price: String(activeProduct.salePrice > 0 ? activeProduct.salePrice : 0),
           priceValidUntil,
           itemCondition: 'https://schema.org/NewCondition',
           availability: 'https://schema.org/InStock',
@@ -471,8 +472,8 @@ export default function App() {
             '@type': 'Organization',
             name: 'Hào Ba Bánh Shop',
           },
-        };
-      }
+        },
+      };
 
       upsertJsonLd('product-jsonld', productSchema);
       upsertJsonLd('breadcrumb-jsonld', {
@@ -501,8 +502,8 @@ export default function App() {
       });
     } else if (activeCategory) {
       const categoryUrl = `${origin}/danh-muc/${activeCategory.slug}`;
-      const categoryTitle = `${activeCategory.name} Chính Hãng Giá Ưu Đãi | Hào Ba Bánh Shop`;
-      const categoryDesc = `Tổng hợp ${activeCategory.count} sản phẩm ${activeCategory.name} chính hãng giá tốt tại Hào Ba Bánh Shop. Cập nhật giá bán thực tế, miễn phí vận chuyển, đổi trả 15 ngày.`;
+      const categoryTitle = `${activeCategory.name} Chính Hãng Giá Tốt | Hào Ba Bánh Shop`;
+      const categoryDesc = `Mua ${activeCategory.name} chính hãng giá tốt (${activeCategory.count} sản phẩm chọn lọc) tại Hào Ba Bánh Shop. Cập nhật giá bán thực tế, miễn phí vận chuyển, đổi trả 15 ngày.`;
       const categoryProducts = products.filter(
         (item) => item.categorySlug === activeCategory.slug,
       );

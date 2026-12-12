@@ -336,7 +336,7 @@ export function ProductDetailPage({
               <a
                 href={product.affiliateUrl}
                 target="_blank"
-                rel="noopener noreferrer sponsored"
+                rel="sponsored nofollow noopener noreferrer"
                 onClick={() => window.gtag_report_conversion?.()}
                 className="flex-1 min-h-[50px] px-6 py-3.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.5)] flex items-center justify-center gap-2 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
               >
@@ -466,7 +466,7 @@ export function ProductDetailPage({
         <a
           href={product.affiliateUrl}
           target="_blank"
-          rel="noopener noreferrer sponsored"
+          rel="sponsored nofollow noopener noreferrer"
           onClick={() => window.gtag_report_conversion?.()}
           className="min-h-[42px] px-5 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
         >

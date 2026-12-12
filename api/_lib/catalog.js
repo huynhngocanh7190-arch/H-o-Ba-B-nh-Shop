@@ -538,6 +538,68 @@ export function buildProductDescription(product) {
   return `${cleanTitle} thuộc danh mục ${product.categoryName} được tổng hợp tại ${SITE_NAME}. ${pricePhrase} (${product.soldCountLabel}). Miễn phí vận chuyển toàn quốc theo chương trình ưu đãi, hỗ trợ trả hàng và hoàn tiền 15 ngày.`;
 }
 
+export function buildConciseProductTitle(rawName, maxChars = 58) {
+  const clean = sanitizeMerchantTitle(rawName)
+    .replace(/\s*[|–—]+\s*/g, ' - ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  if (!clean) return 'Sản phẩm chính hãng';
+  if (clean.length <= maxChars) return clean;
+
+  const sliced = clean.slice(0, maxChars);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = lastSpace >= Math.floor(maxChars * 0.55) ? sliced.slice(0, lastSpace) : sliced;
+  return trimmed.replace(/[,;:.|\-–—\s]+$/g, '').trim() || clean.slice(0, maxChars).trim();
+}
+
+export function buildProductMetaDescription(product) {
+  const shortName = buildConciseProductTitle(product.name, 52);
+  const discount =
+    product.originalPrice && product.salePrice > 0 && product.originalPrice > product.salePrice
+      ? Math.round(((product.originalPrice - product.salePrice) / product.originalPrice) * 100)
+      : 0;
+  const priceSummary =
+    product.salePrice > 0
+      ? `giá ${product.priceText}${discount > 0 ? ` (giảm ${discount}%)` : ''}`
+      : 'giá ưu đãi mới nhất';
+
+  let highlight = '';
+  if (product.description && String(product.description).trim()) {
+    const cleanedDesc = stripEmojisAndSymbols(String(product.description).trim())
+      .replace(/^mô\s*tả\s*sản\s*phẩm\s*[:–-]?\s*/i, '')
+      .replace(/[-=_*~#]{3,}/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (cleanedDesc.length >= 20) {
+      highlight = cleanedDesc;
+    }
+  }
+
+  if (!highlight) {
+    const titleParts = sanitizeMerchantTitle(product.name)
+      .split(/[,|]+/)
+      .map((part) => part.trim())
+      .filter((part) => part.length > 3);
+    if (titleParts.length > 1) {
+      highlight = titleParts.slice(1).join(', ');
+    }
+  }
+
+  const base = `${shortName} ${priceSummary} (${product.soldCountLabel}).`;
+  const suffix = highlight
+    ? `${highlight}. Miễn phí vận chuyển, đổi trả 15 ngày.`
+    : `Danh mục ${product.categoryName}, miễn phí vận chuyển, đổi trả 15 ngày tại ${SITE_NAME}.`;
+
+  const combined = `${base} ${suffix}`.replace(/\.\s*\./g, '.').replace(/\s{2,}/g, ' ').trim();
+  if (combined.length <= 158) return combined;
+
+  const sliced = combined.slice(0, 155);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = lastSpace > 100 ? sliced.slice(0, lastSpace) : sliced;
+  return `${trimmed.replace(/[,;:.|\-–—\s]+$/g, '').trim()}...`;
+}
+
 export const DEFAULT_SHOPEE_AFFILIATE_ID = '17337660318';
 export const SHOPEE_AFFILIATE_ID =
   String(
@@ -896,61 +958,60 @@ export function buildProductJsonLd(product, origin) {
     },
   };
 
-  if (uniqueImages.length > 0) {
-    schema.image = uniqueImages;
-  }
+  schema.image =
+    uniqueImages.length > 0
+      ? uniqueImages
+      : [`${cleanOrigin}${DEFAULT_OG_IMAGE_PATH}`];
 
-  if (product.salePrice > 0) {
-    schema.offers = {
-      '@type': 'Offer',
-      url: productUrl,
-      priceCurrency: 'VND',
-      price: String(product.salePrice),
-      priceValidUntil,
-      itemCondition: 'https://schema.org/NewCondition',
-      availability: 'https://schema.org/InStock',
-      shippingDetails: {
-        '@type': 'OfferShippingDetails',
-        shippingRate: {
-          '@type': 'MonetaryAmount',
-          value: '0',
-          currency: 'VND',
+  schema.offers = {
+    '@type': 'Offer',
+    url: productUrl,
+    priceCurrency: 'VND',
+    price: String(product.salePrice > 0 ? product.salePrice : 0),
+    priceValidUntil,
+    itemCondition: 'https://schema.org/NewCondition',
+    availability: 'https://schema.org/InStock',
+    shippingDetails: {
+      '@type': 'OfferShippingDetails',
+      shippingRate: {
+        '@type': 'MonetaryAmount',
+        value: '0',
+        currency: 'VND',
+      },
+      shippingDestination: {
+        '@type': 'DefinedRegion',
+        addressCountry: 'VN',
+      },
+      deliveryTime: {
+        '@type': 'ShippingDeliveryTime',
+        handlingTime: {
+          '@type': 'QuantitativeValue',
+          minValue: 0,
+          maxValue: 1,
+          unitCode: 'DAY',
         },
-        shippingDestination: {
-          '@type': 'DefinedRegion',
-          addressCountry: 'VN',
-        },
-        deliveryTime: {
-          '@type': 'ShippingDeliveryTime',
-          handlingTime: {
-            '@type': 'QuantitativeValue',
-            minValue: 0,
-            maxValue: 1,
-            unitCode: 'DAY',
-          },
-          transitTime: {
-            '@type': 'QuantitativeValue',
-            minValue: 1,
-            maxValue: 5,
-            unitCode: 'DAY',
-          },
+        transitTime: {
+          '@type': 'QuantitativeValue',
+          minValue: 1,
+          maxValue: 5,
+          unitCode: 'DAY',
         },
       },
-      hasMerchantReturnPolicy: {
-        '@type': 'MerchantReturnPolicy',
-        applicableCountry: 'VN',
-        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        merchantReturnDays: 15,
-        returnMethod: 'https://schema.org/ReturnByMail',
-        returnFees: 'https://schema.org/FreeReturn',
-        merchantReturnLink: `${cleanOrigin}/chinh-sach-tra-hang-hoan-tien`,
-      },
-      seller: {
-        '@type': 'Organization',
-        name: SITE_NAME,
-      },
-    };
-  }
+    },
+    hasMerchantReturnPolicy: {
+      '@type': 'MerchantReturnPolicy',
+      applicableCountry: 'VN',
+      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+      merchantReturnDays: 15,
+      returnMethod: 'https://schema.org/ReturnByMail',
+      returnFees: 'https://schema.org/FreeReturn',
+      merchantReturnLink: `${cleanOrigin}/chinh-sach-tra-hang-hoan-tien`,
+    },
+    seller: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+    },
+  };
 
   return schema;
 }
