@@ -10,6 +10,7 @@ import {
   loadCatalogProducts,
 } from './_lib/catalog.js';
 import { findBlogPostBySlug, loadBlogPosts } from './_lib/blogData.js';
+import { resolvePrimaryBlogCoverUrl } from './_lib/blogParser.js';
 
 const BLOG_INDEX_TITLE = `Kinh nghiệm mua hàng & Đánh giá thực tế | ${SITE_NAME}`;
 const BLOG_INDEX_DESC =
@@ -228,16 +229,20 @@ export default async function handler(req, res) {
   const pathMatch = reqUrl.pathname.match(/^\/blog\/([^/?#]+)\/?$/i);
   const slug = querySlug || (pathMatch ? decodeURIComponent(pathMatch[1]) : '');
 
-  const [shellHtml, blogPosts] = await Promise.all([
+  const [shellHtml, blogPosts, { products }] = await Promise.all([
     loadShellHtml(origin),
     loadBlogPosts({ timeoutMs: 6000 }),
+    loadCatalogProducts({ timeoutMs: 6000 }),
   ]);
   const orgSchema = buildOrganizationJsonLd(origin);
   const defaultOgImage = `${origin}${DEFAULT_OG_IMAGE_PATH}`;
 
   if (!slug) {
     const blogListUrl = `${origin}/blog`;
-    const firstCover = toAbsoluteUrl(origin, blogPosts[0]?.coverImage);
+    const firstCover = toAbsoluteUrl(
+      origin,
+      blogPosts[0] ? resolvePrimaryBlogCoverUrl(blogPosts[0], products, findProductBySlug) : '',
+    );
     const html = injectHeadAndBody(shellHtml, {
       title: BLOG_INDEX_TITLE,
       description: BLOG_INDEX_DESC,
@@ -260,7 +265,10 @@ export default async function handler(req, res) {
               headline: post.title,
               url: `${origin}/blog/${post.slug}`,
               datePublished: post.publishedDate,
-              image: toAbsoluteUrl(origin, post.coverImage),
+              image: toAbsoluteUrl(
+                origin,
+                resolvePrimaryBlogCoverUrl(post, products, findProductBySlug),
+              ),
             })),
           },
         },
@@ -294,10 +302,12 @@ export default async function handler(req, res) {
     return;
   }
 
-  const { products } = await loadCatalogProducts({ timeoutMs: 6000 });
   const postUrl = `${origin}/blog/${post.slug}`;
   const blogListUrl = `${origin}/blog`;
-  const postImage = toAbsoluteUrl(origin, post.coverImage);
+  const postImage = toAbsoluteUrl(
+    origin,
+    resolvePrimaryBlogCoverUrl(post, products, findProductBySlug),
+  );
 
   const html = injectHeadAndBody(shellHtml, {
     title: post.seoTitle,

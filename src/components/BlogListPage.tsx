@@ -1,47 +1,41 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, ChevronRight } from 'lucide-react';
-import { BlogPost } from '../data/blogPosts';
-import { CategorySummary } from '../data/affiliateCatalog';
+import { BlogPost, resolveBlogCoverCandidates } from '../data/blogPosts';
+import {
+  CategorySummary,
+  ProductItem,
+  findProductBySlug,
+} from '../data/affiliateCatalog';
 
 interface BlogListPageProps {
   posts: BlogPost[];
   categories: CategorySummary[];
+  products?: ProductItem[];
   loading?: boolean;
 }
 
-type ImageStage = 'primary' | 'fallback' | 'failed';
-
-export function BlogListPage({ posts, categories, loading = false }: BlogListPageProps) {
-  const [imageStages, setImageStages] = useState<Record<string, ImageStage>>({});
+export function BlogListPage({
+  posts,
+  categories,
+  products = [],
+  loading = false,
+}: BlogListPageProps) {
+  const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
   const featuredPost = posts[0];
   const otherPosts = posts.slice(1);
   const topCategories = categories.slice(0, 6);
 
-  const getCoverSrc = (post: BlogPost): string | null => {
-    const stage = imageStages[post.slug] || 'primary';
-    if (stage === 'failed') return null;
-    if (stage === 'fallback') {
-      return post.fallbackCoverImage || null;
-    }
-    return post.coverImage || post.fallbackCoverImage || null;
+  const getActiveCover = (post: BlogPost) => {
+    const candidates = resolveBlogCoverCandidates(post, products, findProductBySlug);
+    return candidates.find((candidate) => !failedUrls[candidate.src]) || null;
   };
 
-  const handleCoverError = (post: BlogPost) => {
-    setImageStages((prev) => {
-      const current = prev[post.slug] || 'primary';
-      if (
-        current === 'primary' &&
-        post.fallbackCoverImage &&
-        post.fallbackCoverImage !== post.coverImage
-      ) {
-        return { ...prev, [post.slug]: 'fallback' };
-      }
-      return { ...prev, [post.slug]: 'failed' };
-    });
+  const handleImageError = (src: string) => {
+    setFailedUrls((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
   };
 
-  const featuredCoverSrc = featuredPost ? getCoverSrc(featuredPost) : null;
+  const featuredCover = featuredPost ? getActiveCover(featuredPost) : null;
 
   return (
     <div className="bg-[#F8F8FA] min-h-[70vh] pb-16">
@@ -94,20 +88,27 @@ export function BlogListPage({ posts, categories, loading = false }: BlogListPag
           <article className="bg-white rounded-2xl border border-zinc-200/85 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
             <Link
               to={`/blog/${featuredPost.slug}`}
-              className="lg:col-span-6 relative aspect-[16/10] lg:aspect-auto lg:min-h-[340px] bg-zinc-100 block overflow-hidden group"
+              className={`lg:col-span-6 relative aspect-[16/10] lg:aspect-auto lg:min-h-[340px] block overflow-hidden group ${
+                featuredCover?.fit === 'contain' ? 'bg-white border-b lg:border-b-0 lg:border-r border-zinc-100' : 'bg-zinc-100'
+              }`}
             >
-              {!featuredCoverSrc ? (
+              {!featuredCover ? (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-zinc-400 bg-zinc-100">
                   <BookOpen className="w-10 h-10" aria-hidden="true" />
                   <span className="text-xs font-medium text-zinc-500">Kinh nghiệm mua hàng</span>
                 </div>
               ) : (
                 <img
-                  src={featuredCoverSrc}
+                  key={featuredCover.src}
+                  src={featuredCover.src}
                   alt={featuredPost.coverAlt}
                   referrerPolicy="no-referrer"
-                  onError={() => handleCoverError(featuredPost)}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  onError={() => handleImageError(featuredCover.src)}
+                  className={
+                    featuredCover.fit === 'contain'
+                      ? 'w-full h-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.02]'
+                      : 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]'
+                  }
                 />
               )}
             </Link>
@@ -158,7 +159,7 @@ export function BlogListPage({ posts, categories, loading = false }: BlogListPag
         {otherPosts.length > 0 && (
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {otherPosts.map((post) => {
-              const coverSrc = getCoverSrc(post);
+              const activeCover = getActiveCover(post);
               return (
                 <article
                   key={post.slug}
@@ -166,20 +167,27 @@ export function BlogListPage({ posts, categories, loading = false }: BlogListPag
                 >
                   <Link
                     to={`/blog/${post.slug}`}
-                    className="aspect-[16/10] bg-zinc-100 block overflow-hidden group"
+                    className={`aspect-[16/10] block overflow-hidden group ${
+                      activeCover?.fit === 'contain' ? 'bg-white border-b border-zinc-100' : 'bg-zinc-100'
+                    }`}
                   >
-                    {!coverSrc ? (
+                    {!activeCover ? (
                       <div className="w-full h-full flex items-center justify-center text-zinc-400">
                         <BookOpen className="w-8 h-8" aria-hidden="true" />
                       </div>
                     ) : (
                       <img
-                        src={coverSrc}
+                        key={activeCover.src}
+                        src={activeCover.src}
                         alt={post.coverAlt}
                         loading="lazy"
                         referrerPolicy="no-referrer"
-                        onError={() => handleCoverError(post)}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        onError={() => handleImageError(activeCover.src)}
+                        className={
+                          activeCover.fit === 'contain'
+                            ? 'w-full h-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]'
+                            : 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]'
+                        }
                       />
                     )}
                   </Link>

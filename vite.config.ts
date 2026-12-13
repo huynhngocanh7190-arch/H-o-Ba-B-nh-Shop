@@ -12,7 +12,7 @@ import {
   extractCategories,
   loadCatalogProducts,
 } from './api/_lib/catalog.js';
-import {BLOG_POSTS} from './api/_lib/blogData.js';
+import {loadBlogPosts} from './api/_lib/blogData.js';
 
 export default defineConfig(() => {
   return {
@@ -83,7 +83,8 @@ export default defineConfig(() => {
               )
               .join('\n          ');
 
-            const blogLinksHtml = BLOG_POSTS.map(
+            const blogPosts = await loadBlogPosts({timeoutMs: 3500});
+            const blogLinksHtml = blogPosts.map(
               (post) => `<a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a>`,
             ).join(' · ');
 

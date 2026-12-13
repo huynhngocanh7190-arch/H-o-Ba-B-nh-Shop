@@ -41,7 +41,7 @@ import { AboutPage } from './components/AboutPage';
 import { BlogListPage } from './components/BlogListPage';
 import { BlogDetailPage } from './components/BlogDetailPage';
 import { Footer } from './components/Footer';
-import { BlogPost, findBlogPostBySlug } from './data/blogPosts';
+import { BlogPost, findBlogPostBySlug, resolvePrimaryBlogCoverUrl } from './data/blogPosts';
 import { useBlogPosts } from './hooks/useBlogPosts';
 
 const CANONICAL_ORIGIN = 'https://www.haobabanh.com';
@@ -717,9 +717,14 @@ export default function App() {
     } else if (activeBlogPost) {
       const postUrl = `${origin}/blog/${activeBlogPost.slug}`;
       const blogListUrl = `${origin}${BLOG_PATH}`;
-      const postImage = activeBlogPost.coverImage.startsWith('http')
-        ? activeBlogPost.coverImage
-        : `${origin}${activeBlogPost.coverImage}`;
+      const resolvedCover = resolvePrimaryBlogCoverUrl(
+        activeBlogPost,
+        products,
+        findProductBySlug,
+      );
+      const postImage = resolvedCover.startsWith('http')
+        ? resolvedCover
+        : `${origin}${resolvedCover}`;
 
       document.title = activeBlogPost.seoTitle;
       upsertCanonical(postUrl);
@@ -770,10 +775,13 @@ export default function App() {
       });
     } else if (cleanPathname === BLOG_PATH) {
       const blogListUrl = `${origin}${BLOG_PATH}`;
-      const firstCover = blogPosts[0]?.coverImage
-        ? blogPosts[0].coverImage.startsWith('http')
-          ? blogPosts[0].coverImage
-          : `${origin}${blogPosts[0].coverImage}`
+      const firstResolved = blogPosts[0]
+        ? resolvePrimaryBlogCoverUrl(blogPosts[0], products, findProductBySlug)
+        : '';
+      const firstCover = firstResolved
+        ? firstResolved.startsWith('http')
+          ? firstResolved
+          : `${origin}${firstResolved}`
         : defaultOgImage;
 
       document.title = BLOG_TITLE;
@@ -795,15 +803,22 @@ export default function App() {
         description: BLOG_DESCRIPTION,
         url: blogListUrl,
         inLanguage: 'vi',
-        blogPost: blogPosts.map((post) => ({
-          '@type': 'BlogPosting',
-          headline: post.title,
-          url: `${origin}/blog/${post.slug}`,
-          datePublished: post.publishedDate,
-          image: post.coverImage.startsWith('http')
-            ? post.coverImage
-            : `${origin}${post.coverImage}`,
-        })),
+        blogPost: blogPosts.map((post) => {
+          const resolvedPostCover = resolvePrimaryBlogCoverUrl(
+            post,
+            products,
+            findProductBySlug,
+          );
+          return {
+            '@type': 'BlogPosting',
+            headline: post.title,
+            url: `${origin}/blog/${post.slug}`,
+            datePublished: post.publishedDate,
+            image: resolvedPostCover.startsWith('http')
+              ? resolvedPostCover
+              : `${origin}${resolvedPostCover}`,
+          };
+        }),
       });
       upsertJsonLd('breadcrumb-jsonld', {
         '@context': 'https://schema.org',
@@ -1073,6 +1088,7 @@ export default function App() {
               <BlogListPage
                 posts={blogPosts}
                 categories={categories}
+                products={products}
                 loading={blogLoading}
               />
             }

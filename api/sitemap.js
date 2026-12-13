@@ -1,10 +1,12 @@
 import {
   escapeXml,
   extractCategories,
+  findProductBySlug,
   getOriginFromReq,
   loadCatalogProducts,
 } from './_lib/catalog.js';
 import { loadBlogPosts } from './_lib/blogData.js';
+import { resolvePrimaryBlogCoverUrl } from './_lib/blogParser.js';
 
 export default async function handler(req, res) {
   const origin = getOriginFromReq(req);
@@ -68,10 +70,11 @@ export default async function handler(req, res) {
 
   for (const post of blogPosts) {
     const postUrl = `${origin}/blog/${post.slug}`;
-    const coverUrl = post.coverImage
-      ? post.coverImage.startsWith('http')
-        ? post.coverImage
-        : `${origin}${post.coverImage}`
+    const resolvedCover = resolvePrimaryBlogCoverUrl(post, products, findProductBySlug);
+    const coverUrl = resolvedCover
+      ? resolvedCover.startsWith('http')
+        ? resolvedCover
+        : `${origin}${resolvedCover}`
       : '';
     const parts = [
       '  <url>',

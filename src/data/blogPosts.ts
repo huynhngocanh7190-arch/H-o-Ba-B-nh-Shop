@@ -3,7 +3,10 @@ import {
   findBlogPostBySlugInList as sharedFindBlogPostBySlugInList,
   mergeBlogPosts as sharedMergeBlogPosts,
   parseBlogSheetCsv as sharedParseBlogSheetCsv,
+  resolveBlogCoverCandidates as sharedResolveBlogCoverCandidates,
+  resolvePrimaryBlogCoverUrl as sharedResolvePrimaryBlogCoverUrl,
 } from '../../api/_lib/blogParser.js';
+import type { ProductItem } from './affiliateCatalog';
 
 export type BlogBlock =
   | {
@@ -59,6 +62,8 @@ export interface BlogPost {
   metaDescription: string;
   excerpt: string;
   coverImage: string;
+  coverCandidates?: string[];
+  rawCoverImage?: string;
   fallbackCoverImage?: string;
   coverAlt: string;
   category: string;
@@ -71,6 +76,11 @@ export interface BlogPost {
   relatedProductSkus: string[];
   blocks: BlogBlock[];
   source?: 'sheet' | 'builtin';
+}
+
+export interface ResolvedBlogCoverCandidate {
+  src: string;
+  fit: 'cover' | 'contain';
 }
 
 const ENV_BLOG_SHEET_URL =
@@ -230,4 +240,20 @@ export function mergeBlogPosts(sheetPosts: BlogPost[], fallbackPosts: BlogPost[]
 
 export function findBlogPostBySlug(slug?: string, posts: BlogPost[] = BLOG_POSTS): BlogPost | null {
   return (sharedFindBlogPostBySlugInList(posts, slug) as BlogPost | null) ?? null;
+}
+
+export function resolveBlogCoverCandidates(
+  post: BlogPost,
+  products: ProductItem[] = [],
+  findProductFn?: (products: ProductItem[], rawSlug?: string) => ProductItem | null,
+): ResolvedBlogCoverCandidate[] {
+  return sharedResolveBlogCoverCandidates(post, products, findProductFn) as ResolvedBlogCoverCandidate[];
+}
+
+export function resolvePrimaryBlogCoverUrl(
+  post: BlogPost,
+  products: ProductItem[] = [],
+  findProductFn?: (products: ProductItem[], rawSlug?: string) => ProductItem | null,
+): string {
+  return sharedResolvePrimaryBlogCoverUrl(post, products, findProductFn) as string;
 }

@@ -4,9 +4,11 @@ import {
   DEFAULT_ORIGIN,
   escapeXml,
   extractCategories,
+  findProductBySlug,
   loadCatalogProducts,
 } from '../api/_lib/catalog.js';
 import { loadBlogPosts } from '../api/_lib/blogData.js';
+import { resolvePrimaryBlogCoverUrl } from '../api/_lib/blogParser.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'sitemap.xml');
@@ -41,10 +43,11 @@ function buildSitemapXml(origin, categories, products, blogPosts) {
 
   for (const post of blogPosts) {
     const postUrl = `${cleanOrigin}/blog/${post.slug}`;
-    const coverUrl = post.coverImage
-      ? post.coverImage.startsWith('http')
-        ? post.coverImage
-        : `${cleanOrigin}${post.coverImage}`
+    const resolvedCover = resolvePrimaryBlogCoverUrl(post, products, findProductBySlug);
+    const coverUrl = resolvedCover
+      ? resolvedCover.startsWith('http')
+        ? resolvedCover
+        : `${cleanOrigin}${resolvedCover}`
       : '';
     const parts = [
       '  <url>',

@@ -1,4 +1,4 @@
-import { Fragment, ReactNode, useEffect, useMemo, useState } from 'react';
+import { Fragment, ReactNode, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -9,7 +9,7 @@ import {
   ExternalLink,
   ShoppingBag,
 } from 'lucide-react';
-import { BlogPost } from '../data/blogPosts';
+import { BlogPost, resolveBlogCoverCandidates } from '../data/blogPosts';
 import {
   ProductItem,
   findProductBySlug,
@@ -23,8 +23,6 @@ interface BlogDetailPageProps {
   allProducts: ProductItem[];
   loadingProducts: boolean;
 }
-
-type CoverStage = 'primary' | 'fallback' | 'failed';
 
 /**
  * Render an toàn các đoạn **in đậm** và ngắt dòng \n thành JSX thuần (không dùng dangerouslySetInnerHTML).
@@ -73,31 +71,19 @@ export function BlogDetailPage({
   allProducts,
   loadingProducts,
 }: BlogDetailPageProps) {
-  const [coverStage, setCoverStage] = useState<CoverStage>('primary');
+  const [failedCoverUrls, setFailedCoverUrls] = useState<Record<string, boolean>>({});
   const [failedProductIds, setFailedProductIds] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    setCoverStage('primary');
-  }, [post.slug]);
+  const coverCandidates = useMemo(
+    () => resolveBlogCoverCandidates(post, allProducts, findProductBySlug),
+    [post, allProducts],
+  );
 
-  const coverSrc =
-    coverStage === 'failed'
-      ? null
-      : coverStage === 'fallback'
-        ? post.fallbackCoverImage || null
-        : post.coverImage || post.fallbackCoverImage || null;
+  const activeCover =
+    coverCandidates.find((candidate) => !failedCoverUrls[candidate.src]) || null;
 
-  const handleCoverError = () => {
-    setCoverStage((prev) => {
-      if (
-        prev === 'primary' &&
-        post.fallbackCoverImage &&
-        post.fallbackCoverImage !== post.coverImage
-      ) {
-        return 'fallback';
-      }
-      return 'failed';
-    });
+  const handleCoverError = (src: string) => {
+    setFailedCoverUrls((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
   };
 
   const headings = useMemo(
@@ -202,19 +188,28 @@ export function BlogDetailPage({
               <p className="mt-4 text-base text-zinc-600 leading-relaxed">{post.excerpt}</p>
 
               {/* Cover Image */}
-              <figure className="mt-6 rounded-xl overflow-hidden border border-zinc-200/80 bg-zinc-100 aspect-[16/9]">
-                {!coverSrc ? (
+              <figure
+                className={`mt-6 rounded-xl overflow-hidden border border-zinc-200/80 aspect-[16/9] ${
+                  activeCover?.fit === 'contain' ? 'bg-white' : 'bg-zinc-100'
+                }`}
+              >
+                {!activeCover ? (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-400">
                     <BookOpen className="w-10 h-10" aria-hidden="true" />
                     <span className="text-xs font-medium text-zinc-500">{post.category}</span>
                   </div>
                 ) : (
                   <img
-                    src={coverSrc}
+                    key={activeCover.src}
+                    src={activeCover.src}
                     alt={post.coverAlt}
                     referrerPolicy="no-referrer"
-                    onError={handleCoverError}
-                    className="w-full h-full object-cover"
+                    onError={() => handleCoverError(activeCover.src)}
+                    className={
+                      activeCover.fit === 'contain'
+                        ? 'w-full h-full object-contain p-4'
+                        : 'w-full h-full object-cover'
+                    }
                   />
                 )}
               </figure>

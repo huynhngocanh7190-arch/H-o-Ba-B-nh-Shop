@@ -8,6 +8,184 @@ const DEFAULT_BLOG_AUTHOR = 'Đội ngũ Hào Ba Bánh Shop';
 const DEFAULT_RELATED_CATEGORY_SLUG = 'xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat';
 const DEFAULT_RELATED_CATEGORY_NAME = 'Xe Điện Ba Bánh Cho Người Già - Người Khuyết Tật';
 
+const PRIVATE_AISTUDIO_DEV_HOST_RE = /^https?:\/\/ais-dev-[^/]+\.run\.app\//i;
+
+export function isPrivateAiStudioDevUrl(url) {
+  return PRIVATE_AISTUDIO_DEV_HOST_RE.test(String(url || '').trim());
+}
+
+/**
+ * Trích xuất và chuẩn hóa danh sách URL ảnh hợp lệ từ ô cột D ("AnhBia") trong Google Sheets.
+ * Hỗ trợ: link ảnh trực tiếp (http/https/data:image/path), công thức =IMAGE("..."),
+ * Markdown ![](url), thẻ <img src="...">, link chia sẻ Google Drive & Dropbox.
+ */
+export function normalizeCoverImageCandidates(rawValue) {
+  let text = String(rawValue || '').trim();
+  if (!text) return [];
+
+  // 1. Công thức Google Sheets: =IMAGE("https://...") hoặc =IMAGE('https://...', 1)
+  const imageFormulaMatch = text.match(/^=\s*image\s*\(\s*["']([^"']+)["']/i);
+  if (imageFormulaMatch && imageFormulaMatch[1]) {
+    text = imageFormulaMatch[1].trim();
+  }
+
+  // 2. Thẻ HTML <img src="...">
+  const htmlImgMatch = text.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (htmlImgMatch && htmlImgMatch[1]) {
+    text = htmlImgMatch[1].trim();
+  }
+
+  // 3. Cú pháp Markdown ![alt](url)
+  const mdImgMatch = text.match(/!\[[^\]]*\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/);
+  if (mdImgMatch && mdImgMatch[1]) {
+    text = mdImgMatch[1].trim();
+  }
+
+  // Hỗ trợ Data URI nguyên vẹn (không split theo dấu phẩy)
+  if (/^data:image\/[a-z0-9.+-]+;base64,/i.test(text)) {
+    return [text];
+  }
+
+  // Tách nhiều link nếu ô chứa nhiều dòng hoặc ngăn cách bằng | / ;
+  const rawTokens = text
+    .split(/[\r\n|;]+/)
+    .map((item) => item.trim().replace(/^["'<]+|["'>]+$/g, ''))
+    .filter(Boolean);
+
+  const candidates = [];
+
+  for (let token of rawTokens) {
+    if (!token) continue;
+    if (token.startsWith('//')) {
+      token = `https:${token}`;
+    }
+
+    if (token.startsWith('/')) {
+      candidates.push(token);
+      continue;
+    }
+
+    if (!/^https?:\/\//i.test(token)) {
+      if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(token)) {
+        token = `https://${token}`;
+      } else {
+        continue;
+      }
+    }
+
+    // Link preview nội bộ ais-dev-*.run.app từ workspace khác luôn chặn cookie cross-site (302 HTML)
+    if (isPrivateAiStudioDevUrl(token)) {
+      continue;
+    }
+
+    try {
+      const parsed = new URL(token);
+      const host = parsed.hostname.toLowerCase();
+
+      // Google Drive share links -> chuyển sang URL ảnh trực tiếp tải được trong <img>
+      if (host === 'drive.google.com' || host === 'docs.google.com') {
+        const driveIdMatch =
+          parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+          parsed.pathname.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        const driveId = driveIdMatch?.[1] || parsed.searchParams.get('id');
+        if (driveId) {
+          candidates.push(`https://lh3.googleusercontent.com/d/${driveId}=w1600`);
+          candidates.push(`https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`);
+          candidates.push(`https://drive.google.com/uc?export=view&id=${driveId}`);
+          continue;
+        }
+      }
+
+      // Dropbox share links -> đổi dl=0 thành raw=1
+      if (host.endsWith('dropbox.com')) {
+        parsed.searchParams.delete('dl');
+        parsed.searchParams.set('raw', '1');
+        candidates.push(parsed.toString());
+        continue;
+      }
+
+      candidates.push(parsed.toString());
+    } catch {
+      // Bỏ qua URL không hợp lệ
+    }
+  }
+
+  return Array.from(new Set(candidates));
+}
+
+/**
+ * Tạo danh sách ứng viên ảnh bìa theo thứ tự ưu tiên cho một bài viết:
+ * 1) Ảnh từ cột D ("AnhBia") đã chuẩn hóa (hoặc ảnh bìa riêng của bài viết mặc định)
+ * 2) Ảnh thật của sản phẩm liên quan từ cột "MaSanPhamLienQuan" (khi AnhBia trống/lỗi/link nội bộ)
+ * 3) Ảnh bìa dự phòng mặc định
+ * @param {any} post
+ * @param {any[]} [products]
+ * @param {((products: any[], rawSlug?: string) => any) | null} [findProductBySlugFn]
+ */
+export function resolveBlogCoverCandidates(post, products = [], findProductBySlugFn = null) {
+  const result = [];
+  const seen = new Set();
+
+  const pushCandidate = (src, fit = 'cover') => {
+    const clean = String(src || '').trim();
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    result.push({ src: clean, fit });
+  };
+
+  const hasSheetCandidates =
+    Array.isArray(post?.coverCandidates) && post.coverCandidates.length > 0;
+
+  if (hasSheetCandidates) {
+    for (const src of post.coverCandidates) {
+      if (!isPrivateAiStudioDevUrl(src)) {
+        pushCandidate(src, 'cover');
+      }
+    }
+  } else if (
+    post?.source !== 'sheet' &&
+    post?.coverImage &&
+    !isPrivateAiStudioDevUrl(post.coverImage)
+  ) {
+    pushCandidate(post.coverImage, 'cover');
+  }
+
+  // Fallback thông minh sang ảnh thật của sản phẩm liên quan (cột MaSanPhamLienQuan)
+  if (Array.isArray(products) && products.length > 0 && Array.isArray(post?.relatedProductSkus)) {
+    for (const ref of post.relatedProductSkus) {
+      const normalizedRef = String(ref || '').trim().toLowerCase();
+      if (!normalizedRef) continue;
+      const matched =
+        products.find((item) => String(item?.sku || '').toLowerCase() === normalizedRef) ||
+        (typeof findProductBySlugFn === 'function' ? findProductBySlugFn(products, ref) : null);
+      if (matched?.image) {
+        pushCandidate(matched.image, 'contain');
+      }
+    }
+  }
+
+  if (post?.coverImage && !isPrivateAiStudioDevUrl(post.coverImage)) {
+    pushCandidate(post.coverImage, 'cover');
+  }
+
+  if (post?.fallbackCoverImage) {
+    pushCandidate(post.fallbackCoverImage, 'cover');
+  }
+
+  pushCandidate(DEFAULT_BLOG_COVER_IMAGE, 'cover');
+  return result;
+}
+
+/**
+ * @param {any} post
+ * @param {any[]} [products]
+ * @param {((products: any[], rawSlug?: string) => any) | null} [findProductBySlugFn]
+ */
+export function resolvePrimaryBlogCoverUrl(post, products = [], findProductBySlugFn = null) {
+  const candidates = resolveBlogCoverCandidates(post, products, findProductBySlugFn);
+  return candidates[0]?.src || DEFAULT_BLOG_COVER_IMAGE;
+}
+
 function parseCsvMatrix(csvText) {
   const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
   const rows = [];
@@ -395,7 +573,20 @@ export function parseBlogSheetCsv(csvText) {
   const colTitle = findCol('tieude', 'title', 'tenbaiviet', 'ten');
   const colSlug = findCol('slug', 'duongdan', 'url');
   const colExcerpt = findCol('motangan', 'mota', 'tomtat', 'excerpt', 'description');
-  const colCover = findCol('anhbia', 'hinhanh', 'anh', 'cover', 'image');
+  const colCover = findCol(
+    'anhbia',
+    'hinhbia',
+    'linkanhbia',
+    'anhdaidien',
+    'hinhanh',
+    'linkanh',
+    'urlanh',
+    'thumbnail',
+    'thumb',
+    'cover',
+    'image',
+    'anh',
+  );
   const colContent = findCol('noidung', 'content', 'baiviet', 'body');
   const colRelated = findCol(
     'masanphamlienquan',
@@ -440,10 +631,8 @@ export function parseBlogSheetCsv(csvText) {
         .slice(0, 180);
 
     const rawCover = colCover >= 0 ? (row[colCover] || '').trim() : '';
-    const coverImage =
-      rawCover && (rawCover.startsWith('http') || rawCover.startsWith('/'))
-        ? rawCover
-        : DEFAULT_BLOG_COVER_IMAGE;
+    const coverCandidates = normalizeCoverImageCandidates(rawCover);
+    const coverImage = coverCandidates[0] || DEFAULT_BLOG_COVER_IMAGE;
 
     const rawRelated = colRelated >= 0 ? (row[colRelated] || '').trim() : '';
     const relatedRefs = extractRelatedProductRefs(rawRelated);
@@ -469,6 +658,8 @@ export function parseBlogSheetCsv(csvText) {
       metaDescription: excerpt.slice(0, 160),
       excerpt,
       coverImage,
+      coverCandidates,
+      rawCoverImage: rawCover || undefined,
       fallbackCoverImage: DEFAULT_BLOG_COVER_IMAGE,
       coverAlt: title,
       category,
