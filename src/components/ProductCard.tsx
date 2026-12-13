@@ -103,12 +103,10 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
             </div>
 
             <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
-              {product.originalPrice ? (
+              {product.originalPrice && (
                 <span className="text-zinc-400 line-through">
                   {formatVnd(product.originalPrice)}
                 </span>
-              ) : (
-                <span className="text-zinc-400">{product.sku}</span>
               )}
               <span className="font-medium text-zinc-600 truncate">
                 {product.soldCountLabel}

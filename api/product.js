@@ -99,7 +99,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
             ${product.groupOffers
               .map(
                 (offer) =>
-                  `<tr><td>${escapeHtml(offer.differenceLabel)} (${escapeHtml(offer.sku)})</td><td>${escapeHtml(offer.priceText)}</td><td>${escapeHtml(offer.soldCountLabel)}</td><td><a href="${escapeHtml(offer.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Xem sản phẩm</a></td></tr>`,
+                  `<tr><td>${escapeHtml(offer.differenceLabel)}</td><td>${escapeHtml(offer.priceText)}</td><td>${escapeHtml(offer.soldCountLabel)}</td><td><a href="${escapeHtml(offer.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Xem sản phẩm</a></td></tr>`,
               )
               .join('\n            ')}
           </tbody>
@@ -117,7 +117,6 @@ function buildSsrProductBody(product, relatedProducts, origin) {
         ${galleryHtml}
         <p><strong>Giá bán:</strong> ${escapeHtml(product.priceText)}</p>
         <p><strong>Tình trạng:</strong> Còn hàng (${escapeHtml(product.soldCountLabel)})</p>
-        <p><strong>Mã sản phẩm:</strong> ${escapeHtml(product.sku)}</p>
         <p>${escapeHtml(desc)}</p>
         <p><a href="${escapeHtml(product.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Xem giá ưu đãi</a></p>
         ${comparisonHtml}

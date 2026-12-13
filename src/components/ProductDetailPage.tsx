@@ -255,8 +255,6 @@ export function ProductDetailPage({
               <span className="font-medium text-zinc-700">{product.categoryName}</span>
               <span aria-hidden="true">·</span>
               <span>{product.shopLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">Mã: {product.sku}</span>
             </div>
 
             <h1 className="mt-3 font-display text-xl sm:text-2xl lg:text-[1.65rem] font-bold text-zinc-900 leading-snug [text-wrap:balance]">
@@ -416,19 +414,15 @@ export function ProductDetailPage({
                           {offer.differenceLabel}
                         </div>
                         <div className="mt-0.5 text-xs text-zinc-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                          <span className="tabular-nums font-medium text-zinc-600">
-                            {offer.sku}
-                          </span>
                           {offer.isRepresentative && (
                             <>
-                              <span aria-hidden="true">·</span>
                               <span className="font-semibold text-[#EE4D2D]">
                                 Lựa chọn nổi bật
                               </span>
+                              <span aria-hidden="true">·</span>
                             </>
                           )}
-                          <span aria-hidden="true">·</span>
-                          <span className="truncate max-w-[320px]">{offer.name}</span>
+                          <span className="truncate max-w-[360px]">{offer.name}</span>
                         </div>
                       </td>
                       <td className="px-4 py-3.5 align-middle whitespace-nowrap tabular-nums">
@@ -477,15 +471,11 @@ export function ProductDetailPage({
                     <div className="text-sm font-semibold text-zinc-900 leading-snug">
                       {offer.differenceLabel}
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-zinc-500">
-                      <span className="tabular-nums font-medium text-zinc-600">{offer.sku}</span>
-                      {offer.isRepresentative && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-semibold text-[#EE4D2D]">Lựa chọn nổi bật</span>
-                        </>
-                      )}
-                    </div>
+                    {offer.isRepresentative && (
+                      <div className="mt-1 text-xs font-semibold text-[#EE4D2D]">
+                        Lựa chọn nổi bật
+                      </div>
+                    )}
                     <p className="mt-1 text-xs text-zinc-500 line-clamp-2">{offer.name}</p>
                   </div>
 
@@ -711,28 +701,22 @@ export function ProductDetailPage({
             <div className="lg:col-span-5">
               <dl className="divide-y divide-zinc-100 border border-zinc-200/80 rounded-xl overflow-hidden text-sm">
                 <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-[#F8F8FA]">
-                  <dt className="text-zinc-500 font-medium">Mã sản phẩm</dt>
-                  <dd className="col-span-2 text-zinc-900 font-semibold tabular-nums">
-                    {product.sku}
-                  </dd>
-                </div>
-                <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-white">
                   <dt className="text-zinc-500 font-medium">Danh mục</dt>
                   <dd className="col-span-2 text-zinc-900 font-medium">
                     {product.categoryName}
                   </dd>
                 </div>
-                <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-[#F8F8FA]">
+                <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-white">
                   <dt className="text-zinc-500 font-medium">Gian hàng</dt>
                   <dd className="col-span-2 text-zinc-900 font-medium">{product.shopLabel}</dd>
                 </div>
-                <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-white">
+                <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-[#F8F8FA]">
                   <dt className="text-zinc-500 font-medium">Giá bán</dt>
                   <dd className="col-span-2 text-[#EE4D2D] font-bold tabular-nums">
                     {product.priceText}
                   </dd>
                 </div>
-                <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-[#F8F8FA]">
+                <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-white">
                   <dt className="text-zinc-500 font-medium">Lượt bán</dt>
                   <dd className="col-span-2 text-zinc-900 font-medium tabular-nums">
                     {product.soldCountLabel}
