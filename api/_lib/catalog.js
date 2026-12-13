@@ -175,12 +175,26 @@ export function findProductBySlug(products, rawSlug) {
   const normalized = decoded.trim().toLowerCase();
   if (!normalized) return null;
 
+  const exactMatch = products.find((p) => p.slug.toLowerCase() === normalized);
+  if (exactMatch) return exactMatch;
+
+  const aliasMatch = products.find((p) =>
+    Array.isArray(p.aliasSlugs) &&
+    p.aliasSlugs.some((alias) => String(alias).toLowerCase() === normalized),
+  );
+  if (aliasMatch) return aliasMatch;
+
   return (
     products.find(
       (p) =>
-        p.slug.toLowerCase() === normalized ||
         p.sku.toLowerCase() === normalized ||
-        normalized.endsWith(`-${p.sku.toLowerCase()}`),
+        normalized.endsWith(`-${p.sku.toLowerCase()}`) ||
+        (Array.isArray(p.mergedSkus) &&
+          p.mergedSkus.some(
+            (sku) =>
+              String(sku).toLowerCase() === normalized ||
+              normalized.endsWith(`-${String(sku).toLowerCase()}`),
+          )),
     ) || null
   );
 }
@@ -751,12 +765,191 @@ export function parseSheetCsv(csvText) {
     )
     .map(({ idx }) => idx);
   const colBadge = findCol('nhan', 'tag', 'badge');
+  const colGroupId = findCol('groupid', 'group id', 'group_id', 'ma nhom', 'nhom san pham', 'nhom');
   const colDescription = findCol('mo ta san pham', 'mo ta', 'chi tiet', 'ghi chu', 'description');
   const colDup = findCol('loc trung');
 
+  const EXPLICIT_SKU_GROUP_OVERRIDES = {
+    'HBB-0005': {
+      groupId: 'g-force-c14',
+      preferredSlug: 'xe-dap-dien-tro-luc-g-force-c14',
+    },
+    'HBB-0002': {
+      groupId: 'hotgirl-new-sk8',
+      preferredSlug: 'xe-dien-hotgirl-new-sk8',
+    },
+    'HBB-0012': {
+      groupId: 'hotgirl-new-sk8',
+      preferredSlug: 'xe-dien-hotgirl-new-sk8',
+    },
+  };
+
+  const AUTO_MODEL_GROUP_RULES = [
+    {
+      groupId: 'g-force-c14',
+      preferredSlug: 'xe-dap-dien-tro-luc-g-force-c14',
+      pattern: /\bg[\s-]*force\b.*\bc14\b/i,
+    },
+    {
+      groupId: 'hotgirl-new-sk8',
+      preferredSlug: 'xe-dien-hotgirl-new-sk8',
+      pattern: /\bhot\s*girll?\b.*\bsk8\b|\bnew\s*sk8\b/i,
+    },
+    {
+      groupId: 'osaka-x5-pro',
+      preferredSlug: 'xe-dien-3-banh-osaka-x5-pro',
+      pattern: /\bosaka\b.*\bx5\b/i,
+    },
+    {
+      groupId: 'xe-dien-3-banh-f68',
+      preferredSlug: 'xe-dien-3-banh-f68',
+      pattern: /(?:3\s*banh|ba\s*banh).*\bf68\b/i,
+    },
+    {
+      groupId: 'xe-dien-3-banh-super-r',
+      preferredSlug: 'xe-dien-3-banh-super-r',
+      pattern: /(?:3\s*banh|ba\s*banh).*\bsuper\s*r\b/i,
+    },
+    {
+      groupId: 'xaming-a8',
+      preferredSlug: 'xe-dap-tre-em-xaming-a8',
+      pattern: /\bxaming\b.*\ba8\b/i,
+    },
+    {
+      groupId: 'samsung-galaxy-j2-prime',
+      preferredSlug: 'dien-thoai-samsung-galaxy-j2-prime',
+      pattern: /\bj2\s*prime\b|\bg532\b/i,
+    },
+    {
+      groupId: 'samsung-galaxy-j7-prime',
+      preferredSlug: 'dien-thoai-samsung-galaxy-j7-prime',
+      pattern: /\bj7\s*prime\b/i,
+    },
+    {
+      groupId: 'samsung-galaxy-j6-plus',
+      preferredSlug: 'dien-thoai-samsung-galaxy-j6-plus',
+      pattern: /\bj6\s*plus\b/i,
+    },
+    {
+      groupId: 'oppo-a3s',
+      preferredSlug: 'dien-thoai-oppo-a3s',
+      pattern: /\boppo\s*a3s\b/i,
+    },
+    {
+      groupId: 'iphone-17e-256gb',
+      preferredSlug: 'dien-thoai-apple-iphone-17e-256gb',
+      pattern: /\biphone\s*17e\b/i,
+    },
+    {
+      groupId: 'samsung-galaxy-a17-5g',
+      preferredSlug: 'dien-thoai-samsung-galaxy-a17-5g',
+      pattern: /\bgalaxy\s*a17\b/i,
+    },
+    {
+      groupId: 'qkz-ak6',
+      preferredSlug: 'tai-nghe-qkz-ak6',
+      pattern: /\bqkz\b.*\bak6\b/i,
+    },
+    {
+      groupId: 'remote-magcubic-hy300',
+      preferredSlug: 'remote-may-chieu-mini-magcubic-hy300',
+      pattern: /\bmagcubic\b.*\bhy300\b/i,
+    },
+  ];
+
+  const normalizeAsciiLower = (text) =>
+    String(text || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[đĐ]/g, 'd')
+      .toLowerCase();
+
+  const buildCoreProductKey = (name) =>
+    normalizeAsciiLower(name)
+      .replace(/\[[^\]]*\]/g, ' ')
+      .replace(/[(（][^)）]*[)）]/g, ' ')
+      .replace(/【[^】]*】/g, ' ')
+      .replace(
+        /\b(?:hoa\s*toc(?:\s*(?:hcm|tp\.?\s*hcm|hn|ha\s*noi|2h))?|chinh\s*hang|2024|2025|2026|bo\s*cop|tien\s*loi|moi\s*nhat|mau\s*moi|ban\s*moi\s*nhat|cao\s*cap|gia\s*re|gia\s*tot|sieu\s*re|freeship|free\s*ship|bh\s*\d+\s*(?:thang)?|bao\s*hanh\s*\d+\s*(?:thang)?|hang\s*order|order|oder|hang\s*xin|loai\s*tot|full\s*box|fullbox|san\s*hang|tang\s*pk|tang\s*kem|qua\s*tang|hotrend|hottrend|hot\s*trend|mall|new)\b/g,
+        ' ',
+      )
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const resolveProductGroup = (sku, name, categorySlug, explicitGroupId) => {
+    if (explicitGroupId) {
+      const normalizedGroup = createSlug(explicitGroupId, 60);
+      if (normalizedGroup) {
+        return { groupId: normalizedGroup };
+      }
+    }
+
+    const skuOverride = EXPLICIT_SKU_GROUP_OVERRIDES[sku.toUpperCase()];
+    if (skuOverride) return skuOverride;
+
+    const asciiName = normalizeAsciiLower(name);
+    for (const rule of AUTO_MODEL_GROUP_RULES) {
+      if (rule.pattern.test(asciiName)) {
+        return { groupId: rule.groupId, preferredSlug: rule.preferredSlug };
+      }
+    }
+
+    const coreKey = buildCoreProductKey(name);
+    if (coreKey.length >= 8) {
+      return { groupId: `${categorySlug}::${coreKey}` };
+    }
+
+    return { groupId: `single-${sku.toLowerCase()}` };
+  };
+
+  const buildOfferDifferenceLabel = (item) => {
+    const raw = item.name;
+    const ascii = normalizeAsciiLower(raw);
+    const highlights = [];
+
+    if (/hoa\s*toc.*hcm/.test(ascii)) highlights.push('Hỏa tốc HCM');
+    else if (/hoa\s*toc/.test(ascii)) highlights.push('Giao hỏa tốc');
+
+    if (/chinh\s*hang|\bmall\b/.test(ascii)) highlights.push('Bản Chính hãng');
+    if (/zp\/a/.test(ascii)) highlights.push('Bản ZP/A');
+    if (/visai|vi\s*sai/.test(ascii)) highlights.push('Cầu vi sai chống lật');
+    if (/3\s*che\s*do|ba\s*che\s*do/.test(ascii)) highlights.push('3 chế độ lái');
+
+    const wattMatch = raw.match(/\b(\d{3,4})\s*w\b/i);
+    if (wattMatch) highlights.push(`Động cơ ${wattMatch[1]}W`);
+
+    if (/4\s*binh.*48v\s*15ah|48v\s*15ah/.test(ascii)) {
+      highlights.push('4 bình 48V-15Ah / Pin Lithium');
+    } else if (/pin\s*lithium/.test(ascii)) {
+      highlights.push('Pin Lithium');
+    } else if (/newber/.test(ascii)) {
+      highlights.push('Mẫu Newber');
+    }
+
+    const yearMatch = raw.match(/\b(2026|2025)\b/);
+    if (yearMatch) highlights.push(`Bản ${yearMatch[1]}`);
+
+    const bhMatch = ascii.match(/(?:bh|bao\s*hanh)\s*(\d+)\s*thang/);
+    if (bhMatch && highlights.length < 3) highlights.push(`BH ${bhMatch[1]} tháng`);
+
+    if (/order|oder/.test(ascii)) highlights.push('Hàng Order');
+    if (/tan\s*trang/.test(ascii)) highlights.push('Máy tân trang đẹp 95–99%');
+    else if (/may\s*cu|da\s*qua\s*su\s*dung/.test(ascii)) highlights.push('Máy đã qua sử dụng');
+
+    if (/tang\s*(?:kem\s*)?(?:cap\s*sac|kinh|pk|phu\s*kien)/.test(ascii) && highlights.length < 3) {
+      highlights.push('Tặng phụ kiện');
+    }
+
+    const uniqueHighlights = Array.from(new Set(highlights)).slice(0, 3);
+    return uniqueHighlights.length > 0
+      ? uniqueHighlights.join(' · ')
+      : item.shopLabel || 'Phiên bản tiêu chuẩn';
+  };
+
   const seenUrlsByCategory = new Set();
-  const usedProductSlugs = new Set();
-  const products = [];
+  const usedRawSlugs = new Set();
+  const rawProducts = [];
 
   for (let i = 1; i < matrix.length; i++) {
     const row = matrix[i];
@@ -784,6 +977,7 @@ export function parseSheetCsv(csvText) {
       .filter(Boolean);
     const image = images[0] || '';
     const explicitBadge = colBadge >= 0 ? row[colBadge] : undefined;
+    const explicitGroupId = colGroupId >= 0 ? (row[colGroupId] || '').trim() : '';
     const description = colDescription >= 0 ? (row[colDescription] || '').trim() : '';
     const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
 
@@ -792,7 +986,7 @@ export function parseSheetCsv(csvText) {
     const categorySlug = slugifyCategory(categoryName);
     const dedupeKey = `${categorySlug}::${affiliateUrl}`;
     if (seenUrlsByCategory.has(dedupeKey)) continue;
-    if (dupMarker === '2' && products.some((p) => p.affiliateUrl === affiliateUrl)) continue;
+    if (dupMarker === '2' && rawProducts.some((p) => p.affiliateUrl === affiliateUrl)) continue;
     seenUrlsByCategory.add(dedupeKey);
 
     const salePrice = parseVndNumber(rawPrice);
@@ -801,16 +995,25 @@ export function parseSheetCsv(csvText) {
 
     const sku = `HBB-${String(i).padStart(4, '0')}`;
     const baseSlug = createSlug(name, 65) || `san-pham-${sku.toLowerCase()}`;
-    let slug = baseSlug;
-    if (usedProductSlugs.has(slug)) {
-      slug = `${truncateSlugAtWordBoundary(baseSlug, 55)}-${sku.toLowerCase()}`;
+    let rawSlug = baseSlug;
+    if (usedRawSlugs.has(rawSlug)) {
+      rawSlug = `${truncateSlugAtWordBoundary(baseSlug, 55)}-${sku.toLowerCase()}`;
     }
-    usedProductSlugs.add(slug);
+    usedRawSlugs.add(rawSlug);
 
-    products.push({
+    const isOfficial =
+      name.toLowerCase().includes('chính hãng') || name.toLowerCase().includes('mall');
+    const groupMeta = resolveProductGroup(sku, name, categorySlug, explicitGroupId);
+
+    rawProducts.push({
       id: `sheet-row-${i}`,
       sku,
-      slug,
+      slug: rawSlug,
+      groupId: groupMeta.groupId,
+      canonicalSlug: rawSlug,
+      aliasSlugs: [],
+      mergedSkus: [sku],
+      groupOffers: [],
       name,
       categoryName,
       categorySlug,
@@ -820,18 +1023,116 @@ export function parseSheetCsv(csvText) {
       soldCountNumber,
       soldCountLabel,
       badge: inferBadge(explicitBadge, soldCountNumber, salePrice, originalPrice, i),
-      shopLabel:
-        name.toLowerCase().includes('chính hãng') || name.toLowerCase().includes('mall')
-          ? 'Chính hãng'
-          : 'Gian hàng uy tín',
+      shopLabel: isOfficial ? 'Chính hãng' : 'Gian hàng uy tín',
       affiliateUrl,
       image,
       images,
       description: description || undefined,
+      rowIndex: i,
+      preferredGroupSlug: groupMeta.preferredSlug,
+      isOfficial,
     });
   }
 
-  return products;
+  const groupedMap = new Map();
+  for (const item of rawProducts) {
+    const existing = groupedMap.get(item.groupId);
+    if (existing) existing.push(item);
+    else groupedMap.set(item.groupId, [item]);
+  }
+
+  const representativeScore = (item) => {
+    const base = item.soldCountNumber > 0 ? item.soldCountNumber : 0;
+    const officialBoost = item.isOfficial ? base + 100 : 0;
+    return base + officialBoost;
+  };
+
+  const finalUsedSlugs = new Set();
+  const deduplicated = [];
+
+  for (const [groupId, members] of groupedMap.entries()) {
+    const firstRowIndex = Math.min(...members.map((m) => m.rowIndex));
+    const sortedMembers = [...members].sort((a, b) => {
+      const aHasVisualAndPrice = a.image && a.salePrice > 0 ? 1 : 0;
+      const bHasVisualAndPrice = b.image && b.salePrice > 0 ? 1 : 0;
+      if (bHasVisualAndPrice !== aHasVisualAndPrice) {
+        return bHasVisualAndPrice - aHasVisualAndPrice;
+      }
+
+      const scoreDiff = representativeScore(b) - representativeScore(a);
+      if (scoreDiff !== 0) return scoreDiff;
+
+      if (b.soldCountNumber !== a.soldCountNumber) {
+        return b.soldCountNumber - a.soldCountNumber;
+      }
+
+      if (a.salePrice > 0 && b.salePrice > 0 && a.salePrice !== b.salePrice) {
+        return a.salePrice - b.salePrice;
+      }
+
+      return a.rowIndex - b.rowIndex;
+    });
+
+    const rep = sortedMembers[0];
+    const preferredSlug = members.find((m) => m.preferredGroupSlug)?.preferredGroupSlug;
+    let canonicalSlug =
+      members.length > 1
+        ? preferredSlug ||
+          createSlug(rep.name.replace(/[-–]\s*(?:h[aà]ng\s*)?o(?:r)?der\b/gi, ' '), 65) ||
+          rep.slug
+        : rep.slug;
+
+    if (finalUsedSlugs.has(canonicalSlug)) {
+      canonicalSlug = `${truncateSlugAtWordBoundary(canonicalSlug, 55)}-${rep.sku.toLowerCase()}`;
+    }
+    finalUsedSlugs.add(canonicalSlug);
+
+    const aliasSlugs = Array.from(
+      new Set(
+        members
+          .map((m) => m.slug)
+          .filter((s) => s && s.toLowerCase() !== canonicalSlug.toLowerCase()),
+      ),
+    );
+    const mergedSkus = Array.from(new Set(members.map((m) => m.sku)));
+    const mergedDescription =
+      rep.description || members.find((m) => m.description)?.description;
+
+    const groupOffers = sortedMembers.map((member, idx) => ({
+      id: member.id,
+      sku: member.sku,
+      originalSlug: member.slug,
+      name: member.name,
+      differenceLabel: buildOfferDifferenceLabel(member),
+      salePrice: member.salePrice,
+      priceText: member.priceText,
+      originalPrice: member.originalPrice,
+      soldCountNumber: member.soldCountNumber,
+      soldCountLabel: member.soldCountLabel,
+      shopLabel: member.shopLabel,
+      affiliateUrl: member.affiliateUrl,
+      image: member.image || rep.image,
+      isRepresentative: idx === 0,
+    }));
+
+    const { rowIndex: _r, preferredGroupSlug: _p, isOfficial: _o, ...repClean } = rep;
+    deduplicated.push({
+      firstRowIndex,
+      product: {
+        ...repClean,
+        slug: canonicalSlug,
+        groupId,
+        canonicalSlug,
+        aliasSlugs,
+        mergedSkus,
+        groupOffers,
+        description: mergedDescription,
+      },
+    });
+  }
+
+  deduplicated.sort((a, b) => a.firstRowIndex - b.firstRowIndex);
+  return deduplicated.map((entry) => entry.product);
 }
 
 export async function loadFallbackCsvText() {

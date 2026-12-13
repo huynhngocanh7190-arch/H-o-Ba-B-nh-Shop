@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
+  DEFAULT_ORIGIN,
   SITE_NAME,
   buildConciseProductTitle,
   buildProductDescription,
@@ -86,6 +87,26 @@ function buildSsrProductBody(product, relatedProducts, origin) {
       </section>`
       : '';
 
+  const comparisonHtml =
+    Array.isArray(product.groupOffers) && product.groupOffers.length > 1
+      ? `<section aria-label="Các lựa chọn / Nơi bán uy tín khác trên Shopee">
+        <h2>Các lựa chọn / Nơi bán uy tín khác trên Shopee</h2>
+        <table>
+          <thead>
+            <tr><th>Điểm khác biệt</th><th>Giá bán</th><th>Lượt đã bán</th><th>Nơi bán</th></tr>
+          </thead>
+          <tbody>
+            ${product.groupOffers
+              .map(
+                (offer) =>
+                  `<tr><td>${escapeHtml(offer.differenceLabel)} (${escapeHtml(offer.sku)})</td><td>${escapeHtml(offer.priceText)}</td><td>${escapeHtml(offer.soldCountLabel)}</td><td><a href="${escapeHtml(offer.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Mua tại Shopee</a></td></tr>`,
+              )
+              .join('\n            ')}
+          </tbody>
+        </table>
+      </section>`
+      : '';
+
   return `<div id="root">
     <main style="max-width:1120px;margin:0 auto;padding:24px 16px;font-family:sans-serif">
       <nav aria-label="Breadcrumb">
@@ -99,6 +120,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
         <p><strong>Mã sản phẩm:</strong> ${escapeHtml(product.sku)}</p>
         <p>${escapeHtml(desc)}</p>
         <p><a href="${escapeHtml(product.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Mua Ngay Giá Ưu Đãi</a></p>
+        ${comparisonHtml}
         <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền (15 ngày)</a> · <a href="/lien-he">Liên hệ</a> · <a href="/gioi-thieu">Giới thiệu</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
       </article>
       ${relatedHtml}
@@ -140,7 +162,18 @@ export default async function handler(req, res) {
     return;
   }
 
-  const canonicalUrl = `${origin}/san-pham/${product.slug}`;
+  // Tự động chuyển hướng 301 về URL sản phẩm đại diện nếu truy cập vào slug cũ / mã phụ đã được gộp
+  if (decodedSlug.trim().toLowerCase() !== product.slug.toLowerCase()) {
+    const redirectLocation = `/san-pham/${product.slug}`;
+    res.statusCode = 301;
+    res.setHeader('Location', redirectLocation);
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    res.end();
+    return;
+  }
+
+  const canonicalOrigin = DEFAULT_ORIGIN.replace(/\/$/, '');
+  const canonicalUrl = `${canonicalOrigin}/san-pham/${product.slug}`;
   const pageTitle = `${buildConciseProductTitle(product.name, 58)} | ${SITE_NAME}`;
   const metaDesc = buildProductMetaDescription(product);
   const imageUrl = product.image
@@ -149,7 +182,7 @@ export default async function handler(req, res) {
       : `${origin}${product.image}`
     : '';
 
-  const productJsonLd = JSON.stringify(buildProductJsonLd(product, origin));
+  const productJsonLd = JSON.stringify(buildProductJsonLd(product, canonicalOrigin));
   const breadcrumbJsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',

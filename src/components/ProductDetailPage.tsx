@@ -285,6 +285,14 @@ export function ProductDetailPage({
                 <span className="font-medium text-zinc-800">{product.soldCountLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span>Phân loại: {product.badge}</span>
+                {product.groupOffers && product.groupOffers.length > 1 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-medium text-zinc-800">
+                      {product.groupOffers.length} lựa chọn nơi bán
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 
@@ -354,6 +362,166 @@ export function ProductDetailPage({
             </div>
           </div>
         </div>
+
+        {/* Grouped Product Comparison Table: Other Sellers / Options on Shopee */}
+        {product.groupOffers && product.groupOffers.length > 1 && (
+          <section
+            aria-labelledby="shopee-comparison-heading"
+            className="mt-8 bg-white rounded-2xl border border-zinc-200/85 p-5 sm:p-8"
+          >
+            <div className="pb-4 border-b border-zinc-100">
+              <h2
+                id="shopee-comparison-heading"
+                className="font-display text-lg sm:text-xl font-bold text-zinc-900"
+              >
+                Các lựa chọn / Nơi bán uy tín khác trên Shopee
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-zinc-500">
+                So sánh nhanh {product.groupOffers.length} gian hàng &amp; phiên bản cùng dòng sản
+                phẩm theo giá bán và lượt mua thực tế.
+              </p>
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block mt-5 border border-zinc-200/80 rounded-xl overflow-hidden">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-[#F8F8FA] border-b border-zinc-200/80 text-xs font-semibold text-zinc-500">
+                    <th scope="col" className="px-4 py-3">
+                      Điểm khác biệt / Phiên bản
+                    </th>
+                    <th scope="col" className="px-4 py-3 whitespace-nowrap">
+                      Giá bán
+                    </th>
+                    <th scope="col" className="px-4 py-3 whitespace-nowrap">
+                      Lượt đã bán
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-right whitespace-nowrap">
+                      Nơi bán
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {product.groupOffers.map((offer) => (
+                    <tr
+                      key={offer.id}
+                      className={
+                        offer.isRepresentative
+                          ? 'bg-[#FFF9F7]'
+                          : 'bg-white hover:bg-[#F8F8FA]/70 transition-colors'
+                      }
+                    >
+                      <td className="px-4 py-3.5 align-middle max-w-[440px]">
+                        <div className="font-semibold text-zinc-900 leading-snug">
+                          {offer.differenceLabel}
+                        </div>
+                        <div className="mt-0.5 text-xs text-zinc-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                          <span className="tabular-nums font-medium text-zinc-600">
+                            {offer.sku}
+                          </span>
+                          {offer.isRepresentative && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-semibold text-[#EE4D2D]">
+                                Lựa chọn nổi bật
+                              </span>
+                            </>
+                          )}
+                          <span aria-hidden="true">·</span>
+                          <span className="truncate max-w-[320px]">{offer.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 align-middle whitespace-nowrap tabular-nums">
+                        <div className="font-bold text-[#EE4D2D] text-base">{offer.priceText}</div>
+                        {offer.originalPrice && (
+                          <div className="text-xs text-zinc-400 line-through">
+                            {formatVnd(offer.originalPrice)}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 align-middle whitespace-nowrap tabular-nums text-zinc-700 font-medium">
+                        {offer.soldCountLabel}
+                      </td>
+                      <td className="px-4 py-3.5 align-middle text-right whitespace-nowrap">
+                        <a
+                          href={offer.affiliateUrl}
+                          target="_blank"
+                          rel="sponsored nofollow noopener noreferrer"
+                          onClick={() => window.gtag_report_conversion?.()}
+                          className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                            offer.isRepresentative
+                              ? 'bg-[#EE4D2D] hover:bg-[#D73211] text-white'
+                              : 'bg-white hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-[#EE4D2D]/70'
+                          }`}
+                        >
+                          <span>Mua tại Shopee</span>
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Stacked Cards */}
+            <div className="md:hidden mt-4 border border-zinc-200/80 rounded-xl overflow-hidden divide-y divide-zinc-200/80">
+              {product.groupOffers.map((offer) => (
+                <div
+                  key={`${offer.id}-mobile`}
+                  className={`p-4 space-y-2.5 ${
+                    offer.isRepresentative ? 'bg-[#FFF9F7]' : 'bg-white'
+                  }`}
+                >
+                  <div>
+                    <div className="text-sm font-semibold text-zinc-900 leading-snug">
+                      {offer.differenceLabel}
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-zinc-500">
+                      <span className="tabular-nums font-medium text-zinc-600">{offer.sku}</span>
+                      {offer.isRepresentative && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-semibold text-[#EE4D2D]">Lựa chọn nổi bật</span>
+                        </>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs text-zinc-500 line-clamp-2">{offer.name}</p>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 pt-1 tabular-nums">
+                    <div>
+                      <span className="text-base font-bold text-[#EE4D2D]">{offer.priceText}</span>
+                      {offer.originalPrice && (
+                        <span className="ml-2 text-xs text-zinc-400 line-through">
+                          {formatVnd(offer.originalPrice)}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs font-medium text-zinc-600">
+                      {offer.soldCountLabel}
+                    </span>
+                  </div>
+
+                  <a
+                    href={offer.affiliateUrl}
+                    target="_blank"
+                    rel="sponsored nofollow noopener noreferrer"
+                    onClick={() => window.gtag_report_conversion?.()}
+                    className={`w-full min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                      offer.isRepresentative
+                        ? 'bg-[#EE4D2D] hover:bg-[#D73211] text-white'
+                        : 'bg-white hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-[#EE4D2D]/70'
+                    }`}
+                  >
+                    <span>Mua tại Shopee</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Optional Pros & Cons Section (hidden when empty) */}
         {((product.pros && product.pros.length > 0) ||

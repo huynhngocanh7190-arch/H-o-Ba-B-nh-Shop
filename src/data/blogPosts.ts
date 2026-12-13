@@ -62,7 +62,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: 'Đội ngũ Hào Ba Bánh Shop',
     relatedCategorySlug: 'xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat',
     relatedCategoryName: 'Xe Điện Ba Bánh Cho Người Già - Người Khuyết Tật',
-    relatedProductSkus: ['HBB-0001', 'HBB-0184', 'HBB-0185'],
+    relatedProductSkus: ['HBB-0001', 'HBB-0202', 'HBB-0197'],
     blocks: [
       {
         type: 'paragraph',
@@ -102,7 +102,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         type: 'product-embed',
         sku: 'HBB-0001',
-        fallbackSlug: 'xe-dien-3-banh-chinh-hang-osaka-x5-pro-xe-3-banh-danh-cho-nguoi',
+        fallbackSlug: 'xe-dien-3-banh-osaka-x5-pro',
         label: 'Mẫu bán chạy · Dễ làm quen',
         reason:
           'Khung sườn thấp dễ bước chân, hỗ trợ 3 mức tốc độ kèm số lùi và tầm hoạt động tới 70km/lần sạc — lựa chọn cân bằng cho nhu cầu đi chợ, dạo phố hằng ngày.',
@@ -139,11 +139,11 @@ export const BLOG_POSTS: BlogPost[] = [
       },
       {
         type: 'product-embed',
-        sku: 'HBB-0184',
-        fallbackSlug: 'xe-dien-3-banh-osaka-x5-pro-2026-xe-3-banh-danh-cho-nguoi-gia',
-        label: 'Phiên bản nâng cấp 2026',
+        sku: 'HBB-0202',
+        fallbackSlug: 'xe-dien-3-banh-f68',
+        label: 'Tầm giá dễ tiếp cận · Đi xa 70km',
         reason:
-          'Bổ sung yên ngồi rộng rãi có tay vịn chắc chắn, lốp không săm bám đường tốt và giỏ chứa đồ lớn gắn cố định thân xe không làm nặng tay lái.',
+          'Dòng xe điện 3 bánh F68 có khung thép chắc chắn, ghế tựa lưng êm ái và tầm hoạt động tới 70km/lần sạc phù hợp cho ông bà đi chợ, dạo phố.',
       },
       {
         type: 'heading',
@@ -156,11 +156,11 @@ export const BLOG_POSTS: BlogPost[] = [
       },
       {
         type: 'product-embed',
-        sku: 'HBB-0185',
-        fallbackSlug: 'xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat-chay-cau-visai',
-        label: 'Chuyên leo dốc · Cầu vi sai khỏe',
+        sku: 'HBB-0197',
+        fallbackSlug: 'xe-dien-3-banh-super-r',
+        label: 'Phiên bản cao cấp · Super R 2026',
         reason:
-          'Phù hợp cho khu vực có nhiều dốc cầu hoặc đường gồ ghề nhờ hệ thống cầu vi sai cân bằng lực kéo và giảm xóc thủy lực êm ái.',
+          'Thiết kế hiện đại, khung sườn đầm chắc và quãng đường 70km mỗi lần sạc, phù hợp cho gia đình muốn đầu tư mẫu xe vận hành ổn định lâu dài.',
       },
       {
         type: 'callout',

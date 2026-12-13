@@ -41,6 +41,7 @@ import { BlogDetailPage } from './components/BlogDetailPage';
 import { Footer } from './components/Footer';
 import { BLOG_POSTS, findBlogPostBySlug } from './data/blogPosts';
 
+const CANONICAL_ORIGIN = 'https://www.haobabanh.com';
 const DEFAULT_TITLE = 'Hào Ba Bánh Shop – Deal Hot Chính Hãng Mỗi Ngày';
 const DEFAULT_DESCRIPTION =
   'Tổng hợp deal hot chính hãng mỗi ngày tại Hào Ba Bánh Shop. Giá ưu đãi chọn lọc, không tăng giá, đặt mua trực tiếp tại gian hàng uy tín.';
@@ -244,6 +245,16 @@ function ProductRouteView({ products, loading }: ProductRouteViewProps) {
         </Link>
       </section>
     );
+  }
+
+  let normalizedCurrentSlug = (slug || '').trim().toLowerCase();
+  try {
+    normalizedCurrentSlug = decodeURIComponent(normalizedCurrentSlug);
+  } catch {
+    // Keep raw normalized slug
+  }
+  if (normalizedCurrentSlug && normalizedCurrentSlug !== activeProduct.slug.toLowerCase()) {
+    return <Navigate to={`/san-pham/${activeProduct.slug}`} replace />;
   }
 
   return <ProductDetailPage product={activeProduct} allProducts={products} />;
@@ -454,8 +465,8 @@ export default function App() {
     upsertJsonLd('org-jsonld', orgSchema);
 
     if (activeProduct) {
-      const productUrl = `${origin}/san-pham/${activeProduct.slug}`;
-      const categoryUrl = `${origin}/danh-muc/${activeProduct.categorySlug}`;
+      const productUrl = `${CANONICAL_ORIGIN}/san-pham/${activeProduct.slug}`;
+      const categoryUrl = `${CANONICAL_ORIGIN}/danh-muc/${activeProduct.categorySlug}`;
       const conciseName = buildConciseProductTitle(activeProduct.name, 58);
       const title = `${conciseName} | Hào Ba Bánh Shop`;
       const fullDesc = buildProductDescription(activeProduct);
