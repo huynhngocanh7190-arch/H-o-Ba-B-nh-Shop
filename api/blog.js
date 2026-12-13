@@ -132,7 +132,7 @@ function renderArticleBodyHtml(post, products) {
         return `<section style="border:1px solid #e4e4e7;padding:12px 16px;margin:16px 0">
           <h3><a href="/san-pham/${escapeHtml(matched.slug)}">${escapeHtml(matched.name)}</a></h3>
           <p>${escapeHtml(block.reason)}</p>
-          <p><strong>${escapeHtml(matched.priceText)}</strong> · ${escapeHtml(matched.soldCountLabel)} · <a href="/san-pham/${escapeHtml(matched.slug)}">Xem chi tiết</a> · <a href="${escapeHtml(matched.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Mua ngay</a></p>
+          <p><strong>${escapeHtml(matched.priceText)}</strong> · ${escapeHtml(matched.soldCountLabel)} · <a href="/san-pham/${escapeHtml(matched.slug)}">Xem chi tiết</a> · <a href="${escapeHtml(matched.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Xem giá ưu đãi</a></p>
         </section>`;
       }
       return '';

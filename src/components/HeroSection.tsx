@@ -195,7 +195,7 @@ export function HeroSection({
                         onClick={() => window.gtag_report_conversion?.()}
                         className="inline-flex items-center justify-center gap-1 min-h-[40px] px-4 py-2 bg-zinc-900 hover:bg-[#EE4D2D] text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0"
                       >
-                        <span>Mua ngay</span>
+                        <span>Xem giá ưu đãi</span>
                         <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       </a>
                     </div>
@@ -249,7 +249,7 @@ export function HeroSection({
                           onClick={() => window.gtag_report_conversion?.()}
                           className="inline-flex items-center justify-center gap-1 min-h-[36px] px-3.5 py-1.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
                         >
-                          <span>Mua ngay</span>
+                          <span>Xem giá ưu đãi</span>
                           <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         </a>
                       </div>

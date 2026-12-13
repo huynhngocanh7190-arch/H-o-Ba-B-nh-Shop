@@ -120,7 +120,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
         <p><strong>Giá bán:</strong> ${escapeHtml(product.priceText)}</p>
         <p><strong>Tình trạng:</strong> Còn hàng (${escapeHtml(product.soldCountLabel)})</p>
         <p>${escapeHtml(desc)}</p>
-        <p><a href="${escapeHtml(product.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Mua ngay</a></p>
+        <p><a href="${escapeHtml(product.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Xem giá ưu đãi</a></p>
         ${comparisonHtml}
         <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền (15 ngày)</a> · <a href="/lien-he">Liên hệ</a> · <a href="/gioi-thieu">Giới thiệu</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
       </article>
