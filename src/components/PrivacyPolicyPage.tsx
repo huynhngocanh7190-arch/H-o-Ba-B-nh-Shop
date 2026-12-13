@@ -64,7 +64,7 @@ export function PrivacyPolicyPage({
                 Bạn có thể xem toàn bộ danh mục sản phẩm, giá bán, hình ảnh và mô tả trên{' '}
                 <strong className="font-semibold text-zinc-900">{SITE_CONFIG.brandName}</strong>{' '}
                 mà không cần đăng ký tài khoản hay cung cấp mật khẩu. Khi bấm{' '}
-                <strong className="font-semibold text-zinc-900">Mua Ngay Giá Ưu Đãi</strong>, bạn
+                <strong className="font-semibold text-zinc-900">Xem giá ưu đãi</strong>, bạn
                 sẽ được chuyển trực tiếp sang trang đặt hàng chính thức của nhà bán để hoàn tất đơn
                 hàng. Chúng tôi tuyệt đối không lưu trữ số thẻ ngân hàng, ví điện tử hay địa chỉ
                 nhận hàng của bạn.

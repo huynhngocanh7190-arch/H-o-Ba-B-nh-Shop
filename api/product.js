@@ -99,7 +99,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
             ${product.groupOffers
               .map(
                 (offer) =>
-                  `<tr><td>${escapeHtml(offer.differenceLabel)} (${escapeHtml(offer.sku)})</td><td>${escapeHtml(offer.priceText)}</td><td>${escapeHtml(offer.soldCountLabel)}</td><td><a href="${escapeHtml(offer.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Mua tại Shopee</a></td></tr>`,
+                  `<tr><td>${escapeHtml(offer.differenceLabel)} (${escapeHtml(offer.sku)})</td><td>${escapeHtml(offer.priceText)}</td><td>${escapeHtml(offer.soldCountLabel)}</td><td><a href="${escapeHtml(offer.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Đến gian hàng</a></td></tr>`,
               )
               .join('\n            ')}
           </tbody>
@@ -119,7 +119,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
         <p><strong>Tình trạng:</strong> Còn hàng (${escapeHtml(product.soldCountLabel)})</p>
         <p><strong>Mã sản phẩm:</strong> ${escapeHtml(product.sku)}</p>
         <p>${escapeHtml(desc)}</p>
-        <p><a href="${escapeHtml(product.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Mua Ngay Giá Ưu Đãi</a></p>
+        <p><a href="${escapeHtml(product.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Xem giá ưu đãi</a></p>
         ${comparisonHtml}
         <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền (15 ngày)</a> · <a href="/lien-he">Liên hệ</a> · <a href="/gioi-thieu">Giới thiệu</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>
       </article>
