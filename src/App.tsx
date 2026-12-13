@@ -41,7 +41,8 @@ import { AboutPage } from './components/AboutPage';
 import { BlogListPage } from './components/BlogListPage';
 import { BlogDetailPage } from './components/BlogDetailPage';
 import { Footer } from './components/Footer';
-import { BLOG_POSTS, findBlogPostBySlug } from './data/blogPosts';
+import { BlogPost, findBlogPostBySlug } from './data/blogPosts';
+import { useBlogPosts } from './hooks/useBlogPosts';
 
 const CANONICAL_ORIGIN = 'https://www.haobabanh.com';
 const DEFAULT_TITLE = 'Hào Ba Bánh Shop – Deal Hot Chính Hãng Mỗi Ngày';
@@ -325,13 +326,45 @@ function ProductRouteView({
 }
 
 interface BlogDetailRouteViewProps {
+  posts: BlogPost[];
+  blogLoading: boolean;
   products: ProductItem[];
   loading: boolean;
 }
 
-function BlogDetailRouteView({ products, loading }: BlogDetailRouteViewProps) {
+function BlogDetailRouteView({
+  posts,
+  blogLoading,
+  products,
+  loading,
+}: BlogDetailRouteViewProps) {
   const { slug } = useParams<{ slug: string }>();
-  const post = useMemo(() => findBlogPostBySlug(slug), [slug]);
+  const post = useMemo(() => findBlogPostBySlug(slug, posts), [posts, slug]);
+
+  if (!post && blogLoading) {
+    return (
+      <div className="bg-[#F8F8FA] min-h-[70vh] py-10 sm:py-14">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-8 flex items-center justify-center gap-3 rounded-2xl bg-white border border-zinc-200/85 px-6 py-5 text-zinc-700 shadow-xs"
+          >
+            <Loader2 className="w-5 h-5 text-[#EE4D2D] animate-spin shrink-0" aria-hidden="true" />
+            <span className="font-display text-base sm:text-lg font-semibold text-zinc-900">
+              Đang tải bài viết...
+            </span>
+          </div>
+
+          <div className="animate-pulse max-w-3xl mx-auto space-y-4">
+            <div className="h-8 w-3/4 bg-zinc-200 rounded" />
+            <div className="h-4 w-full bg-zinc-200 rounded" />
+            <div className="aspect-[16/9] w-full bg-zinc-200 rounded-2xl" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!post) {
     return (
@@ -354,7 +387,7 @@ function BlogDetailRouteView({ products, loading }: BlogDetailRouteViewProps) {
   }
 
   return (
-    <BlogDetailPage post={post} allProducts={products} loadingProducts={loading} />
+    <BlogDetailPage key={post.slug} post={post} allProducts={products} loadingProducts={loading} />
   );
 }
 
@@ -369,6 +402,7 @@ export default function App() {
     isLiveExternalSheet,
     refresh,
   } = useSheetCatalog();
+  const { posts: blogPosts, loading: blogLoading } = useBlogPosts();
 
   const [selectedBadge, setSelectedBadge] = useState<ProductBadge | 'all'>('all');
   const navigate = useNavigate();
@@ -390,8 +424,8 @@ export default function App() {
   );
 
   const activeBlogPost = useMemo(
-    () => findBlogPostBySlug(blogMatch?.params.slug),
-    [blogMatch?.params.slug],
+    () => findBlogPostBySlug(blogMatch?.params.slug, blogPosts),
+    [blogMatch?.params.slug, blogPosts],
   );
 
   const scrollToElementOrTop = useCallback((sectionId?: string) => {
@@ -736,10 +770,10 @@ export default function App() {
       });
     } else if (cleanPathname === BLOG_PATH) {
       const blogListUrl = `${origin}${BLOG_PATH}`;
-      const firstCover = BLOG_POSTS[0]?.coverImage
-        ? BLOG_POSTS[0].coverImage.startsWith('http')
-          ? BLOG_POSTS[0].coverImage
-          : `${origin}${BLOG_POSTS[0].coverImage}`
+      const firstCover = blogPosts[0]?.coverImage
+        ? blogPosts[0].coverImage.startsWith('http')
+          ? blogPosts[0].coverImage
+          : `${origin}${blogPosts[0].coverImage}`
         : defaultOgImage;
 
       document.title = BLOG_TITLE;
@@ -761,7 +795,7 @@ export default function App() {
         description: BLOG_DESCRIPTION,
         url: blogListUrl,
         inLanguage: 'vi',
-        blogPost: BLOG_POSTS.map((post) => ({
+        blogPost: blogPosts.map((post) => ({
           '@type': 'BlogPosting',
           headline: post.title,
           url: `${origin}/blog/${post.slug}`,
@@ -973,7 +1007,7 @@ export default function App() {
       });
       upsertJsonLd('breadcrumb-jsonld', null);
     }
-  }, [activeBlogPost, activeCategory, activeProduct, cleanPathname, products]);
+  }, [activeBlogPost, activeCategory, activeProduct, blogPosts, cleanPathname, products]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900">
@@ -1035,11 +1069,24 @@ export default function App() {
           />
           <Route
             path={BLOG_PATH}
-            element={<BlogListPage categories={categories} />}
+            element={
+              <BlogListPage
+                posts={blogPosts}
+                categories={categories}
+                loading={blogLoading}
+              />
+            }
           />
           <Route
             path="/blog/:slug"
-            element={<BlogDetailRouteView products={products} loading={loading} />}
+            element={
+              <BlogDetailRouteView
+                posts={blogPosts}
+                blogLoading={blogLoading}
+                products={products}
+                loading={loading}
+              />
+            }
           />
           <Route
             path={RETURN_POLICY_PATH}

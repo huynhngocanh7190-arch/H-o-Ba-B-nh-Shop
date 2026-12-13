@@ -1,3 +1,12 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { getCandidateCsvUrls } from './catalog.js';
+import {
+  findBlogPostBySlugInList,
+  mergeBlogPosts,
+  parseBlogSheetCsv,
+} from './blogParser.js';
+
 export const BLOG_POSTS = [
   {
     slug: 'kinh-nghiem-chon-mua-xe-dien-3-banh-cho-nguoi-gia',
@@ -8,6 +17,7 @@ export const BLOG_POSTS = [
     excerpt:
       'Hướng dẫn chi tiết 5 tiêu chí quan trọng nhất khi chọn xe điện 3 bánh cho ông bà: từ tốc độ giới hạn, cầu vi sai chống lật khi ôm cua đến dung lượng ắc quy và thiết kế yên tựa lưng.',
     coverImage: '/src/assets/images/blog_xe_dien_3_banh_nguoi_gia_1797074973705.jpg',
+    fallbackCoverImage: '/src/assets/images/blog_xe_dien_3_banh_nguoi_gia_1797074973705.jpg',
     coverAlt: 'Xe điện 3 bánh dành cho người lớn tuổi di chuyển an toàn trên đường công viên buổi sáng',
     category: 'Kinh nghiệm mua hàng',
     publishedDate: '2026-12-12',
@@ -125,8 +135,71 @@ export const BLOG_POSTS = [
   },
 ];
 
-export function findBlogPostBySlug(slug) {
-  const normalized = String(slug || '').trim().toLowerCase();
-  if (!normalized) return null;
-  return BLOG_POSTS.find((post) => post.slug.toLowerCase() === normalized) || null;
+async function loadLocalBlogSheetCsv() {
+  const candidates = [
+    path.join(process.cwd(), 'public', 'assets', 'aistudio', 'Blog_4ef867a1'),
+    path.resolve(
+      import.meta.dirname,
+      '..',
+      '..',
+      'public',
+      'assets',
+      'aistudio',
+      'Blog_4ef867a1',
+    ),
+  ];
+
+  for (const filePath of candidates) {
+    try {
+      const content = await fs.readFile(filePath, 'utf8');
+      if (content && content.trim()) return content;
+    } catch {
+      // Try next candidate
+    }
+  }
+  return '';
+}
+
+export async function loadBlogPosts({ timeoutMs = 6000 } = {}) {
+  const sheetUrl = (
+    process.env.BLOG_SHEET_URL ||
+    process.env.VITE_BLOG_SHEET_URL ||
+    ''
+  ).trim();
+
+  if (sheetUrl) {
+    const candidates = getCandidateCsvUrls(sheetUrl);
+    for (const candidate of candidates) {
+      try {
+        const target = new URL(candidate);
+        target.searchParams.set('_ts', String(Date.now()));
+        const resp = await fetch(target.toString(), {
+          headers: {
+            Accept: 'text/csv,text/plain;q=0.9,*/*;q=0.8',
+            'Cache-Control': 'no-cache',
+          },
+          redirect: 'follow',
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        if (!resp.ok) continue;
+        const text = await resp.text();
+        const head = text.trimStart().slice(0, 120).toLowerCase();
+        if (head.startsWith('<!doctype') || head.startsWith('<html')) continue;
+        const parsed = parseBlogSheetCsv(text);
+        if (parsed.length > 0) {
+          return mergeBlogPosts(parsed, BLOG_POSTS);
+        }
+      } catch {
+        // Fallback to bundled blog CSV below
+      }
+    }
+  }
+
+  const localCsv = await loadLocalBlogSheetCsv();
+  const sheetPosts = localCsv ? parseBlogSheetCsv(localCsv) : [];
+  return mergeBlogPosts(sheetPosts, BLOG_POSTS);
+}
+
+export function findBlogPostBySlug(slug, posts = BLOG_POSTS) {
+  return findBlogPostBySlugInList(posts, slug);
 }

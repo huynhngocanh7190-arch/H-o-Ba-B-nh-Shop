@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, ReactNode, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -24,6 +24,35 @@ interface BlogDetailPageProps {
   loadingProducts: boolean;
 }
 
+type CoverStage = 'primary' | 'fallback' | 'failed';
+
+/**
+ * Render an toàn các đoạn **in đậm** và ngắt dòng \n thành JSX thuần (không dùng dangerouslySetInnerHTML).
+ */
+function renderInlineMarkdown(text: string): ReactNode {
+  if (!text) return null;
+  const lines = text.split('\n');
+
+  return lines.map((line, lineIdx) => {
+    const parts = line.split(/(\*\*[^*]+\*\*)/g);
+    return (
+      <Fragment key={lineIdx}>
+        {lineIdx > 0 && <br />}
+        {parts.map((part, partIdx) => {
+          if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+            return (
+              <strong key={partIdx} className="font-semibold text-zinc-900">
+                {part.slice(2, -2)}
+              </strong>
+            );
+          }
+          return <Fragment key={partIdx}>{part}</Fragment>;
+        })}
+      </Fragment>
+    );
+  });
+}
+
 function resolveEmbeddedProduct(
   products: ProductItem[],
   sku: string,
@@ -33,6 +62,8 @@ function resolveEmbeddedProduct(
   if (normalizedSku) {
     const bySku = products.find((item) => item.sku.toLowerCase() === normalizedSku);
     if (bySku) return bySku;
+    const bySlugFromSku = findProductBySlug(products, normalizedSku);
+    if (bySlugFromSku) return bySlugFromSku;
   }
   return findProductBySlug(products, fallbackSlug);
 }
@@ -42,8 +73,32 @@ export function BlogDetailPage({
   allProducts,
   loadingProducts,
 }: BlogDetailPageProps) {
-  const [coverFailed, setCoverFailed] = useState(false);
+  const [coverStage, setCoverStage] = useState<CoverStage>('primary');
   const [failedProductIds, setFailedProductIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setCoverStage('primary');
+  }, [post.slug]);
+
+  const coverSrc =
+    coverStage === 'failed'
+      ? null
+      : coverStage === 'fallback'
+        ? post.fallbackCoverImage || null
+        : post.coverImage || post.fallbackCoverImage || null;
+
+  const handleCoverError = () => {
+    setCoverStage((prev) => {
+      if (
+        prev === 'primary' &&
+        post.fallbackCoverImage &&
+        post.fallbackCoverImage !== post.coverImage
+      ) {
+        return 'fallback';
+      }
+      return 'failed';
+    });
+  };
 
   const headings = useMemo(
     () =>
@@ -58,8 +113,10 @@ export function BlogDetailPage({
     const picked: ProductItem[] = [];
     const seenIds = new Set<string>();
 
-    for (const sku of post.relatedProductSkus) {
-      const found = allProducts.find((item) => item.sku.toLowerCase() === sku.toLowerCase());
+    for (const ref of post.relatedProductSkus) {
+      const found =
+        allProducts.find((item) => item.sku.toLowerCase() === ref.toLowerCase()) ||
+        findProductBySlug(allProducts, ref);
       if (found && !seenIds.has(found.id)) {
         seenIds.add(found.id);
         picked.push(found);
@@ -146,17 +203,17 @@ export function BlogDetailPage({
 
               {/* Cover Image */}
               <figure className="mt-6 rounded-xl overflow-hidden border border-zinc-200/80 bg-zinc-100 aspect-[16/9]">
-                {coverFailed ? (
+                {!coverSrc ? (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-400">
                     <BookOpen className="w-10 h-10" aria-hidden="true" />
                     <span className="text-xs font-medium text-zinc-500">{post.category}</span>
                   </div>
                 ) : (
                   <img
-                    src={post.coverImage}
+                    src={coverSrc}
                     alt={post.coverAlt}
                     referrerPolicy="no-referrer"
-                    onError={() => setCoverFailed(true)}
+                    onError={handleCoverError}
                     className="w-full h-full object-cover"
                   />
                 )}
@@ -197,15 +254,30 @@ export function BlogDetailPage({
                         id={block.id}
                         className="scroll-mt-20 pt-3 font-display text-lg sm:text-xl font-bold text-zinc-900 leading-snug"
                       >
-                        {block.text}
+                        {renderInlineMarkdown(block.text)}
                       </h2>
                     );
+                  }
+
+                  if (block.type === 'subheading') {
+                    return (
+                      <h3
+                        key={index}
+                        className="pt-1 font-display text-base sm:text-lg font-bold text-zinc-900 leading-snug"
+                      >
+                        {renderInlineMarkdown(block.text)}
+                      </h3>
+                    );
+                  }
+
+                  if (block.type === 'divider') {
+                    return <hr key={index} className="my-5 border-zinc-200/80" />;
                   }
 
                   if (block.type === 'paragraph') {
                     return (
                       <p key={index} className="text-sm sm:text-base leading-relaxed">
-                        {block.text}
+                        {renderInlineMarkdown(block.text)}
                       </p>
                     );
                   }
@@ -219,7 +291,38 @@ export function BlogDetailPage({
                               className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-1"
                               aria-hidden="true"
                             />
-                            <span>{item}</span>
+                            <span>{renderInlineMarkdown(item)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  }
+
+                  if (block.type === 'nested-bullets') {
+                    return (
+                      <ul key={index} className="space-y-3 text-sm sm:text-base">
+                        {block.items.map((item, itemIdx) => (
+                          <li key={itemIdx} className="space-y-1.5">
+                            <div className="flex items-start gap-2.5">
+                              <CheckCircle2
+                                className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-1"
+                                aria-hidden="true"
+                              />
+                              <span>{renderInlineMarkdown(item.text)}</span>
+                            </div>
+                            {item.subitems && item.subitems.length > 0 && (
+                              <ul className="pl-7 space-y-1.5 text-sm text-zinc-600">
+                                {item.subitems.map((sub, subIdx) => (
+                                  <li key={subIdx} className="flex items-start gap-2">
+                                    <span
+                                      className="mt-2 h-1.5 w-1.5 rounded-full bg-zinc-400 shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{renderInlineMarkdown(sub)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
                           </li>
                         ))}
                       </ul>
@@ -230,13 +333,69 @@ export function BlogDetailPage({
                     return (
                       <aside
                         key={index}
-                        className="my-2 rounded-xl bg-[#F8F8FA] border border-zinc-200/85 p-4 sm:p-5"
+                        className="my-2 rounded-xl bg-[#F8F8FA] border border-zinc-200/85 border-l-4 border-l-[#EE4D2D] p-4 sm:p-5"
                       >
                         <p className="font-display text-sm sm:text-base font-bold text-zinc-900">
-                          {block.title}
+                          {renderInlineMarkdown(block.title)}
                         </p>
-                        <p className="mt-1.5 text-sm text-zinc-600 leading-relaxed">{block.text}</p>
+                        {block.text && (
+                          <p className="mt-1.5 text-sm text-zinc-600 leading-relaxed">
+                            {renderInlineMarkdown(block.text)}
+                          </p>
+                        )}
+                        {block.items && block.items.length > 0 && (
+                          <ul className="mt-2.5 space-y-2 text-sm text-zinc-700">
+                            {block.items.map((item, itemIdx) => (
+                              <li key={itemIdx} className="flex items-start gap-2">
+                                <CheckCircle2
+                                  className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-0.5"
+                                  aria-hidden="true"
+                                />
+                                <span>{renderInlineMarkdown(item)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </aside>
+                    );
+                  }
+
+                  if (block.type === 'table') {
+                    return (
+                      <div
+                        key={index}
+                        className="my-3 overflow-x-auto rounded-xl border border-zinc-200/85 bg-white"
+                      >
+                        <table className="w-full min-w-[540px] border-collapse text-left text-xs sm:text-sm">
+                          <thead>
+                            <tr className="bg-[#F8F8FA] border-b border-zinc-200/85">
+                              {block.headers.map((header, hIdx) => (
+                                <th
+                                  key={hIdx}
+                                  scope="col"
+                                  className="px-3.5 py-3 font-display font-bold text-zinc-900"
+                                >
+                                  {renderInlineMarkdown(header)}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-zinc-200/70">
+                            {block.rows.map((row, rIdx) => (
+                              <tr key={rIdx} className={rIdx % 2 === 1 ? 'bg-zinc-50/50' : ''}>
+                                {row.map((cell, cIdx) => (
+                                  <td
+                                    key={cIdx}
+                                    className="px-3.5 py-2.5 align-top text-zinc-700 leading-relaxed"
+                                  >
+                                    {renderInlineMarkdown(cell)}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     );
                   }
 

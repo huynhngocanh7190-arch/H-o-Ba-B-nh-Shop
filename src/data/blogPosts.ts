@@ -1,7 +1,18 @@
+import {
+  DEFAULT_BLOG_COVER_IMAGE,
+  findBlogPostBySlugInList as sharedFindBlogPostBySlugInList,
+  mergeBlogPosts as sharedMergeBlogPosts,
+  parseBlogSheetCsv as sharedParseBlogSheetCsv,
+} from '../../api/_lib/blogParser.js';
+
 export type BlogBlock =
   | {
       type: 'heading';
       id: string;
+      text: string;
+    }
+  | {
+      type: 'subheading';
       text: string;
     }
   | {
@@ -13,9 +24,25 @@ export type BlogBlock =
       items: string[];
     }
   | {
+      type: 'nested-bullets';
+      items: Array<{
+        text: string;
+        subitems?: string[];
+      }>;
+    }
+  | {
       type: 'callout';
       title: string;
       text: string;
+      items?: string[];
+    }
+  | {
+      type: 'table';
+      headers: string[];
+      rows: string[][];
+    }
+  | {
+      type: 'divider';
     }
   | {
       type: 'product-embed';
@@ -32,6 +59,7 @@ export interface BlogPost {
   metaDescription: string;
   excerpt: string;
   coverImage: string;
+  fallbackCoverImage?: string;
   coverAlt: string;
   category: string;
   publishedDate: string;
@@ -42,7 +70,26 @@ export interface BlogPost {
   relatedCategoryName: string;
   relatedProductSkus: string[];
   blocks: BlogBlock[];
+  source?: 'sheet' | 'builtin';
 }
+
+const ENV_BLOG_SHEET_URL =
+  typeof import.meta !== 'undefined' && import.meta.env?.VITE_BLOG_SHEET_URL
+    ? String(import.meta.env.VITE_BLOG_SHEET_URL).trim()
+    : '';
+
+/**
+ * Link Google Sheets xuất bản cho danh mục "Kinh nghiệm" (nếu cấu hình `VITE_BLOG_SHEET_URL`).
+ * Khi chưa cấu hình biến môi trường, website tự động đọc trang sheet đính kèm `BLOG_SHEET_CSV_URL`.
+ */
+export const PUBLISHED_BLOG_SHEET_CSV_URL = ENV_BLOG_SHEET_URL;
+
+/**
+ * Trang sheet Blog đã xuất bản đính kèm sẵn trong dự án.
+ */
+export const BLOG_SHEET_CSV_URL = '/assets/aistudio/Blog_4ef867a1';
+
+export { DEFAULT_BLOG_COVER_IMAGE };
 
 export const BLOG_POSTS: BlogPost[] = [
   {
@@ -54,6 +101,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       'Hướng dẫn chi tiết 5 tiêu chí quan trọng nhất khi chọn xe điện 3 bánh cho ông bà: từ tốc độ giới hạn, cầu vi sai chống lật khi ôm cua đến dung lượng ắc quy và thiết kế yên tựa lưng.',
     coverImage: '/src/assets/images/blog_xe_dien_3_banh_nguoi_gia_1797074973705.jpg',
+    fallbackCoverImage: '/src/assets/images/blog_xe_dien_3_banh_nguoi_gia_1797074973705.jpg',
     coverAlt: 'Xe điện 3 bánh dành cho người lớn tuổi di chuyển an toàn trên đường công viên buổi sáng',
     category: 'Kinh nghiệm mua hàng',
     publishedDate: '2026-12-12',
@@ -63,6 +111,7 @@ export const BLOG_POSTS: BlogPost[] = [
     relatedCategorySlug: 'xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat',
     relatedCategoryName: 'Xe Điện Ba Bánh Cho Người Già - Người Khuyết Tật',
     relatedProductSkus: ['HBB-0001', 'HBB-0202', 'HBB-0197'],
+    source: 'builtin',
     blocks: [
       {
         type: 'paragraph',
@@ -171,8 +220,14 @@ export const BLOG_POSTS: BlogPost[] = [
   },
 ];
 
-export function findBlogPostBySlug(slug?: string): BlogPost | null {
-  const normalized = (slug || '').trim().toLowerCase();
-  if (!normalized) return null;
-  return BLOG_POSTS.find((post) => post.slug.toLowerCase() === normalized) || null;
+export function parseBlogSheetCsv(csvText: string): BlogPost[] {
+  return sharedParseBlogSheetCsv(csvText) as BlogPost[];
+}
+
+export function mergeBlogPosts(sheetPosts: BlogPost[], fallbackPosts: BlogPost[]): BlogPost[] {
+  return sharedMergeBlogPosts(sheetPosts, fallbackPosts) as BlogPost[];
+}
+
+export function findBlogPostBySlug(slug?: string, posts: BlogPost[] = BLOG_POSTS): BlogPost | null {
+  return (sharedFindBlogPostBySlugInList(posts, slug) as BlogPost | null) ?? null;
 }

@@ -9,7 +9,7 @@ import {
   getOriginFromReq,
   loadCatalogProducts,
 } from './_lib/catalog.js';
-import { BLOG_POSTS, findBlogPostBySlug } from './_lib/blogData.js';
+import { findBlogPostBySlug, loadBlogPosts } from './_lib/blogData.js';
 
 const BLOG_INDEX_TITLE = `Kinh nghiệm mua hàng & Đánh giá thực tế | ${SITE_NAME}`;
 const BLOG_INDEX_DESC =
@@ -64,25 +64,68 @@ function toAbsoluteUrl(origin, urlPath) {
   return urlPath.startsWith('http') ? urlPath : `${origin}${urlPath}`;
 }
 
+function renderInlineMarkdownHtml(text) {
+  const escaped = escapeHtml(text);
+  return escaped
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br />');
+}
+
 function renderArticleBodyHtml(post, products) {
   const blocksHtml = post.blocks
     .map((block) => {
       if (block.type === 'heading') {
         return `<h2 id="${escapeHtml(block.id)}">${escapeHtml(block.text)}</h2>`;
       }
+      if (block.type === 'subheading') {
+        return `<h3>${escapeHtml(block.text)}</h3>`;
+      }
+      if (block.type === 'divider') {
+        return '<hr />';
+      }
       if (block.type === 'paragraph') {
-        return `<p>${escapeHtml(block.text)}</p>`;
+        return `<p>${renderInlineMarkdownHtml(block.text)}</p>`;
       }
       if (block.type === 'bullets') {
-        const items = block.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+        const items = block.items.map((item) => `<li>${renderInlineMarkdownHtml(item)}</li>`).join('');
         return `<ul>${items}</ul>`;
       }
+      if (block.type === 'nested-bullets') {
+        const items = block.items
+          .map((item) => {
+            const sub =
+              Array.isArray(item.subitems) && item.subitems.length > 0
+                ? `<ul>${item.subitems.map((s) => `<li>${renderInlineMarkdownHtml(s)}</li>`).join('')}</ul>`
+                : '';
+            return `<li>${renderInlineMarkdownHtml(item.text)}${sub}</li>`;
+          })
+          .join('');
+        return `<ul>${items}</ul>`;
+      }
+      if (block.type === 'table') {
+        const headCells = block.headers
+          .map((h) => `<th>${renderInlineMarkdownHtml(h)}</th>`)
+          .join('');
+        const bodyRows = block.rows
+          .map(
+            (row) =>
+              `<tr>${row.map((cell) => `<td>${renderInlineMarkdownHtml(cell)}</td>`).join('')}</tr>`,
+          )
+          .join('');
+        return `<table><thead><tr>${headCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+      }
       if (block.type === 'callout') {
-        return `<aside><h3>${escapeHtml(block.title)}</h3><p>${escapeHtml(block.text)}</p></aside>`;
+        const listHtml =
+          Array.isArray(block.items) && block.items.length > 0
+            ? `<ul>${block.items.map((item) => `<li>${renderInlineMarkdownHtml(item)}</li>`).join('')}</ul>`
+            : '';
+        const textHtml = block.text ? `<p>${renderInlineMarkdownHtml(block.text)}</p>` : '';
+        return `<aside><h3>${escapeHtml(block.title)}</h3>${textHtml}${listHtml}</aside>`;
       }
       if (block.type === 'product-embed') {
         const matched =
-          products.find((p) => p.sku.toLowerCase() === String(block.sku || '').toLowerCase()) ||
+          (block.sku &&
+            products.find((p) => p.sku.toLowerCase() === String(block.sku || '').toLowerCase())) ||
           findProductBySlug(products, block.fallbackSlug);
         if (!matched) return '';
         return `<section style="border:1px solid #e4e4e7;padding:12px 16px;margin:16px 0">
@@ -107,14 +150,16 @@ function renderArticleBodyHtml(post, products) {
     </main>`;
 }
 
-function renderBlogListBodyHtml() {
-  const itemsHtml = BLOG_POSTS.map(
-    (post) => `<article style="margin-bottom:24px">
+function renderBlogListBodyHtml(blogPosts) {
+  const itemsHtml = blogPosts
+    .map(
+      (post) => `<article style="margin-bottom:24px">
         <h2><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></h2>
         <p>${escapeHtml(post.category)} · ${escapeHtml(post.publishedDateLabel)} · ${escapeHtml(post.readTimeLabel)}</p>
         <p>${escapeHtml(post.excerpt)}</p>
       </article>`,
-  ).join('\n      ');
+    )
+    .join('\n      ');
 
   return `<main style="max-width:920px;margin:0 auto;padding:24px 16px;font-family:sans-serif;line-height:1.65">
       <nav aria-label="Breadcrumb"><a href="/">Trang chủ</a> / <span>Kinh nghiệm mua hàng</span></nav>
@@ -183,13 +228,16 @@ export default async function handler(req, res) {
   const pathMatch = reqUrl.pathname.match(/^\/blog\/([^/?#]+)\/?$/i);
   const slug = querySlug || (pathMatch ? decodeURIComponent(pathMatch[1]) : '');
 
-  const shellHtml = await loadShellHtml(origin);
+  const [shellHtml, blogPosts] = await Promise.all([
+    loadShellHtml(origin),
+    loadBlogPosts({ timeoutMs: 6000 }),
+  ]);
   const orgSchema = buildOrganizationJsonLd(origin);
   const defaultOgImage = `${origin}${DEFAULT_OG_IMAGE_PATH}`;
 
   if (!slug) {
     const blogListUrl = `${origin}/blog`;
-    const firstCover = toAbsoluteUrl(origin, BLOG_POSTS[0]?.coverImage);
+    const firstCover = toAbsoluteUrl(origin, blogPosts[0]?.coverImage);
     const html = injectHeadAndBody(shellHtml, {
       title: BLOG_INDEX_TITLE,
       description: BLOG_INDEX_DESC,
@@ -207,7 +255,7 @@ export default async function handler(req, res) {
             description: BLOG_INDEX_DESC,
             url: blogListUrl,
             inLanguage: 'vi',
-            blogPost: BLOG_POSTS.map((post) => ({
+            blogPost: blogPosts.map((post) => ({
               '@type': 'BlogPosting',
               headline: post.title,
               url: `${origin}/blog/${post.slug}`,
@@ -228,7 +276,7 @@ export default async function handler(req, res) {
           },
         },
       ],
-      bodyHtml: renderBlogListBodyHtml(),
+      bodyHtml: renderBlogListBodyHtml(blogPosts),
     });
 
     res.statusCode = 200;
@@ -238,7 +286,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const post = findBlogPostBySlug(slug);
+  const post = findBlogPostBySlug(slug, blogPosts);
   if (!post) {
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');

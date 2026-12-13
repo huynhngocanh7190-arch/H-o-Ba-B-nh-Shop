@@ -6,7 +6,7 @@ import {
   extractCategories,
   loadCatalogProducts,
 } from '../api/_lib/catalog.js';
-import { BLOG_POSTS } from '../api/_lib/blogData.js';
+import { loadBlogPosts } from '../api/_lib/blogData.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'sitemap.xml');
@@ -20,7 +20,7 @@ const STATIC_PAGES = [
   { path: '/chinh-sach-bao-mat', changefreq: 'monthly', priority: '0.6' },
 ];
 
-function buildSitemapXml(origin, categories, products) {
+function buildSitemapXml(origin, categories, products, blogPosts) {
   const cleanOrigin = origin.replace(/\/$/, '');
   const today = new Date().toISOString().slice(0, 10);
   const urlEntries = [];
@@ -39,7 +39,7 @@ function buildSitemapXml(origin, categories, products) {
     );
   }
 
-  for (const post of BLOG_POSTS) {
+  for (const post of blogPosts) {
     const postUrl = `${cleanOrigin}/blog/${post.slug}`;
     const coverUrl = post.coverImage
       ? post.coverImage.startsWith('http')
@@ -119,16 +119,19 @@ async function main() {
     DEFAULT_ORIGIN
   ).replace(/\/$/, '');
 
-  const { products, source } = await loadCatalogProducts({ timeoutMs: 8000 });
+  const [{ products, source }, blogPosts] = await Promise.all([
+    loadCatalogProducts({ timeoutMs: 8000 }),
+    loadBlogPosts({ timeoutMs: 6000 }),
+  ]);
   const categories = extractCategories(products);
-  const xml = buildSitemapXml(origin, categories, products);
+  const xml = buildSitemapXml(origin, categories, products, blogPosts);
 
   await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
   await fs.writeFile(OUTPUT_PATH, xml, 'utf8');
 
-  const totalUrls = STATIC_PAGES.length + BLOG_POSTS.length + categories.length + products.length;
+  const totalUrls = STATIC_PAGES.length + blogPosts.length + categories.length + products.length;
   console.log(
-    `[generate-sitemap] Generated public/sitemap.xml (${totalUrls} URLs: ${STATIC_PAGES.length} static, ${BLOG_POSTS.length} blog posts, ${categories.length} categories, ${products.length} products; source=${source})`,
+    `[generate-sitemap] Generated public/sitemap.xml (${totalUrls} URLs: ${STATIC_PAGES.length} static, ${blogPosts.length} blog posts, ${categories.length} categories, ${products.length} products; source=${source})`,
   );
 }
 

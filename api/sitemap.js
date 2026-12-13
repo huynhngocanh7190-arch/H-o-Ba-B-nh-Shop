@@ -4,11 +4,14 @@ import {
   getOriginFromReq,
   loadCatalogProducts,
 } from './_lib/catalog.js';
-import { BLOG_POSTS } from './_lib/blogData.js';
+import { loadBlogPosts } from './_lib/blogData.js';
 
 export default async function handler(req, res) {
   const origin = getOriginFromReq(req);
-  const { products } = await loadCatalogProducts({ timeoutMs: 8000 });
+  const [{ products }, blogPosts] = await Promise.all([
+    loadCatalogProducts({ timeoutMs: 8000 }),
+    loadBlogPosts({ timeoutMs: 6000 }),
+  ]);
   const categories = extractCategories(products);
   const today = new Date().toISOString().slice(0, 10);
 
@@ -63,7 +66,7 @@ export default async function handler(req, res) {
     ].join('\n'),
   ];
 
-  for (const post of BLOG_POSTS) {
+  for (const post of blogPosts) {
     const postUrl = `${origin}/blog/${post.slug}`;
     const coverUrl = post.coverImage
       ? post.coverImage.startsWith('http')

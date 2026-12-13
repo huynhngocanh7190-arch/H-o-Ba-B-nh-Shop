@@ -1,18 +1,47 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, ChevronRight } from 'lucide-react';
-import { BLOG_POSTS } from '../data/blogPosts';
+import { BlogPost } from '../data/blogPosts';
 import { CategorySummary } from '../data/affiliateCatalog';
 
 interface BlogListPageProps {
+  posts: BlogPost[];
   categories: CategorySummary[];
+  loading?: boolean;
 }
 
-export function BlogListPage({ categories }: BlogListPageProps) {
-  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const featuredPost = BLOG_POSTS[0];
-  const otherPosts = BLOG_POSTS.slice(1);
+type ImageStage = 'primary' | 'fallback' | 'failed';
+
+export function BlogListPage({ posts, categories, loading = false }: BlogListPageProps) {
+  const [imageStages, setImageStages] = useState<Record<string, ImageStage>>({});
+  const featuredPost = posts[0];
+  const otherPosts = posts.slice(1);
   const topCategories = categories.slice(0, 6);
+
+  const getCoverSrc = (post: BlogPost): string | null => {
+    const stage = imageStages[post.slug] || 'primary';
+    if (stage === 'failed') return null;
+    if (stage === 'fallback') {
+      return post.fallbackCoverImage || null;
+    }
+    return post.coverImage || post.fallbackCoverImage || null;
+  };
+
+  const handleCoverError = (post: BlogPost) => {
+    setImageStages((prev) => {
+      const current = prev[post.slug] || 'primary';
+      if (
+        current === 'primary' &&
+        post.fallbackCoverImage &&
+        post.fallbackCoverImage !== post.coverImage
+      ) {
+        return { ...prev, [post.slug]: 'fallback' };
+      }
+      return { ...prev, [post.slug]: 'failed' };
+    });
+  };
+
+  const featuredCoverSrc = featuredPost ? getCoverSrc(featuredPost) : null;
 
   return (
     <div className="bg-[#F8F8FA] min-h-[70vh] pb-16">
@@ -47,6 +76,19 @@ export function BlogListPage({ categories }: BlogListPageProps) {
       </section>
 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
+        {/* Loading Skeleton */}
+        {loading && posts.length === 0 && (
+          <div className="bg-white rounded-2xl border border-zinc-200/85 overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-pulse">
+            <div className="lg:col-span-6 aspect-[16/10] lg:min-h-[340px] bg-zinc-200" />
+            <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 space-y-4">
+              <div className="h-4 w-44 bg-zinc-200 rounded" />
+              <div className="h-7 w-full bg-zinc-200 rounded" />
+              <div className="h-4 w-5/6 bg-zinc-200 rounded" />
+              <div className="h-4 w-2/3 bg-zinc-200 rounded" />
+            </div>
+          </div>
+        )}
+
         {/* Featured Article Card */}
         {featuredPost && (
           <article className="bg-white rounded-2xl border border-zinc-200/85 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
@@ -54,19 +96,17 @@ export function BlogListPage({ categories }: BlogListPageProps) {
               to={`/blog/${featuredPost.slug}`}
               className="lg:col-span-6 relative aspect-[16/10] lg:aspect-auto lg:min-h-[340px] bg-zinc-100 block overflow-hidden group"
             >
-              {failedImages[featuredPost.slug] ? (
+              {!featuredCoverSrc ? (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-zinc-400 bg-zinc-100">
                   <BookOpen className="w-10 h-10" aria-hidden="true" />
                   <span className="text-xs font-medium text-zinc-500">Kinh nghiệm mua hàng</span>
                 </div>
               ) : (
                 <img
-                  src={featuredPost.coverImage}
+                  src={featuredCoverSrc}
                   alt={featuredPost.coverAlt}
                   referrerPolicy="no-referrer"
-                  onError={() =>
-                    setFailedImages((prev) => ({ ...prev, [featuredPost.slug]: true }))
-                  }
+                  onError={() => handleCoverError(featuredPost)}
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
               )}
@@ -117,67 +157,70 @@ export function BlogListPage({ categories }: BlogListPageProps) {
         {/* Additional Articles Grid (scales cleanly as more posts are added) */}
         {otherPosts.length > 0 && (
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {otherPosts.map((post) => (
-              <article
-                key={post.slug}
-                className="bg-white rounded-2xl border border-zinc-200/85 overflow-hidden flex flex-col"
-              >
-                <Link
-                  to={`/blog/${post.slug}`}
-                  className="aspect-[16/10] bg-zinc-100 block overflow-hidden group"
+            {otherPosts.map((post) => {
+              const coverSrc = getCoverSrc(post);
+              return (
+                <article
+                  key={post.slug}
+                  className="bg-white rounded-2xl border border-zinc-200/85 overflow-hidden flex flex-col"
                 >
-                  {failedImages[post.slug] ? (
-                    <div className="w-full h-full flex items-center justify-center text-zinc-400">
-                      <BookOpen className="w-8 h-8" aria-hidden="true" />
-                    </div>
-                  ) : (
-                    <img
-                      src={post.coverImage}
-                      alt={post.coverAlt}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      onError={() => setFailedImages((prev) => ({ ...prev, [post.slug]: true }))}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  )}
-                </Link>
+                  <Link
+                    to={`/blog/${post.slug}`}
+                    className="aspect-[16/10] bg-zinc-100 block overflow-hidden group"
+                  >
+                    {!coverSrc ? (
+                      <div className="w-full h-full flex items-center justify-center text-zinc-400">
+                        <BookOpen className="w-8 h-8" aria-hidden="true" />
+                      </div>
+                    ) : (
+                      <img
+                        src={coverSrc}
+                        alt={post.coverAlt}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={() => handleCoverError(post)}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    )}
+                  </Link>
 
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
-                      <span className="font-semibold text-[#EE4D2D]">{post.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <time dateTime={post.publishedDate} className="tabular-nums">
-                        {post.publishedDateLabel}
-                      </time>
-                      <span aria-hidden="true">·</span>
-                      <span>{post.readTimeLabel}</span>
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+                        <span className="font-semibold text-[#EE4D2D]">{post.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <time dateTime={post.publishedDate} className="tabular-nums">
+                          {post.publishedDateLabel}
+                        </time>
+                        <span aria-hidden="true">·</span>
+                        <span>{post.readTimeLabel}</span>
+                      </div>
+                      <h2 className="mt-2 font-display text-lg font-bold text-zinc-900 leading-snug">
+                        <Link
+                          to={`/blog/${post.slug}`}
+                          className="hover:text-[#EE4D2D] transition-colors"
+                        >
+                          {post.title}
+                        </Link>
+                      </h2>
+                      <p className="mt-2 text-sm text-zinc-600 line-clamp-3 leading-relaxed">
+                        {post.excerpt}
+                      </p>
                     </div>
-                    <h2 className="mt-2 font-display text-lg font-bold text-zinc-900 leading-snug">
+
+                    <div className="mt-4 pt-3 border-t border-zinc-100">
                       <Link
                         to={`/blog/${post.slug}`}
-                        className="hover:text-[#EE4D2D] transition-colors"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EE4D2D] hover:text-[#D73211] transition-colors"
                       >
-                        {post.title}
+                        <span>Đọc bài viết</span>
+                        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                       </Link>
-                    </h2>
-                    <p className="mt-2 text-sm text-zinc-600 line-clamp-3 leading-relaxed">
-                      {post.excerpt}
-                    </p>
+                    </div>
                   </div>
-
-                  <div className="mt-4 pt-3 border-t border-zinc-100">
-                    <Link
-                      to={`/blog/${post.slug}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EE4D2D] hover:text-[#D73211] transition-colors"
-                    >
-                      <span>Đọc bài viết</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
 
