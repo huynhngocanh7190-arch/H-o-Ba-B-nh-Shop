@@ -241,7 +241,7 @@ export default async function handler(req, res) {
     const blogListUrl = `${origin}/blog`;
     const firstCover = toAbsoluteUrl(
       origin,
-      blogPosts[0] ? resolvePrimaryBlogCoverUrl(blogPosts[0], products, findProductBySlug) : '',
+      blogPosts[0] ? resolvePrimaryBlogCoverUrl(blogPosts[0]) : '',
     );
     const html = injectHeadAndBody(shellHtml, {
       title: BLOG_INDEX_TITLE,
@@ -265,10 +265,7 @@ export default async function handler(req, res) {
               headline: post.title,
               url: `${origin}/blog/${post.slug}`,
               datePublished: post.publishedDate,
-              image: toAbsoluteUrl(
-                origin,
-                resolvePrimaryBlogCoverUrl(post, products, findProductBySlug),
-              ),
+              image: toAbsoluteUrl(origin, resolvePrimaryBlogCoverUrl(post)),
             })),
           },
         },
@@ -289,7 +286,7 @@ export default async function handler(req, res) {
 
     res.statusCode = 200;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     res.end(html);
     return;
   }
@@ -304,10 +301,7 @@ export default async function handler(req, res) {
 
   const postUrl = `${origin}/blog/${post.slug}`;
   const blogListUrl = `${origin}/blog`;
-  const postImage = toAbsoluteUrl(
-    origin,
-    resolvePrimaryBlogCoverUrl(post, products, findProductBySlug),
-  );
+  const postImage = toAbsoluteUrl(origin, resolvePrimaryBlogCoverUrl(post));
 
   const html = injectHeadAndBody(shellHtml, {
     title: post.seoTitle,
@@ -364,6 +358,6 @@ export default async function handler(req, res) {
 
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
   res.end(html);
 }

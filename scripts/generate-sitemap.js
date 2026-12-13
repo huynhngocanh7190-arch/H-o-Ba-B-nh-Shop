@@ -4,7 +4,6 @@ import {
   DEFAULT_ORIGIN,
   escapeXml,
   extractCategories,
-  findProductBySlug,
   loadCatalogProducts,
 } from '../api/_lib/catalog.js';
 import { loadBlogPosts } from '../api/_lib/blogData.js';
@@ -43,7 +42,7 @@ function buildSitemapXml(origin, categories, products, blogPosts) {
 
   for (const post of blogPosts) {
     const postUrl = `${cleanOrigin}/blog/${post.slug}`;
-    const resolvedCover = resolvePrimaryBlogCoverUrl(post, products, findProductBySlug);
+    const resolvedCover = resolvePrimaryBlogCoverUrl(post);
     const coverUrl = resolvedCover
       ? resolvedCover.startsWith('http')
         ? resolvedCover

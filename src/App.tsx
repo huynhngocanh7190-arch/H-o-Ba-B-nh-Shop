@@ -717,11 +717,7 @@ export default function App() {
     } else if (activeBlogPost) {
       const postUrl = `${origin}/blog/${activeBlogPost.slug}`;
       const blogListUrl = `${origin}${BLOG_PATH}`;
-      const resolvedCover = resolvePrimaryBlogCoverUrl(
-        activeBlogPost,
-        products,
-        findProductBySlug,
-      );
+      const resolvedCover = resolvePrimaryBlogCoverUrl(activeBlogPost);
       const postImage = resolvedCover.startsWith('http')
         ? resolvedCover
         : `${origin}${resolvedCover}`;
@@ -775,9 +771,7 @@ export default function App() {
       });
     } else if (cleanPathname === BLOG_PATH) {
       const blogListUrl = `${origin}${BLOG_PATH}`;
-      const firstResolved = blogPosts[0]
-        ? resolvePrimaryBlogCoverUrl(blogPosts[0], products, findProductBySlug)
-        : '';
+      const firstResolved = blogPosts[0] ? resolvePrimaryBlogCoverUrl(blogPosts[0]) : '';
       const firstCover = firstResolved
         ? firstResolved.startsWith('http')
           ? firstResolved
@@ -804,11 +798,7 @@ export default function App() {
         url: blogListUrl,
         inLanguage: 'vi',
         blogPost: blogPosts.map((post) => {
-          const resolvedPostCover = resolvePrimaryBlogCoverUrl(
-            post,
-            products,
-            findProductBySlug,
-          );
+          const resolvedPostCover = resolvePrimaryBlogCoverUrl(post);
           return {
             '@type': 'BlogPosting',
             headline: post.title,
@@ -1088,7 +1078,6 @@ export default function App() {
               <BlogListPage
                 posts={blogPosts}
                 categories={categories}
-                products={products}
                 loading={blogLoading}
               />
             }

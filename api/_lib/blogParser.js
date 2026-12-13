@@ -116,13 +116,10 @@ export function normalizeCoverImageCandidates(rawValue) {
 /**
  * Tạo danh sách ứng viên ảnh bìa theo thứ tự ưu tiên cho một bài viết:
  * 1) Ảnh từ cột D ("AnhBia") đã chuẩn hóa (hoặc ảnh bìa riêng của bài viết mặc định)
- * 2) Ảnh thật của sản phẩm liên quan từ cột "MaSanPhamLienQuan" (khi AnhBia trống/lỗi/link nội bộ)
- * 3) Ảnh bìa dự phòng mặc định
+ * 2) Ảnh bìa dự phòng mặc định (chỉ khi AnhBia trống hoặc tải lỗi — TUYỆT ĐỐI không lấy ảnh sản phẩm ở cột MaSanPhamLienQuan)
  * @param {any} post
- * @param {any[]} [products]
- * @param {((products: any[], rawSlug?: string) => any) | null} [findProductBySlugFn]
  */
-export function resolveBlogCoverCandidates(post, products = [], findProductBySlugFn = null) {
+export function resolveBlogCoverCandidates(post) {
   const result = [];
   const seen = new Set();
 
@@ -133,33 +130,10 @@ export function resolveBlogCoverCandidates(post, products = [], findProductBySlu
     result.push({ src: clean, fit });
   };
 
-  const hasSheetCandidates =
-    Array.isArray(post?.coverCandidates) && post.coverCandidates.length > 0;
-
-  if (hasSheetCandidates) {
+  if (Array.isArray(post?.coverCandidates) && post.coverCandidates.length > 0) {
     for (const src of post.coverCandidates) {
       if (!isPrivateAiStudioDevUrl(src)) {
         pushCandidate(src, 'cover');
-      }
-    }
-  } else if (
-    post?.source !== 'sheet' &&
-    post?.coverImage &&
-    !isPrivateAiStudioDevUrl(post.coverImage)
-  ) {
-    pushCandidate(post.coverImage, 'cover');
-  }
-
-  // Fallback thông minh sang ảnh thật của sản phẩm liên quan (cột MaSanPhamLienQuan)
-  if (Array.isArray(products) && products.length > 0 && Array.isArray(post?.relatedProductSkus)) {
-    for (const ref of post.relatedProductSkus) {
-      const normalizedRef = String(ref || '').trim().toLowerCase();
-      if (!normalizedRef) continue;
-      const matched =
-        products.find((item) => String(item?.sku || '').toLowerCase() === normalizedRef) ||
-        (typeof findProductBySlugFn === 'function' ? findProductBySlugFn(products, ref) : null);
-      if (matched?.image) {
-        pushCandidate(matched.image, 'contain');
       }
     }
   }
@@ -178,11 +152,9 @@ export function resolveBlogCoverCandidates(post, products = [], findProductBySlu
 
 /**
  * @param {any} post
- * @param {any[]} [products]
- * @param {((products: any[], rawSlug?: string) => any) | null} [findProductBySlugFn]
  */
-export function resolvePrimaryBlogCoverUrl(post, products = [], findProductBySlugFn = null) {
-  const candidates = resolveBlogCoverCandidates(post, products, findProductBySlugFn);
+export function resolvePrimaryBlogCoverUrl(post) {
+  const candidates = resolveBlogCoverCandidates(post);
   return candidates[0]?.src || DEFAULT_BLOG_COVER_IMAGE;
 }
 
@@ -651,7 +623,14 @@ export function parseBlogSheetCsv(csvText) {
         ? `${title} | Hào Ba Bánh Shop`
         : `${title.slice(0, 58).trim()} | Hào Ba Bánh Shop`;
 
+    const normalizedTitleLower = title.toLowerCase();
+    const isBicycleArticle =
+      (normalizedTitleLower.includes('xe đạp') || normalizedTitleLower.includes('trợ lực')) &&
+      !normalizedTitleLower.includes('3 bánh') &&
+      !normalizedTitleLower.includes('ba bánh');
+
     posts.push({
+      _rowIndex: i,
       slug,
       title,
       seoTitle,
@@ -667,17 +646,22 @@ export function parseBlogSheetCsv(csvText) {
       publishedDateLabel,
       readTimeLabel: estimateReadTimeLabel(rawContent),
       author,
-      relatedCategorySlug: DEFAULT_RELATED_CATEGORY_SLUG,
-      relatedCategoryName: DEFAULT_RELATED_CATEGORY_NAME,
+      relatedCategorySlug: isBicycleArticle ? 'xe-dap-xe-dien' : DEFAULT_RELATED_CATEGORY_SLUG,
+      relatedCategoryName: isBicycleArticle ? 'Xe đạp, xe điện' : DEFAULT_RELATED_CATEGORY_NAME,
       relatedProductSkus: relatedRefs,
       blocks,
       source: 'sheet',
     });
   }
 
-  // Sắp xếp bài mới nhất lên đầu theo ngày đăng (YYYY-MM-DD)
-  posts.sort((a, b) => String(b.publishedDate || '').localeCompare(String(a.publishedDate || '')));
-  return posts;
+  // Sắp xếp bài mới nhất lên đầu theo ngày đăng (YYYY-MM-DD), cùng ngày thì ưu tiên dòng mới thêm ở dưới lên đầu
+  posts.sort((a, b) => {
+    const dateDiff = String(b.publishedDate || '').localeCompare(String(a.publishedDate || ''));
+    if (dateDiff !== 0) return dateDiff;
+    return (b._rowIndex || 0) - (a._rowIndex || 0);
+  });
+
+  return posts.map(({ _rowIndex, ...post }) => post);
 }
 
 /**

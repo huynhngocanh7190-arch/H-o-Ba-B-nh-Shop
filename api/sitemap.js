@@ -1,7 +1,6 @@
 import {
   escapeXml,
   extractCategories,
-  findProductBySlug,
   getOriginFromReq,
   loadCatalogProducts,
 } from './_lib/catalog.js';
@@ -70,7 +69,7 @@ export default async function handler(req, res) {
 
   for (const post of blogPosts) {
     const postUrl = `${origin}/blog/${post.slug}`;
-    const resolvedCover = resolvePrimaryBlogCoverUrl(post, products, findProductBySlug);
+    const resolvedCover = resolvePrimaryBlogCoverUrl(post);
     const coverUrl = resolvedCover
       ? resolvedCover.startsWith('http')
         ? resolvedCover

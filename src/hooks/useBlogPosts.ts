@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BLOG_POSTS,
   BLOG_SHEET_CSV_URL,
   BlogPost,
-  PUBLISHED_BLOG_SHEET_CSV_URL,
+  PUBLISHED_BLOG_SHEET_URLS,
   mergeBlogPosts,
   parseBlogSheetCsv,
 } from '../data/blogPosts';
@@ -33,9 +33,23 @@ async function fetchCsv(url: string, signal?: AbortSignal): Promise<string> {
   if (!resp.ok) {
     throw new Error(`HTTP ${resp.status}`);
   }
+  const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+  if (
+    contentType.includes('javascript') ||
+    contentType.includes('ecmascript') ||
+    contentType.includes('text/html')
+  ) {
+    throw new Error('NOT_CSV');
+  }
   const text = await resp.text();
   const head = text.trimStart().slice(0, 120).toLowerCase();
-  if (head.startsWith('<!doctype') || head.startsWith('<html')) {
+  if (
+    head.startsWith('<!doctype') ||
+    head.startsWith('<html') ||
+    head.startsWith('function ') ||
+    head.startsWith('import ') ||
+    head.startsWith('export ')
+  ) {
     throw new Error('NOT_CSV');
   }
   return text;
@@ -52,6 +66,7 @@ export function useBlogPosts(): UseBlogPostsResult {
   const [posts, setPosts] = useState<BlogPost[]>(BLOG_POSTS);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
+  const lastFetchTimeRef = useRef<number>(0);
 
   const loadPosts = useCallback(async (isBackground = false, signal?: AbortSignal) => {
     if (isBackground) {
@@ -63,39 +78,52 @@ export function useBlogPosts(): UseBlogPostsResult {
     try {
       let sheetPosts: BlogPost[] = [];
 
-      // 1. Nếu có cấu hình link Google Sheets riêng cho Blog (VITE_BLOG_SHEET_URL)
-      if (PUBLISHED_BLOG_SHEET_CSV_URL) {
+      // 1. Thử tải qua proxy /api/sheet (khi chạy trên Vercel) cho từng link Google Sheets trực tuyến
+      for (const sheetUrl of PUBLISHED_BLOG_SHEET_URLS) {
+        if (sheetPosts.length > 0 || signal?.aborted) break;
         try {
           const proxyCsv = await fetchCsv(
-            `/api/sheet?url=${encodeURIComponent(PUBLISHED_BLOG_SHEET_CSV_URL)}`,
+            `/api/sheet?url=${encodeURIComponent(sheetUrl)}`,
             signal,
           );
-          sheetPosts = parseBlogSheetCsv(proxyCsv);
-        } catch (err) {
+          const parsed = parseBlogSheetCsv(proxyCsv);
+          if (parsed.length > 0) {
+            sheetPosts = parsed;
+            break;
+          }
+        } catch {
           if (signal?.aborted) return;
-          const candidates = getSheetCsvCandidates(PUBLISHED_BLOG_SHEET_CSV_URL);
-          for (const candidate of candidates) {
-            try {
-              const directCsv = await fetchCsv(candidate, signal);
-              const parsed = parseBlogSheetCsv(directCsv);
-              if (parsed.length > 0) {
-                sheetPosts = parsed;
-                break;
-              }
-            } catch (directErr) {
-              if (signal?.aborted) return;
+        }
+      }
+
+      // 2. Nếu /api/sheet không khả dụng (như môi trường preview Vite) -> tải trực tiếp từ Google Sheets (gviz + pub?output=csv)
+      if (sheetPosts.length === 0) {
+        const directCandidates = Array.from(
+          new Set(PUBLISHED_BLOG_SHEET_URLS.flatMap((url) => getSheetCsvCandidates(url))),
+        );
+        for (const candidate of directCandidates) {
+          if (signal?.aborted) return;
+          try {
+            const directCsv = await fetchCsv(candidate, signal);
+            const parsed = parseBlogSheetCsv(directCsv);
+            if (parsed.length > 0) {
+              sheetPosts = parsed;
+              break;
             }
+          } catch {
+            if (signal?.aborted) return;
           }
         }
       }
 
-      // 2. Tải trực tiếp từ trang sheet Blog đã xuất bản đính kèm sẵn (/assets/aistudio/Blog_4ef867a1)
+      // 3. Dự phòng cuối cùng: đọc file CSV cục bộ khi mất kết nối tới Google Sheets
       if (sheetPosts.length === 0) {
         const localCsv = await fetchCsv(BLOG_SHEET_CSV_URL, signal);
         sheetPosts = parseBlogSheetCsv(localCsv);
       }
 
       if (!signal?.aborted) {
+        lastFetchTimeRef.current = Date.now();
         setPosts(mergeBlogPosts(sheetPosts, BLOG_POSTS));
       }
     } catch {
@@ -114,6 +142,21 @@ export function useBlogPosts(): UseBlogPostsResult {
     const controller = new AbortController();
     void loadPosts(false, controller.signal);
     return () => controller.abort();
+  }, [loadPosts]);
+
+  // Tự động đồng bộ lại khi người dùng quay lại tab trình duyệt (giãn cách tối thiểu 30 giây)
+  useEffect(() => {
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchTimeRef.current > 30_000) {
+        void loadPosts(true);
+      }
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    return () => {
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
   }, [loadPosts]);
 
   const refresh = useCallback(async () => {

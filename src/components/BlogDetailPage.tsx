@@ -74,10 +74,7 @@ export function BlogDetailPage({
   const [failedCoverUrls, setFailedCoverUrls] = useState<Record<string, boolean>>({});
   const [failedProductIds, setFailedProductIds] = useState<Record<string, boolean>>({});
 
-  const coverCandidates = useMemo(
-    () => resolveBlogCoverCandidates(post, allProducts, findProductBySlug),
-    [post, allProducts],
-  );
+  const coverCandidates = useMemo(() => resolveBlogCoverCandidates(post), [post]);
 
   const activeCover =
     coverCandidates.find((candidate) => !failedCoverUrls[candidate.src]) || null;
@@ -544,17 +541,17 @@ export function BlogDetailPage({
                 Danh mục liên quan
               </p>
               <h2 className="mt-1.5 font-display text-base font-bold text-zinc-900 leading-snug">
-                {post.relatedCategoryName}
+                {relatedProducts[0]?.categoryName || post.relatedCategoryName}
               </h2>
               <p className="mt-2 text-sm text-zinc-600 leading-relaxed">
-                Xem đầy đủ mẫu xe điện 3 bánh chính hãng đang có ưu đãi, giá cập nhật thực tế mỗi
-                ngày và chính sách đổi trả 15 ngày minh bạch.
+                Xem đầy đủ sản phẩm chính hãng đang có ưu đãi, giá cập nhật thực tế mỗi ngày và
+                chính sách đổi trả 15 ngày minh bạch.
               </p>
               <Link
-                to={`/danh-muc/${post.relatedCategorySlug}`}
+                to={`/danh-muc/${relatedProducts[0]?.categorySlug || post.relatedCategorySlug}`}
                 className="mt-4 w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
-                <span>Xem toàn bộ mẫu xe</span>
+                <span>Xem toàn bộ danh mục</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link

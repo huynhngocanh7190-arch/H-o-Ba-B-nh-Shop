@@ -2,23 +2,17 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, ChevronRight } from 'lucide-react';
 import { BlogPost, resolveBlogCoverCandidates } from '../data/blogPosts';
-import {
-  CategorySummary,
-  ProductItem,
-  findProductBySlug,
-} from '../data/affiliateCatalog';
+import { CategorySummary } from '../data/affiliateCatalog';
 
 interface BlogListPageProps {
   posts: BlogPost[];
   categories: CategorySummary[];
-  products?: ProductItem[];
   loading?: boolean;
 }
 
 export function BlogListPage({
   posts,
   categories,
-  products = [],
   loading = false,
 }: BlogListPageProps) {
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
@@ -27,7 +21,7 @@ export function BlogListPage({
   const topCategories = categories.slice(0, 6);
 
   const getActiveCover = (post: BlogPost) => {
-    const candidates = resolveBlogCoverCandidates(post, products, findProductBySlug);
+    const candidates = resolveBlogCoverCandidates(post);
     return candidates.find((candidate) => !failedUrls[candidate.src]) || null;
   };
 

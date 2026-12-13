@@ -137,6 +137,16 @@ export const BLOG_POSTS = [
 
 async function loadLocalBlogSheetCsv() {
   const candidates = [
+    path.join(process.cwd(), 'public', 'assets', 'aistudio', 'Blog_df5ef3b8'),
+    path.resolve(
+      import.meta.dirname,
+      '..',
+      '..',
+      'public',
+      'assets',
+      'aistudio',
+      'Blog_df5ef3b8',
+    ),
     path.join(process.cwd(), 'public', 'assets', 'aistudio', 'Blog_4ef867a1'),
     path.resolve(
       import.meta.dirname,
@@ -160,38 +170,49 @@ async function loadLocalBlogSheetCsv() {
   return '';
 }
 
+export const DEFAULT_BLOG_SHEET_URL =
+  'https://docs.google.com/spreadsheets/d/1k_yFP9V6VmnB0-zMQnqrO5KuFwjrleN_rWOD8qM_BYA/edit?gid=0#gid=0';
+
+export const DEFAULT_PUBLISHED_WEB_BLOG_SHEET_URL =
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1gO0v7UBQ3PX2KxARwpZnZJk20QLj7Mso_HPZ8zBpYRap8MhbPkPgGWRQICWqoLjzkriF0SXmjPJ5/pubhtml';
+
 export async function loadBlogPosts({ timeoutMs = 6000 } = {}) {
-  const sheetUrl = (
+  const envUrl = (
     process.env.BLOG_SHEET_URL ||
     process.env.VITE_BLOG_SHEET_URL ||
     ''
   ).trim();
 
-  if (sheetUrl) {
-    const candidates = getCandidateCsvUrls(sheetUrl);
-    for (const candidate of candidates) {
-      try {
-        const target = new URL(candidate);
-        target.searchParams.set('_ts', String(Date.now()));
-        const resp = await fetch(target.toString(), {
-          headers: {
-            Accept: 'text/csv,text/plain;q=0.9,*/*;q=0.8',
-            'Cache-Control': 'no-cache',
-          },
-          redirect: 'follow',
-          signal: AbortSignal.timeout(timeoutMs),
-        });
-        if (!resp.ok) continue;
-        const text = await resp.text();
-        const head = text.trimStart().slice(0, 120).toLowerCase();
-        if (head.startsWith('<!doctype') || head.startsWith('<html')) continue;
-        const parsed = parseBlogSheetCsv(text);
-        if (parsed.length > 0) {
-          return mergeBlogPosts(parsed, BLOG_POSTS);
-        }
-      } catch {
-        // Fallback to bundled blog CSV below
+  const sourceUrls = Array.from(
+    new Set([envUrl, DEFAULT_BLOG_SHEET_URL, DEFAULT_PUBLISHED_WEB_BLOG_SHEET_URL].filter(Boolean)),
+  );
+
+  const candidates = Array.from(
+    new Set(sourceUrls.flatMap((url) => getCandidateCsvUrls(url))),
+  );
+
+  for (const candidate of candidates) {
+    try {
+      const target = new URL(candidate);
+      target.searchParams.set('_ts', String(Date.now()));
+      const resp = await fetch(target.toString(), {
+        headers: {
+          Accept: 'text/csv,text/plain;q=0.9,*/*;q=0.8',
+          'Cache-Control': 'no-cache',
+        },
+        redirect: 'follow',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!resp.ok) continue;
+      const text = await resp.text();
+      const head = text.trimStart().slice(0, 120).toLowerCase();
+      if (head.startsWith('<!doctype') || head.startsWith('<html')) continue;
+      const parsed = parseBlogSheetCsv(text);
+      if (parsed.length > 0) {
+        return mergeBlogPosts(parsed, BLOG_POSTS);
       }
+    } catch {
+      // Try next candidate
     }
   }
 

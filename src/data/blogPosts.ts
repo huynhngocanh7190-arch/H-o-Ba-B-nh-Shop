@@ -6,7 +6,6 @@ import {
   resolveBlogCoverCandidates as sharedResolveBlogCoverCandidates,
   resolvePrimaryBlogCoverUrl as sharedResolvePrimaryBlogCoverUrl,
 } from '../../api/_lib/blogParser.js';
-import type { ProductItem } from './affiliateCatalog';
 
 export type BlogBlock =
   | {
@@ -83,21 +82,38 @@ export interface ResolvedBlogCoverCandidate {
   fit: 'cover' | 'contain';
 }
 
+const DEFAULT_LIVE_BLOG_SHEET_URL =
+  'https://docs.google.com/spreadsheets/d/1k_yFP9V6VmnB0-zMQnqrO5KuFwjrleN_rWOD8qM_BYA/edit?gid=0#gid=0';
+
+const DEFAULT_PUBLISHED_WEB_BLOG_SHEET_URL =
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1gO0v7UBQ3PX2KxARwpZnZJk20QLj7Mso_HPZ8zBpYRap8MhbPkPgGWRQICWqoLjzkriF0SXmjPJ5/pubhtml';
+
 const ENV_BLOG_SHEET_URL =
   typeof import.meta !== 'undefined' && import.meta.env?.VITE_BLOG_SHEET_URL
     ? String(import.meta.env.VITE_BLOG_SHEET_URL).trim()
     : '';
 
 /**
- * Link Google Sheets xuất bản cho danh mục "Kinh nghiệm" (nếu cấu hình `VITE_BLOG_SHEET_URL`).
- * Khi chưa cấu hình biến môi trường, website tự động đọc trang sheet đính kèm `BLOG_SHEET_CSV_URL`.
+ * Link Google Sheets trực tuyến chính cho danh mục "Kinh nghiệm".
  */
-export const PUBLISHED_BLOG_SHEET_CSV_URL = ENV_BLOG_SHEET_URL;
+export const PUBLISHED_BLOG_SHEET_CSV_URL =
+  ENV_BLOG_SHEET_URL || DEFAULT_PUBLISHED_WEB_BLOG_SHEET_URL;
 
 /**
- * Trang sheet Blog đã xuất bản đính kèm sẵn trong dự án.
+ * Danh sách link Google Sheets trực tuyến ưu tiên đồng bộ (gviz tức thì + pubhtml xuất bản web).
  */
-export const BLOG_SHEET_CSV_URL = '/assets/aistudio/Blog_4ef867a1';
+export const PUBLISHED_BLOG_SHEET_URLS: string[] = Array.from(
+  new Set(
+    [ENV_BLOG_SHEET_URL, DEFAULT_LIVE_BLOG_SHEET_URL, DEFAULT_PUBLISHED_WEB_BLOG_SHEET_URL].filter(
+      Boolean,
+    ),
+  ),
+);
+
+/**
+ * Trang sheet Blog dự phòng nội bộ khi không thể kết nối mạng tới Google Sheets.
+ */
+export const BLOG_SHEET_CSV_URL = '/assets/aistudio/Blog_df5ef3b8';
 
 export { DEFAULT_BLOG_COVER_IMAGE };
 
@@ -242,18 +258,10 @@ export function findBlogPostBySlug(slug?: string, posts: BlogPost[] = BLOG_POSTS
   return (sharedFindBlogPostBySlugInList(posts, slug) as BlogPost | null) ?? null;
 }
 
-export function resolveBlogCoverCandidates(
-  post: BlogPost,
-  products: ProductItem[] = [],
-  findProductFn?: (products: ProductItem[], rawSlug?: string) => ProductItem | null,
-): ResolvedBlogCoverCandidate[] {
-  return sharedResolveBlogCoverCandidates(post, products, findProductFn) as ResolvedBlogCoverCandidate[];
+export function resolveBlogCoverCandidates(post: BlogPost): ResolvedBlogCoverCandidate[] {
+  return sharedResolveBlogCoverCandidates(post) as ResolvedBlogCoverCandidate[];
 }
 
-export function resolvePrimaryBlogCoverUrl(
-  post: BlogPost,
-  products: ProductItem[] = [],
-  findProductFn?: (products: ProductItem[], rawSlug?: string) => ProductItem | null,
-): string {
-  return sharedResolvePrimaryBlogCoverUrl(post, products, findProductFn) as string;
+export function resolvePrimaryBlogCoverUrl(post: BlogPost): string {
+  return sharedResolvePrimaryBlogCoverUrl(post) as string;
 }
