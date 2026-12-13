@@ -10,7 +10,9 @@ import {
   escapeHtml,
   findProductBySlug,
   getOriginFromReq,
+  getProductSlug,
   loadCatalogProducts,
+  normalizeSlugParam,
 } from './_lib/catalog.js';
 
 async function loadShellHtml(origin) {
@@ -162,8 +164,9 @@ export default async function handler(req, res) {
   }
 
   // Tự động chuyển hướng 301 về URL sản phẩm đại diện nếu truy cập vào slug cũ / mã phụ đã được gộp
-  if (decodedSlug.trim().toLowerCase() !== product.slug.toLowerCase()) {
-    const redirectLocation = `/san-pham/${product.slug}`;
+  const canonicalSlug = getProductSlug(product);
+  if (normalizeSlugParam(decodedSlug) !== canonicalSlug) {
+    const redirectLocation = `/san-pham/${canonicalSlug}`;
     res.statusCode = 301;
     res.setHeader('Location', redirectLocation);
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
@@ -172,7 +175,7 @@ export default async function handler(req, res) {
   }
 
   const canonicalOrigin = DEFAULT_ORIGIN.replace(/\/$/, '');
-  const canonicalUrl = `${canonicalOrigin}/san-pham/${product.slug}`;
+  const canonicalUrl = `${canonicalOrigin}/san-pham/${canonicalSlug}`;
   const pageTitle = `${buildConciseProductTitle(product.name, 58)} | ${SITE_NAME}`;
   const metaDesc = buildProductMetaDescription(product);
   const imageUrl = product.image

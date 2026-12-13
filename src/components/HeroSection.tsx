@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUpRight, ShieldCheck, ShoppingBag } from 'lucide-react';
-import { ProductItem, SITE_CONFIG } from '../data/affiliateCatalog';
+import { ProductItem, SITE_CONFIG, getProductSlug } from '../data/affiliateCatalog';
 
 interface HeroSectionProps {
   products: ProductItem[];
@@ -161,7 +161,8 @@ export function HeroSection({
                     </div>
 
                     <Link
-                      to={`/san-pham/${primaryDeal.slug}`}
+                      to={`/san-pham/${getProductSlug(primaryDeal)}`}
+                      state={{ product: primaryDeal }}
                       onClick={() => onSelectProduct?.(primaryDeal)}
                       className="block relative aspect-square max-h-[250px] mx-auto w-full rounded-xl overflow-hidden bg-white border border-zinc-100"
                     >
@@ -175,7 +176,8 @@ export function HeroSection({
                     </p>
                     <h2 className="mt-1 font-display text-sm sm:text-base font-semibold text-zinc-900 line-clamp-2">
                       <Link
-                        to={`/san-pham/${primaryDeal.slug}`}
+                        to={`/san-pham/${getProductSlug(primaryDeal)}`}
+                        state={{ product: primaryDeal }}
                         onClick={() => onSelectProduct?.(primaryDeal)}
                         className="hover:text-[#EE4D2D] transition-colors"
                       >
@@ -209,7 +211,8 @@ export function HeroSection({
                     >
                       <div className="flex items-start gap-3">
                         <Link
-                          to={`/san-pham/${item.slug}`}
+                          to={`/san-pham/${getProductSlug(item)}`}
+                          state={{ product: item }}
                           onClick={() => onSelectProduct?.(item)}
                           className="w-20 h-20 rounded-xl overflow-hidden border border-zinc-100 bg-white shrink-0 block"
                         >
@@ -221,7 +224,8 @@ export function HeroSection({
                           </p>
                           <h3 className="mt-0.5 text-xs sm:text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
                             <Link
-                              to={`/san-pham/${item.slug}`}
+                              to={`/san-pham/${getProductSlug(item)}`}
+                              state={{ product: item }}
                               onClick={() => onSelectProduct?.(item)}
                               className="hover:text-[#EE4D2D] transition-colors"
                             >

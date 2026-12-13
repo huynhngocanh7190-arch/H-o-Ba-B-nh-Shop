@@ -9,7 +9,7 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 import {
   CONTACT_INFO,
   CategorySummary,
@@ -18,6 +18,8 @@ import {
   SOCIAL_LINKS,
   findCategoryBySlug,
   findProductBySlug,
+  getProductSlug,
+  normalizeSlugParam,
 } from './data/affiliateCatalog';
 import {
   buildConciseProductTitle,
@@ -144,7 +146,7 @@ function CategoryRouteView({
     [categories, slug],
   );
 
-  if (!loading && categories.length > 0 && !matchedCategory) {
+  if (!loading && !refreshing && categories.length > 0 && !matchedCategory) {
     return (
       <section className="py-16 px-4 text-center max-w-lg mx-auto">
         <h1 className="font-display text-2xl font-bold text-zinc-900">
@@ -206,24 +208,90 @@ function CategoryRouteView({
 interface ProductRouteViewProps {
   products: ProductItem[];
   loading: boolean;
+  refreshing: boolean;
+  error: string | null;
+  onRefresh: () => Promise<void>;
 }
 
-function ProductRouteView({ products, loading }: ProductRouteViewProps) {
+function ProductRouteView({
+  products,
+  loading,
+  refreshing,
+  error,
+  onRefresh,
+}: ProductRouteViewProps) {
   const { slug } = useParams<{ slug: string }>();
-  const activeProduct = useMemo(
+  const location = useLocation();
+  const stateProduct = (location.state as { product?: ProductItem } | null)?.product ?? null;
+
+  const matchedFromCatalog = useMemo(
     () => findProductBySlug(products, slug),
     [products, slug],
   );
 
-  if (loading && products.length === 0) {
+  const activeProduct = useMemo(() => {
+    if (matchedFromCatalog) return matchedFromCatalog;
+    if (stateProduct && slug) {
+      const targetSlug = normalizeSlugParam(slug);
+      const stateSlug = getProductSlug(stateProduct);
+      if (targetSlug && stateSlug && targetSlug === stateSlug) {
+        return stateProduct;
+      }
+    }
+    return null;
+  }, [matchedFromCatalog, stateProduct, slug]);
+
+  // Luôn hiển thị trạng thái "Đang tải sản phẩm..." trong lúc đang tải dữ liệu từ Google Sheets
+  if (!activeProduct && (loading || refreshing || (products.length === 0 && !error))) {
     return (
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 animate-pulse">
-        <div className="h-5 w-64 bg-zinc-200 rounded mb-6" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-6 aspect-square bg-zinc-200 rounded-2xl" />
-          <div className="lg:col-span-6 h-[380px] bg-zinc-200 rounded-2xl" />
+      <div className="bg-[#F8F8FA] min-h-[70vh] py-10 sm:py-14">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-8 flex items-center justify-center gap-3 rounded-2xl bg-white border border-zinc-200/85 px-6 py-5 text-zinc-700 shadow-xs"
+          >
+            <Loader2 className="w-5 h-5 text-[#EE4D2D] animate-spin shrink-0" aria-hidden="true" />
+            <span className="font-display text-base sm:text-lg font-semibold text-zinc-900">
+              Đang tải sản phẩm...
+            </span>
+          </div>
+
+          <div className="animate-pulse">
+            <div className="h-5 w-64 bg-zinc-200 rounded mb-6" />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-6 aspect-square bg-zinc-200 rounded-2xl" />
+              <div className="lg:col-span-6 h-[380px] bg-zinc-200 rounded-2xl" />
+            </div>
+          </div>
         </div>
       </div>
+    );
+  }
+
+  if (!activeProduct && products.length === 0 && error) {
+    return (
+      <section className="py-16 px-4 text-center max-w-lg mx-auto">
+        <h1 className="font-display text-2xl font-bold text-zinc-900">
+          Không thể tải dữ liệu sản phẩm
+        </h1>
+        <p className="mt-2 text-sm text-zinc-600">{error}</p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => void onRefresh()}
+            className="inline-flex items-center justify-center px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+          >
+            Thử tải lại
+          </button>
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center px-6 py-3 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-sm font-semibold rounded-xl transition-colors"
+          >
+            Quay lại trang chủ
+          </Link>
+        </div>
+      </section>
     );
   }
 
@@ -247,14 +315,10 @@ function ProductRouteView({ products, loading }: ProductRouteViewProps) {
     );
   }
 
-  let normalizedCurrentSlug = (slug || '').trim().toLowerCase();
-  try {
-    normalizedCurrentSlug = decodeURIComponent(normalizedCurrentSlug);
-  } catch {
-    // Keep raw normalized slug
-  }
-  if (normalizedCurrentSlug && normalizedCurrentSlug !== activeProduct.slug.toLowerCase()) {
-    return <Navigate to={`/san-pham/${activeProduct.slug}`} replace />;
+  const normalizedCurrentSlug = normalizeSlugParam(slug);
+  const canonicalSlug = getProductSlug(activeProduct);
+  if (normalizedCurrentSlug && canonicalSlug && normalizedCurrentSlug !== canonicalSlug) {
+    return <Navigate to={`/san-pham/${canonicalSlug}`} replace />;
   }
 
   return <ProductDetailPage product={activeProduct} allProducts={products} />;
@@ -959,7 +1023,15 @@ export default function App() {
           />
           <Route
             path="/san-pham/:slug"
-            element={<ProductRouteView products={products} loading={loading} />}
+            element={
+              <ProductRouteView
+                products={products}
+                loading={loading}
+                refreshing={refreshing}
+                error={error}
+                onRefresh={refresh}
+              />
+            }
           />
           <Route
             path={BLOG_PATH}

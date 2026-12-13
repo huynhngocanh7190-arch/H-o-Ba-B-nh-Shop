@@ -2,73 +2,89 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.haobabanh.com/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://www.haobabanh.com/blog</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.haobabanh.com/gioi-thieu</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.haobabanh.com/lien-he</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.haobabanh.com/chinh-sach-tra-hang-hoan-tien</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.haobabanh.com/chinh-sach-bao-mat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/danh-muc/xe-dap-xe-dien</loc>
+    <loc>https://www.haobabanh.com/blog/kinh-nghiem-chon-mua-xe-dien-3-banh-cho-nguoi-gia</loc>
     <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.haobabanh.com/src/assets/images/blog_xe_dien_3_banh_nguoi_gia_1797074973705.jpg</image:loc>
+      <image:title>Kinh nghiệm chọn mua xe điện 3 bánh cho người già an toàn, dễ lái</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.haobabanh.com/danh-muc/xe-dap-xe-dien</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.haobabanh.com/danh-muc/mu-bao-hiem</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.haobabanh.com/danh-muc/dien-thoai</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.haobabanh.com/danh-muc/xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.haobabanh.com/danh-muc/may-tinh-ban</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.haobabanh.com/danh-muc/do-an-vat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-chinh-hang-osaka-x5-pro-xe-3-banh-danh-cho-nguoi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-osaka-x5-pro</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -77,48 +93,28 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-hotgirll-new-sk8-mau-xe-dien-cho-hoc-sinh-xe-dien</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/xe-dien-hotgirl-new-sk8</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-m3c3iz78umg140.jpg</image:loc>
-      <image:title>Xe Điện HotGirll New SK8, Mẫu xe điện cho Học Sinh, Xe điện Hotrend cho nữ, Mẫu Newber mới 2026</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-m3bxak8tfaqp5b.jpg</image:loc>
+      <image:title>Xe Điện HotGirll New SK8, Xe điện hotgirl,Xe điện hottrend, Mẫu mới 2026 bản mới nhất, 4 bình điện, 48V15AH, Pin lithium</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-tro-luc-g-force-c14-gap-gon-bo-cop-tien-loi-xe-dap</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-tro-luc-g-force-c14</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134201-81ztc-mvmyd8nbyjuq72.jpg</image:loc>
-      <image:title>Xe đạp điện trợ lực G-Force C14 gấp gọn bỏ cốp tiện lợi. Xe đạp trợ lực động cơ 400w. BH 12 Tháng</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-gap-gon-g-force-c14-bo-cop-tien-loi-xe-dap-tro-luc-dien</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mvzugobmq70q0d.jpg</image:loc>
-      <image:title>[Hỏa tốc HCM] Xe điện gấp gọn G-Force C14 bỏ cốp tiện lợi. Xe đạp trợ lực điện 3 chế độ. BH 12 tháng</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-tro-luc-gap-gon-bo-cop-tien-loi-xe-dien-pin-dong-co</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mnmjzf0eq1hk8c.jpg</image:loc>
-      <image:title>Xe đạp điện trợ lực gấp gọn bỏ cốp tiện lợi. Xe điện pin động cơ 400w. BH 12 tháng</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mvmzv7cfugwaf5.jpg</image:loc>
+      <image:title>Xe đạp điện trợ lực G-Force C14 gấp gọn bỏ cốp tiện lợi. Xe đạp trợ lực điện chính hãng BH 12 tháng</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-tro-luc-ado-a20-air-xe-dap-dien-gap-gon-nhe-truyen</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -128,7 +124,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-cao-cap-i6-niceshine-2026-mau-xe-dap-dien-cho-hoc</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -138,7 +134,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-tro-luc-gap-gon-tien-loi-de-bo-vao-cop-xe-dien-co-ba</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -148,7 +144,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-tro-luc-gap-de-dang-de-vao-cop-xe-o-to-dong-co-400w</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -158,7 +154,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-thong-nhat-mini-nu-ld-24-26-inch-chinh-hang-new-24-26</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -168,7 +164,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-the-thao-nguoi-lon-26-inch-limit-rancing-vanh-duc-khung</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -177,18 +173,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-hotgirll-new-sk8-xe-dien-hotgirl-xe-dien-hottrend-mau</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-m3bxak8tfaqp5b.jpg</image:loc>
-      <image:title>Xe Điện HotGirll New SK8, Xe điện hotgirl,Xe điện hottrend, Mẫu mới 2026 bản mới nhất, 4 bình điện, 48V15AH, Pin lithium</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-tro-luc-gap-gon-bo-cop-tien-loi-gicylex-x1-pro-7</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -198,7 +184,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-road-tay-cong-xdlim-ah18-coi-no-khung-nhom-khong-moi-han</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -207,38 +193,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-tro-luc-g-force-c14-gap-gon-bo-cop-tien-hbb-0015</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mvmzv7cfugwaf5.jpg</image:loc>
-      <image:title>Xe đạp điện trợ lực G-Force C14 gấp gọn bỏ cốp tiện lợi. Xe đạp trợ lực điện chính hãng BH 12 tháng</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/lip-van-xe-dap-7-tang-the-thao-dia-hinh-lip-tha-5-6-8</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-m031qzg4q2kv2c.jpg</image:loc>
-      <image:title>Líp vặn xe đạp 7 tầng thể thao địa hình líp thả 5 6 8</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/carte-nhom-xe-dien-quantum</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-mcvy5unvc6rj4d.jpg</image:loc>
-      <image:title>Carte nhôm xe điện QUANTUM</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-duc-gap-vao-cop-xe-pin-lithium-400w-bao-hiem-24-thang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -248,7 +204,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-super-sk8-400w-xe-dap-dien-hot-2025-ban-moi-nhat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -257,18 +213,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/pedan-ban-dap-nhom-xe-dap-coot-14mm-gia-ban-1-cap</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/c8786bb96d2b2d21b7a0098f75881c0e.jpg</image:loc>
-      <image:title>pedan ( bàn đạp ) nhôm xe đạp coót 14mm ( giá bán 1 cặp )</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/phu-hop-tre-7-14-tuoi-xe-dap-the-thao-giam-xoc-phanh-dia-doi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -277,8 +223,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dap-xaming-nam-a8-tay-ngang-cho-be-tu-2-10-tuoi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/xe-dap-tre-em-xaming-a8</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -288,7 +234,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-california-city-350-2026-khung-nhom-shimano-24-toc-do</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -298,7 +244,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-cao-cap-moka-niceshine-2026-mau-xe-dap-dien-cho-hoc</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -308,7 +254,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-the-thao-mingu-inova-promax-khung-hop-kim-thep-carbon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -318,7 +264,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-inox-chong-han-gi-thong-nhat-gn-05-26</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -328,7 +274,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-nu-xe-dap-mini-thong-nhat-new-ld-size-24-va-26</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -338,7 +284,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/tay-thang-xe-dap-tay-phanh-cho-xe-dap-tre-em-va-xe-dap-nguoi-lon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -348,7 +294,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-danh-cho-hoc-sinh-newber-g6-2026-xe-dap-dien-phu-hop</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -358,7 +304,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dia-hinh-xaming-xe-the-thao-nam-giam-xoc-cho-be-8-18-tuoi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -368,7 +314,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-nu-mini-thong-nhat-tang-luc-giac-khoa-chan-chan-dem-sau</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -378,7 +324,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-single-hang-vn-lap-rap-new-100-khung-thep</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -388,7 +334,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-gap-400w-nhe-gon-tien-loi-dong-co-manh-me-pin</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -398,7 +344,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dia-hinh-the-thao-xaming-nam-giam-soc-truoc-cho-be-6-15</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -408,7 +354,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-mini-nu-coolki-26-inch-xe-limit-racing-chinh-hang-xe-dap</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -418,7 +364,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-thong-nhat-the-thao-cpd-700c-3-dia-8-lip-shimano-khung</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -427,18 +373,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dap-tre-em-xaming-a8-dang-xe-dua-dia-hinh-cho-be-tu-12-den-16</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mnvhy1fmqpzcad.jpg</image:loc>
-      <image:title>Xe đạp trẻ em Xaming A8 dáng xe đua địa hình cho bé (từ 12 đến 16 có bánh phụ) và (18 - 20 có chân chống)</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dia-hinh-phanh-dia-cho-be-hang-cao-cap-xas-voi-khung-chac</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -448,7 +384,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-thong-nhat-mini-nu-new-chinh-hang-24-26-inch-ld-cho-hoc</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -458,7 +394,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-thong-nhat-mini-nu-ld-24-ld-26-2026</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -468,7 +404,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-tro-luc-gap-gon-cua-thuong-hieu-tien-loi-de-bo-vao</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -477,18 +413,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dum-moay-o-nhom-lip-tha-phanh-vanh-chay-bac-dan-24-28-32-36-lo</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/ae380d49aa37c609b0424e6ef069477f.jpg</image:loc>
-      <image:title>Đùm Moay ơ nhôm Líp thả phanh vành chạy Bạc đạn 24 28 32 36 lỗ</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-mini-nu-size-26inch-milina-amida-cho-tre-tren-10-tuoi-va</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -498,7 +424,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-tre-em-xe-dap-mini-xaming-1-khung-size-20-22-24-cho-be-tu</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -508,7 +434,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/ic-450w-500w-khien-xe-dap-dien</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -518,7 +444,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/thuong-hieu-cua-duc-xe-dap-dien-co-the-de-dang-gap-lai-thanh-cop</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -527,18 +453,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/ghi-dong-xe-dap-dien-chu-a-asama-dk-bike</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lzu709edy4ypc2.jpg</image:loc>
-      <image:title>Ghi đông xe đạp điện chữ A (Asama, Dk bike...)</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-the-thao-thong-nhat-mtb-26-02-chinh-hang-gn-2-0-gn2-0</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -548,7 +464,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-chinh-hang-xaming-gio-may-vip-xe-dap-cho-be-gai</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -558,7 +474,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-gap-gon-tien-loi-de-bo-vao-cop-o-to-rat-thuan-tien</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -568,7 +484,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-gap-gon-shibomei-xe-gon-nhe-tien-su-dung</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -578,7 +494,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-the-thao-thong-nhat-super26s-3-dia-8-lip-1m5-1m85-hoc</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -588,7 +504,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dua-fascino-fr700s-pro-cuoc-cong-3-dia-7-lip-size-48-hang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -598,7 +514,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/ban-dap-co-the-gap-gon-danh-cho-xe-dap-xe-dap-dien-th-978</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -607,18 +523,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-tro-luc-gap-de-dang-de-vao-cop-xe-o-to-hbb-0055</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-m4biqh8ae32fa0.jpg</image:loc>
-      <image:title>Xe đạp điện trợ lực gấp, dễ dàng để vào cốp xe ô tô, động cơ 400W, pin Lithium, bảo hành 18 tháng, xe thay thế</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-the-thao-thong-nhat-spd-v5-khung-nhom-de-shimano</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -628,7 +534,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-cao-cap-x-wilz-2026-mau-xe-dien-nho-gon-danh-cho-hoc</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -638,7 +544,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-mini-nu-thong-nhat-ld-tu-1m4-1m7-di-hoc-di-lam-di-vho-bao</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -648,7 +554,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-mini-nhieu-hang-new-thong-nhat-viet-nhat-tango-mxma-mini</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -658,7 +564,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-thong-nhat-mini-nu-ld-tu-1m3-1m75-di-hoc-di-lam-duyen</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -668,17 +574,17 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-bao-ve-dau-cho-be-tang-kem-kinh-tat-ca-cac-mau-be</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mhk98orfuku93b.jpg</image:loc>
-      <image:title>Mũ bảo hiểm bảo vệ đầu cho bé tặng kèm kính tất cả các mẫu,bé tập đi - tập ngồi xe - chạy xe đạp hình thú ngộ nghĩnh</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mp2223r64jyjc2.jpg</image:loc>
+      <image:title>Mũ bảo hiểm bảo vệ đầu cho bé tặng kèm kính tất cả các mẫu, bé tập đi - tập ngồi xe - chạy xe đạp hình thú ngộ nghĩnh</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/den-led-phan-quang-an-toan-khi-chay-bo-ban-dem</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -688,7 +594,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-abus-airbreaker-moi-mu-bao-hiem-aero-sieu-nhe-cho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -697,18 +603,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-bao-ve-dau-cho-be-tang-kem-kinh-tat-ca-cac-hbb-0064</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mp2223r64jyjc2.jpg</image:loc>
-      <image:title>Mũ bảo hiểm bảo vệ đầu cho bé tặng kèm kính tất cả các mẫu, bé tập đi - tập ngồi xe - chạy xe đạp hình thú ngộ nghĩnh</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-1-2-dang-ngua-carbon-mu-bao-hiem-the-thao-dang-dua</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -718,7 +614,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-bao-hiem-cho-be-non-tap-di</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -728,7 +624,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-mu-bao-hiem-the-thao-nam-nu-nua-dau-chinh-hang-cao-cap-bao</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -738,7 +634,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-luoi-trai-nua-dau-dua-ngua-nhe-nhang-thoi-trang-di</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -748,7 +644,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-di-xe-dap-co-dem-an-toan-va-den-duoi-noi-bat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -758,7 +654,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-xe-dap-sieu-nhe-200g-ultra-co-kinh-tu-tinh-18-lo</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -768,7 +664,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-bao-hiem-the-thao-3-soc-du-mau</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -778,7 +674,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-non-bao-hiem-xe-dap-the-thao-danh-cho-nguoi-lon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -788,7 +684,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/rockbros-xe-dap-dien-mu-bao-hiem-an-toan-chac-chan-thoang-khi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -798,7 +694,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-chinh-hang-nua-dau-kinh-am-chong-tia-hop-nam-nu-doi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -808,7 +704,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-xe-dap-the-thao-zhencool-chinh-hang-size-52-62cm</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -818,7 +714,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-xe-dap-co-kinh-tu-tinh-an-toan-nhe-thoang-khi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -828,7 +724,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-tre-em-cho-be-tu-2-10-tuoi-sieu-nhe-dung-di-xe-dap</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -838,7 +734,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mieng-lot-mu-bao-hiem-silicon-xe-may-xe-dap-giup-thoang-khi-bao</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -848,7 +744,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-poc-mu-bao-hiem-the-thao-xe-dap-poc-07-phien-ban-khoa-nam</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -858,7 +754,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/benytro-27-mieng-dem-xop-lot-non-bao-hiem-nhieu-mau-thay-the</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -868,7 +764,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-ve-dau-mumguard-jizo-helmet-cho-be-hang-chinh-hang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -878,7 +774,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-bao-hiem-ca-heo-cao-cap-thoi-trang-free-size-an-toan-cho-nam</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -888,7 +784,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-bao-hiem-the-thao-dua-ngua</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -898,7 +794,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-ngua-nguoc-gangster-tem-the-thao-cao-cap-mu-dep-chuan-chat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -908,7 +804,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-di-xe-dap-mmluck-thiet-bi-xe-dap-dua-co-the-dieu</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -918,7 +814,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/west-biking-mu-bao-hiem-trong-luong-nhe-an-toan-khi-di-xe-dap</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -928,7 +824,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/rockbros-mu-bao-hiem-cho-be-tre-em-xe-dap-sieu-nhe-thoang-khi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -938,7 +834,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-mu-bao-hiem-the-tha-nam-nu-nua-dau-chinh-hang-cao-cap-bao</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -948,7 +844,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-sieu-nhe-scoot-and-ride-chinh-hang-cho-tre-em</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -958,7 +854,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dem-yen-sau-xe-dap-cuc-em-cuc-ben</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -968,7 +864,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-kufun-an-toan-cho-tre-em-dieu-chinh-duoc-va-thoang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -978,7 +874,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-bao-hiem-ban-the-thao-poc-p10-a-mau-non-sieu-nhe-thong-gio</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -988,7 +884,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-bao-hiem-nua-dau-kieu-dang-duoi-nhon-cho-be-tu-6-13-tuoi-du</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -998,7 +894,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/combo-2-mu-bao-hiem-luoi-trai-thoi-trang-nam-nu-soc-ke-mu-gon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1008,7 +904,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-bao-hiem-xe-dap-nguoi-lon-protec-win-002-tieu-chuan-chau-au</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1018,7 +914,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-leo-nui-duong-moi-duoc-han-bang-kinh-che-co-the-thao</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1028,7 +924,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-zhencool-dung-cho-dap-xe-kieu-dang-mua-he-xe-dap-leo-nui-rat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1038,7 +934,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/rockbros-mu-bao-hiem-kem-kinh-bao-ho-chuyen-dung-danh-cho-be-di</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1048,7 +944,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-abus-airbreaker-sieu-nhe-khi-dong-hoc-cho-mtb-duong</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1058,7 +954,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/blackon-24-cai-bo-mu-bao-hiem-ben-trong-bo-dung-cu-dem-di-xe-dap</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1068,7 +964,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-nua-dau-dua-ngua-mau-the-thao-nhe-nhang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1078,7 +974,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mieng-lot-non-bao-hiem-xe-may-xe-dap-giup-thoang-khi-bao-ve-da</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1088,7 +984,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-bao-hiem-the-thao-cho-xe-dap-fornix-nx3-danh-cho-nguoi-lon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1098,7 +994,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/den-gan-mu-bao-hiem-xe-dap</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1108,7 +1004,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-mu-bao-hiem-the-thao-nam-nu-nua-dau-chinh-hang-dua-ngua</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1118,7 +1014,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-tich-hop-kinh-bao-ho-hai-che-do-kem-den-led-sieu-nhe</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1128,7 +1024,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-luoi-trai-dai-da-cho-nam-nu-non-bao-hiem-thoi-trang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1138,7 +1034,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/giao-hang-2-ngay-mu-bao-hiem-xe-dap-the-thao-chinh-hang-uy-tin</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1148,7 +1044,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-vai-co-luoi-trai-di-xe-dap-swat-x5-tien-dung-hoat-dong-ngoai</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1158,7 +1054,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-bao-hiem-the-thao-xe-dap-poc-falcon-co-kinh-full-box-phien</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1168,7 +1064,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-tre-em-cho-be-tu-3-10-tuoi-sieu-nhe-dung-di-xe-dap</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1178,7 +1074,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/wishaweo-27-cai-bo-mu-bao-hiem-ben-trong-bo-dem-di-xe-dap-kin</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1188,7 +1084,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-luoi-trai-ke-soc-den-trang-nam-nu-doi-nhe-khong-dau</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1197,8 +1093,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/mieng-lot-mu-bao-hiem-silicon-xe-may-xe-dap-giup-hbb-0114</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/mieng-lot-mu-bao-hiem-silicon-xe-may-xe-dap-giup-hbb-0109</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1208,7 +1104,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-xe-dap-the-thao-cao-cap-deviate-thoang-khi-co-num</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1217,8 +1113,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-tre-em-cho-be-tu-2-10-tuoi-sieu-nhe-dung-hbb-0116</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-tre-em-cho-be-tu-2-10-tuoi-sieu-nhe-dung-hbb-0111</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1228,7 +1124,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mu-bao-hiem-xe-dap-rockbros-sieu-nhe-an-toan-thoang-khi-the-thao</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1238,7 +1134,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/non-the-thao-tiant-d03-kinh-nam-cham-cuc-ngau-co-san-tui-va-hop</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1248,7 +1144,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/rockbros-mu-bao-hiem-xe-dap-zk-013-hill-co-den-hau-led-8-bong-mu</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1258,7 +1154,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/rockbros-mu-bao-hiem-xe-dap-nguoi-lon-den-hau-8-led-pc-eps-duc</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1268,7 +1164,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-thanh-ly-loi-the-linh-store-duoi-1-trieu-spx-cap-nhat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1277,8 +1173,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-j7-prime-may-cu</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j7-prime</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1287,18 +1183,18 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j6-plus-j610-hang-tan-trang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j6-plus</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lv0nzq3yaayh92.jpg</image:loc>
-      <image:title>ĐIỆN THOẠI SAMSUNG GALAXY J6 PLUS J610 [ HÀNG TÂN TRANG ]</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-m6yx2yvb99o851.jpg</image:loc>
+      <image:title>{VOILTE} SamSung galaxy J6 plus ( tặng cáp sạc)</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-4g-105-2-sim-co-volte-pin-trau-loa-to-song-khoe-cho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1308,7 +1204,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-mini-4g-lte-ban-phim-viettel-cho-nguoi-gia-pin-trau</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1317,28 +1213,18 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-2-sim-4g-lte-samsung-galaxy-j6-plus-ram-3g-32g-may</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j2-prime</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-m13lzjj6e87v87.jpg</image:loc>
-      <image:title>ĐIện Thoại 2 sim 4G LTE Samsung Galaxy J6 Plus ram 3G/32G Máy Chính Hãng Tặng Cáp Sạc</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-thong-minh-4g-lte-gia-re-samsung-galaxy-j2-prime-g532</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134201-7qukw-lf29jzd7skevf8.jpg</image:loc>
-      <image:title>ĐIỆN THOẠI THÔNG MINH 4G LTE GIÁ RẺ SAMSUNG GALAXY J2 PRIME (G532)</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lnigpy7e63u593.jpg</image:loc>
+      <image:title>[ HÀNG CHÍNH HÃNG ] ĐIỆN THOẠI 4G GIÁ RẺ SAM SUNG GALAXY J2 PRIME G532 ( MÁY CŨ )</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-mini-nap-gap-i16-promax-thoi-trang-2-sim-cho-tre-em</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1348,7 +1234,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j600-2018</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1357,18 +1243,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-thong-minh-gia-re-samsung-galaxy-j2-prime-g532-ho-tro</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/sg-11134201-824gv-mpur6zi1zbwi9e.jpg</image:loc>
-      <image:title>Điện Thoại Thông Minh Giá Rẻ Samsung Galaxy J2 prime G532 Hỗ Trợ 4G (1,5/8Gb) máy đẹp, android cao xem ytb, fb, tt</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-105-4g-cuc-gach-4g-gia-re-cho-hoc-sinh-dien-thoiaj</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1378,7 +1254,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j810-j8-2018-may-tan-trang-thay-man-vo</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1388,7 +1264,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j7-pro-hang-tan-trang-dep-tren-95</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1397,18 +1273,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j7-prime-may-tan-trang-keng-99-pin-moi</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mrri96qfpq84a4.jpg</image:loc>
-      <image:title>Điện thoại Samsung Galaxy J7 Prime máy tân trang keng 99% Pin mới .</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-mini-sieu-nho-cam-ung-soyes-xs15-soyes-xs-16</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1417,28 +1283,18 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/voilte-samsung-galaxy-j6-plus</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/dien-thoai-oppo-a3s</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-m6yx2yvb99o851.jpg</image:loc>
-      <image:title>{VOILTE} SamSung galaxy J6 plus ( tặng cáp sạc)</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/oppo-a3s-hang-tan-trang-dep-95-dien-thoai-oppo-gia-re-pin-trau</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-m8vsc4a0vg5ee7.jpg</image:loc>
-      <image:title>[VoLTE] Oppo A3S Hàng Tân Trang Đẹp 95% - ĐIện Thoại Oppo giá rẻ, pin trâu, Màn Lớn Tặng cáp sạc</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-m8d8357pqdfm11.jpg</image:loc>
+      <image:title>Điện Thoại Thông Minh CHính Hãng Oppo A3s đã qua sử dụng, đẹp, pin trâu, camere đỉnh</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/chan-sac-thay-the-cho-ipx-den-16promax</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1448,7 +1304,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-motorola-stylus-2024-ram8-128-pin5000-snapdragon6gen1</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1458,7 +1314,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j5-prime-ram-2-16-4g-lte-chinh-hang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1467,28 +1323,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j2-prime-may-tan-trang-dep-tren-95</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lp6ztpdho4su6f.jpg</image:loc>
-      <image:title>điện thoại samsung galaxy j2 prime máy tân trang đẹp trên 95%</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-j7-prime-ram-3-32-may-tan-trang-dep-tren-95</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mjqqo6kky32c76.jpg</image:loc>
-      <image:title>Điện thoại Samsung J7 Prime Ram 3/32 Máy tân trang đẹp trên 95%</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-nguoi-gia-viettell-v800pro-2026-chuan-song-4g-dung</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1498,7 +1334,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-chinh-hang-samsung-a20-ram-3-32gb-may-tan-trang-moi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1508,7 +1344,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-a02-4g-lte-ram-3g-32gb-chinh-hang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1518,7 +1354,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-nokia-105-4g-2-sim-co-volte-pin-trau-loa-to-song-khoe</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1528,7 +1364,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/oppo-f11-tan-trang-dep-nhu-moi-pin-trau-gia-re-tang-cap-sac</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1538,7 +1374,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-a750-a7-2018-hang-tan-trang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1547,18 +1383,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/samsung-galaxy-j2-prime-may-cu</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lruprmtb65l0a5.jpg</image:loc>
-      <image:title>[ ĐIỆN THOẠI 4G ] SAMSUNG GALAXY J2 PRIME ( máy cũ )</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-a6-plus-4-32-4g-lte-may-chinh-hang-may</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1568,17 +1394,17 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-apple-iphone-17e-256gb</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mles36i5sf0o12.jpg</image:loc>
-      <image:title>Điện Thoại Apple iPhone 17e 256GB</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mlhcb08hvk0532.jpg</image:loc>
+      <image:title>Apple iPhone 17e 256GB Chính hãng ZP/A</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-s25-ultra-5g-hang-chinh-hang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1587,18 +1413,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-j7-prime</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lnigpy7eabjh86.jpg</image:loc>
-      <image:title>[ 4G VOLTE ] điện thoại j7 prime</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-a17-5g-8gb-128gb-hang-chinh-hang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-a17-5g</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1608,7 +1424,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-a750-may-tan-trang-dep-tren-95</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1618,7 +1434,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-4g-mobell-rock-7-pin-trau-kiem-sac-du-phong-tam-thoi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1627,18 +1443,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-thong-minh-chinh-hang-oppo-a3s-da-qua-su-dung-dep-pin</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-m8d8357pqdfm11.jpg</image:loc>
-      <image:title>Điện Thoại Thông Minh CHính Hãng Oppo A3s đã qua sử dụng, đẹp, pin trâu, camere đỉnh</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/nuoc-rua-falcon-530-lau-kinh-ve-sinh-dien-thoai-k-mui-hoi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1648,7 +1454,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-itel-it8010-4g-lte-xai-sim-viettel-vina-mobi-ok-co</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1658,7 +1464,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-gia-re-oppo-a83-2sim-ram-6g-128g-chinh-hang-cau-hinh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1668,7 +1474,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-9t-pin-6000mah-ram-6g-128gb-dien-thoai-gia-re-chinh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1678,7 +1484,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j3-pro-samsung-galaxy-j7-pro-4g-lte</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1688,7 +1494,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/man-hinh-samsung-a01-a02-a02s-a03-a03s-a10-a10s-a11-a12-a32-m02</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1698,7 +1504,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-apple-iphone-17-pro-max-512gb</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1708,7 +1514,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-chinh-hang-samsung-a50-ram-4-64gb-hang-tan-trang-moi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1717,18 +1523,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/apple-iphone-17e-256gb-chinh-hang-zp-a</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mlhcb08hvk0532.jpg</image:loc>
-      <image:title>Apple iPhone 17e 256GB Chính hãng ZP/A</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-cu-samsung-a10-ho-tro-volte-sim-4g-5g</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1738,7 +1534,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/man-hinh-gx-chinh-hang-tuong-thich-cho-x-xr-xs-xsm-11-11pro-12</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1748,7 +1544,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/khay-xop-dung-dien-thoai-man-hinh-gia-xuong</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1758,7 +1554,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-di-dong-masstel-izi15-4g-chinh-hang</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1768,7 +1564,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-lg-v50-thinq-3-camera-ban-han-quoc-ram-6g-128g</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1778,7 +1574,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-vsmart-joy3-pin-5000mah-chinh-hang-gia-re-dien-thoai</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1788,7 +1584,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/den-led-35-bong-cam-tay-sieu-sang-dung-pin-chan-pho-thong-4cm-su</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1798,7 +1594,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-viettel-sumo-v1s-4g-chinh-hang-gia-re-2-sim-phim-bam</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1807,28 +1603,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-j2-prime-g532-may-cu</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-ma8f579jey2a38.jpg</image:loc>
-      <image:title>Điện Thoại Samsung Galaxy j2 Prime G532 [ MÁY CŨ ]</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-4g-gia-re-sam-sung-galaxy-j2-prime-g532-may-cu</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lnigpy7e63u593.jpg</image:loc>
-      <image:title>[ HÀNG CHÍNH HÃNG ] ĐIỆN THOẠI 4G GIÁ RẺ SAM SUNG GALAXY J2 PRIME G532 ( MÁY CŨ )</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-sim-vina-phone-data-5g-vao-mang-1-nam-mien-phi-12</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1838,7 +1614,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dien-thoai-viettel-t2-4g-2-4-1400mah-chinh-hang-dung-cho-moi-nha</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1848,7 +1624,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/bo-man-hinh-xiaomi-redmi-chat-luong-cao-bao-test-man-hinh-bao</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1857,18 +1633,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dien-thoai-samsung-galaxy-a17-5g-8gb-128gb</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mst9armlvnyd9e.jpg</image:loc>
-      <image:title>Điện Thoại Samsung Galaxy A17 5G 8GB/128GB</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/dien-xe-ba-banh-dem-ghe-da-nang-bao-jinpeng-moi-nhat-ban-dao</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1878,7 +1644,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/kinh-chup-den-trang-g9-vo-tron-khong-co-den-mo-hinh-cau-den-chum</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1888,7 +1654,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/tu-tap-tin-khoa-phan-vung-gia-do-tu-thiec-kep-nhua-khoa-an-toan</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1897,28 +1663,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-osaka-x5-pro-2026-xe-3-banh-danh-cho-nguoi-gia</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mdvzp9yah2bo22.jpg</image:loc>
-      <image:title>Xe Điện 3 Bánh OSAKA-X5 Pro - 2026, Xe 3 Bánh Dành Cho Người Già, Người Khuyết Tật, Di chuyển 70km/lần</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat-chay-cau-visai</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mkr9v5i7l2pyb9.jpg</image:loc>
-      <image:title>Xe điện ba bánh cho người già, Người khuyết tật, Chạy cầu visai chống lật đổ, Mẫu xe OSAKA X5 PRO, Mẫu mới năm 2026</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-mini-ban-nang-cap-2025-xe-dien-cao-cap-cho-moi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1928,7 +1674,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-xich-lo-can-bang-3-banh-danh-cho-nguoi-cao-tuoi-phuc-hoi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1937,18 +1683,18 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-super-f68-xe-danh-cho-nguoi-gia-nguoi-khuyet-tat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-f68</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lq8xyroomywna0.jpg</image:loc>
-      <image:title>Xe điện 3 bánh Super F68, Xe dành cho người già, Người khuyết tật, khung thép chắc chắn</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-m9u3wfln09c4cd.jpg</image:loc>
+      <image:title>Xe điện ba bánh f68, Xe điện dành cho người già, Người khuyết tật, Quãng đường di chuyển 70km, Mẫu mới nhất 2026,</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mau-xe-ba-banh-dien-moi-danh-cho-nguoi-gia-xe-dien-gia-dinh-nho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1958,7 +1704,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-f88-02-xe-dien-3-banh-2-hang-ghe-xe-dien-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1968,7 +1714,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-moi-cho-nguoi-gia-xe-ba-banh-cho-nguoi-gia-xe-tay-ga</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1978,7 +1724,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-3-banh-dien-giant-m133s-48v20ah-danh-cho-nguoi-khuyet-tat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1988,7 +1734,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-ba-banh-mini-cho-nguoi-gia-cho-hang-dua-don-tre-ben-bi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1998,7 +1744,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-may-dien-3-banh-kl12-co-mui-xe-dien-cho-nguoi-gia-cho-chau-di</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2008,7 +1754,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-dien-mau-ban-chay-xe-dien-co-nho-xe-dien-ho-tro-di</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2018,7 +1764,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-promax-model-new</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2027,18 +1773,18 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat-mau-xe-super-r</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-super-r</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134201-81ztc-msch7z5cbpxefc.jpg</image:loc>
-      <image:title>Xe điện ba bánh cho người già, Người khuyết tật, Mẫu xe SUPER R, Quảng đường di chuyển 70km, Mẫu mới năm 2026</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-mdmml3liktl1e7.jpg</image:loc>
+      <image:title>Xe điện 3 bánh SuperR-2026, Dành Cho Người Già, Người Khuyết Tật</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/nha-may-ban-hang-truc-tiep-xe-may-dien-ba-banh-co-the-ngoi-cho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2048,7 +1794,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-ba-banh-cho-nguoi-lon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2058,7 +1804,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-cho-nguoi-cao-tuoi-oder</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2068,7 +1814,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-dien-nho-feige-dung-trong-nha-phu-hop-cho-phu-nu-va</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2077,18 +1823,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-ba-banh-f68-xe-dien-danh-cho-nguoi-gia-nguoi-khuyet-tat</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-m9u3wfln09c4cd.jpg</image:loc>
-      <image:title>Xe điện ba bánh f68, Xe điện dành cho người già, Người khuyết tật, Quãng đường di chuyển 70km, Mẫu mới nhất 2026,</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-hakimi-g9-pro</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2098,7 +1834,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-model-new-nho-gon-de-su-dung-cho-nguoi-lon-tuoi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2108,17 +1844,17 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-3-banh-nguoi-lon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-m6hyut5xxc1k5f.jpg</image:loc>
-      <image:title>[ 🌸HÀNG ORDER🌸] Xe đạp 3 bánh người lớn</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mecpgpiugydhe1.jpg</image:loc>
+      <image:title>Xe đạp 3 bánh người lớn -Oder</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-ba-banh-hang-sang-cho-nguoi-lon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2128,7 +1864,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat-xe-dien-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2138,7 +1874,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-viet-nhat-2025-xe-dien-hakasi-v6-dong-co-2000w</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2148,7 +1884,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mau-moi-danh-day-ga-cho-gia-hai-cho-ngoi-dap-tay-ga-xe-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2157,18 +1893,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-super-r-model-new-dep-sang-trong</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-mck8gbg1epp8f6.jpg</image:loc>
-      <image:title>Xe điện 3 bánh super R model new đẹp, sang trọng</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-dien-cao-cap-xe-dien-gia-dinh-xe-ba-banh-dien-co-nho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2178,7 +1904,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-cabin-cao-cap-hakimi-x10-pro</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2188,7 +1914,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-dien-ba-banh-cho-nguoi-lon-nguoi-gia</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2198,7 +1924,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-super-r68-danh-cho-nguoi-gia-nguoi-khuyet-tat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2207,18 +1933,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat-mau-xe-hbb-0215</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-m3c3oy8seb3cb3.jpg</image:loc>
-      <image:title>Xe điện ba bánh cho người già, Người khuyết tật, Mẫu xe SUPER R, Quảng đường di chuyển 70km, Mẫu mới năm 2026</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-quay-tay-cho-nguoi-lon-nguoi-di-lai-khong-thuan-tien</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2227,18 +1943,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-superr-2026-danh-cho-nguoi-gia-nguoi-khuyet-tat</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-mdmml3liktl1e7.jpg</image:loc>
-      <image:title>Xe điện 3 bánh SuperR-2026, Dành Cho Người Già, Người Khuyết Tật</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-kieu-chau-au-danh-cho-cha-me-cho-con-xe-ba-banh-di-nguoc</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2248,7 +1954,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-cho-nguoi-gia-xe-dien-3-banh-super-sport-hk88-mau</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2258,7 +1964,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-dap-chan-thanh-thieu-nien-xe-dap-nhan-luc-nho-gon-cho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2268,7 +1974,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-cabin-hakimi-v5-pro</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2278,7 +1984,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-cho-nguoi-gia-di-cho-dap-chan-xe-ba-banh-nhan-luc-cho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2288,7 +1994,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-dien-oder</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2298,7 +2004,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-dien-danh-cho-nguoi-cao-tuoi-xe-dap-di-chuyen-giai</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2308,7 +2014,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-dap-nguoi-gia-nguoi-lon-cho-hang-hai-dung-the-thao-di</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2318,7 +2024,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-vua-ba-banh-xe-sang-xin-doc-la-chat-ngat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2328,7 +2034,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-dien-moi-xe-tay-ga-nho-da-nang-danh-cho-nguoi-trung</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2338,7 +2044,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-lan-dien-ba-banh-gap-gon-dong-co-manh-me-ho-tro-di-chuyen-cho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2348,7 +2054,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-tap-di-nguoi-gia-ba-banh-day-ngoi-duoc-nhe-gap-gon-di-cho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2357,28 +2063,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dap-3-banh-nguoi-lon-oder</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mecpgpiugydhe1.jpg</image:loc>
-      <image:title>Xe đạp 3 bánh người lớn -Oder</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.haobabanh.com/san-pham/xe-dap-3-banh-nguoi-lon-hang-order</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-ly7f44p2u6a525.jpg</image:loc>
-      <image:title>Xe đạp 3 bánh người lớn- Hàng Order</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-shanghai-forever-gia-nho-chay-bang-ban-danh-cho-nguoi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2388,7 +2074,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-cabin-co-canh-cua-mnd-j800</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2398,7 +2084,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-ba-banh-cho-nguoi-gia-xd123</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2408,7 +2094,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-dap-chan-dua-don-tre-xe-dap-ba-banh-thanh-nien-nguoi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2418,7 +2104,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-cabin-hakimi-x9-pro</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2428,7 +2114,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dien-3-banh-hakimi-s8-pro</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2438,7 +2124,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-may-dien-3-banh-hk98-co-mui-xe-dien-cho-nguoi-gia-nguoi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2448,7 +2134,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/san-pham-moi-cua-yashidi-la-danh-lon-tuoi-ba-banh-thu-cong-gia</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2458,7 +2144,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-dap-ba-banh-cho-nguoi-lon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2468,7 +2154,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xe-ba-banh-nguoi-gia-dap-chan-nhe-dap-xe-di-cho-nguoi-lon-mau</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2478,7 +2164,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/gang-tay-mua-dong-lot-bong-chong-nuoc-giu-am-giu-nhiet-cuc-tot</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2488,7 +2174,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/tu-say-quan-ao-co-dieu-khien-tu-xa-khung-inox-chac-chan-an-toan</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2498,7 +2184,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/o-cam-dien-da-nang-2500w-dai-1-5m-ptluxury-cao-cap-chong-giat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2508,7 +2194,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/gang-tay-mua-dong-cam-ung-dien-thoai-di-xe-chong-nuoc-giu-nhiet</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2518,7 +2204,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/may-ban-ma-vach-kaw-cam-tay-cao-cap-ban-ma-vach-qr-co-day-khong</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2528,7 +2214,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mua-1-tang-1-tai-nghe-chong-tham-nuoc-bluetooth-5-3-pin-dai-kinh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2538,7 +2224,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/bong-tay-trang-ptluxury-201-mieng-100-cotton-cao-cap-bong-tu</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2548,7 +2234,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/sung-massage-cam-tay-mini-feinite-giup-thu-gian-toan-than-nho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2558,7 +2244,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/chan-loa-chan-de-cao-su-chong-truot-cho-tu-ke-may-in-3d-cnc</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2568,7 +2254,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/ghe-cong-thai-hoc-feinite-chinh-dang-ngoi-dung-nam-nu-tre-em</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2578,7 +2264,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/chan-long-tho-feinite-sieu-am-hang-cao-cap-nang-4kg-long-sieu</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2588,7 +2274,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/loa-bluetooth-mini-khong-day-thiet-ke-nho-gon-sang-trong-nghe</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2598,7 +2284,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/loa-bluetooth-karaoke-output-100w-bass-manh-treble-roi-am-thanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2608,7 +2294,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/may-suoi-feinite-bong-hong-ngoai-co-tam-luoi-cach-nhiet-an-toan</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2618,7 +2304,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/ban-hoc-gap-gon-fenite-kieu-dang-ngoi-bet-da-nang-tien-loi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2628,7 +2314,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dieu-khien-tu-xa-thay-the-cho-hy300pro-projector-t01a-hy320</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2638,7 +2324,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/loa-bluetooth-khong-day-hm-867-thiet-ke-nho-gon-tien-dung-de-su</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2648,7 +2334,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/quat-tan-nhiet-fan-12v</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2658,7 +2344,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/ke-de-do-da-nang-ptluxury-3-tang-mat-go-son-tinh-dien-banh-xe-di</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2668,7 +2354,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/may-chieu-hy300pro-dieu-khien-tu-xa-da-nang-cho-t01a-hy320-hy320</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2678,7 +2364,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/day-mang-ngoai-troi-bam-san-2-dau-10m-50m-100m-day-cap-mang-lan</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2688,7 +2374,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/loa-may-tinh-vi-tinh-mini-laptop-led-de-ban-bass-gia-re-luviba</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2698,7 +2384,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/switch-outemu-silent-lime-peach-crystal-gray-white-yellow-cong</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2708,7 +2394,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/loa-bluetooth-hm-807-nhac-dang-gon-xach-tay-ho-tro-cam-usb-the</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2717,18 +2403,18 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/tai-nghe-qkz-ak6-ak6-x-tich-hop-micro-giac-3-5mm-chat-luong-cao</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/tai-nghe-qkz-ak6</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/cn-11134207-7ras8-m7bu05ukfd0576.jpg</image:loc>
-      <image:title>Tai nghe qkz ak6 AK6-X tích hợp micro giắc 3.5mm chất lượng cao</image:title>
+      <image:loc>https://down-vn.img.susercontent.com/file/sg-11134301-7rasz-mb1yaagmayjm09.jpg</image:loc>
+      <image:title>QKZ AK6 - Tai nghe thể thao AK6-X Tai nghe năng động chất lượng cao có micrô Phiên bản nâng cấp Tai nghe Bass</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/may-bom-lop-oto-khong-day-cam-tay-sac-usb-ngat-tu-dong-thiet-ke</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2738,7 +2424,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/hop-muc-may-in-canon-lbp-2900-3000-nhap-khau-co-lo-do-muc-va-do</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2748,7 +2434,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/usb-2tb-1tb-128gb-64gb-32gb-16gb-8gb-4gb-1gb-o-dia-treo-co-khoa</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2758,7 +2444,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/may-chieu-mini-tu-dong-lay-net-kaw-k1-tich-hop-pin-chinh-hang-bh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2768,7 +2454,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/quat-tan-nhiet-12v-4x4-6x6-8x8-12x12cm-quat-lam-mat-12v-du-loai</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2778,7 +2464,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/goi-cong-thai-hoc-feinite-chong-dau-moi-vai-ngay-giup-ngu-ngon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2788,7 +2474,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/in-3d-gia-re-theo-yeu-cau-nam-viet</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2798,7 +2484,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/10-switch-outemu-switch-outemu-silent-v3-outemu-peach-lime</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2808,7 +2494,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/tui-chong-soc-laptop-ultrabook-1-2-ngan-dung-13-3-inch-14-inch</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2818,7 +2504,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/usb-2-0-dung-luong-1tb-128gb-64gb-32gb-16gb-8gb-1gb-chat-luong</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2828,7 +2514,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/chuot-khong-day-g304-the-he-moi-duoc-thiet-ke-de-mang-lai-hieu</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2838,7 +2524,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/quat-cam-tay-mini-ptluxury-tich-dien-pin-sac-10-000mah-5-toc-do</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2848,7 +2534,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/quat-fan-tan-nhiet-12v-8x8cm-12x12cm</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2857,18 +2543,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/qkz-ak6-tai-nghe-the-thao-ak6-x-tai-nghe-nang-dong-chat-luong</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/sg-11134301-7rasz-mb1yaagmayjm09.jpg</image:loc>
-      <image:title>QKZ AK6 - Tai nghe thể thao AK6-X Tai nghe năng động chất lượng cao có micrô Phiên bản nâng cấp Tai nghe Bass</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/switch-outemu-red-brown-blue-black-3-pin-linear-tactile-clicky</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2878,7 +2554,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/may-chieu-mini-k660-chat-luong-sieu-net-tinh-te-ket-noi-wifi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2888,7 +2564,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/tai-nghe-choi-game-lenovo-le208-tai-nghe-bluetooth-do-tre-thap</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2898,7 +2574,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/2-chiec-gia-do-laptop-mini-di-dong-co-the-gap-lai-nvisible</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2908,7 +2584,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/kich-song-wifi-6-rau-toc-do-cao-1200mbps-phat-xuyen-tuong-ket</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2918,7 +2594,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/kich-song-wifi-6-rau-toc-do-cao-mo-rong-vung-phu-cai-thien-toc</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2927,8 +2603,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/dieu-khien-tu-xa-thay-the-cho-may-chieu-mini-magcubic-hy300</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://www.haobabanh.com/san-pham/remote-may-chieu-mini-magcubic-hy300</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2938,7 +2614,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/lot-chuot-co-lon-100-mau-kich-thuoc-80x30cm-pad-chuot-cao-su</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2948,7 +2624,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/bo-dung-cu-ve-sinh-laptop-may-tinh-ban-phim-tai-nghe-airpod-da</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2958,7 +2634,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/switch-mz-z1-y1-y1x-y3-5-pin-linear-45g-53g-cong-tac-ban-phim</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2968,7 +2644,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/le-switch-akko-cs-lube-v3-cream-yellow-cream-blue-piano-fairy</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2978,7 +2654,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/tai-nghe-bluetooth-m10-phien-ban-pro-nang-cap-pin-trau-nut-cam</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2988,7 +2664,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/chuot-khong-day-m220-tang-kem-pin</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -2998,7 +2674,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/hop-muc-in-2900-cho-may-canon-lbp-2900-303-nhap-khau-sieu-net</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3008,7 +2684,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/chuot-gaming-onikuma-cw902-quang-hoc-voi-den-led-rgb-doi-mau</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3018,7 +2694,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/de-tan-nhiet-laptop-n99-cooling-pad-cho-laptop-tu-17-inch-tro</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3028,7 +2704,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/usb-bao-hanh-5-nam-128g-64gb-32gb-16gb-8gb-4gb-2gb-nho-gon-dtse9</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3038,7 +2714,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/bo-kich-song-wifi-4-rau-toc-do-cao-300mbps-bo-kich-song-wifi</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3047,18 +2723,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.haobabanh.com/san-pham/remote-thay-the-cho-may-chieu-mini-tuong-thich-voi-cac-mau</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://down-vn.img.susercontent.com/file/sg-11134301-7req1-m8bsk39332uue6.jpg</image:loc>
-      <image:title>Remote Thay Thế cho Máy Chiếu Mini Tương Thích với Các Mẫu Magcubic HY300, HY320, HY300 PRO</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.haobabanh.com/san-pham/mieng-lot-chuot-co-lon-tham-ni-trai-ban-lam-viec-deskpad-ni-lon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3068,7 +2734,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/tai-nghe-lenovo-thinkplus-lp40-protws-tai-nghe-bluetooth-tai</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3078,7 +2744,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/nui-say-mam-ot-ngon-hu-500gr-to-bu-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3088,7 +2754,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mit-thai-a-say-gion-ngot-nguyen-mui-khong-nat-tui-500gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3098,7 +2764,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/com-chay-lac-kho-ga-la-chanh-hu-500gr-thom-ngon-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3108,7 +2774,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/bim-bim-que-dau-ha-lan-hu-500-gram-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3118,7 +2784,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-quy-ca-man-hu-400gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3128,7 +2794,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/500gr-rong-bien-kep-hat-nhieu-loai-hat</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3138,7 +2804,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/bap-rang-toi-ot-hu-500gr-siu-ngon-vi-gion-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3148,7 +2814,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/me-thai-lac-muoi-ot-it-chua-vi-ngot-nhieu-hu-500gr-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3158,7 +2824,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/top-mo-chay-toi-gion-rum-hu-300gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3168,7 +2834,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dau-ha-lan-say-gion-loai-ngon-hu-500gr-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3178,7 +2844,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/trai-cay-say-thap-cam-ngon-gion-bich-500gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3188,7 +2854,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/cha-bong-heo-a-thom-ngon-hu-500gr-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3198,7 +2864,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dau-phong-da-ca-vi-nuoc-cot-dua-tui-1kg-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3208,7 +2874,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/kho-ga-la-chanh-loai-ngon-hu-500gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3218,7 +2884,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dau-phong-rang-toi-ot-hu-1kg-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3228,7 +2894,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/khoai-lang-say-mat-ong-dac-san-da-lat-500gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3238,7 +2904,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/keo-me-ot-sieu-ngon-vi-ngot-chua-cay-nhe-bich-1kg-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3248,7 +2914,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/kho-bo-mem-dai-nguyen-mieng-uop-gia-vi-500-gram-cay-ngon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3258,7 +2924,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/kho-heo-chay-toi-loai-ngon-hu-500gr</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3268,7 +2934,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-tai-heo-nhi-loai-sam-hu-500g-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3278,7 +2944,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/500g-hat-bi-rang-san-gion-thom-ngon-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3288,7 +2954,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/chuoi-say-me-vung-gion-tan-ngon-bich-500gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3298,7 +2964,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-gau-kem-thien-hong-hu-450gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3308,7 +2974,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xi-muoi-dao-o-mai-dao-khong-hat-hu-500gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3318,7 +2984,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/gao-luc-say-rong-bien-com-say-gao-luc-hu-500gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3328,7 +2994,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/ba-roi-chay-mam-toi-500-gram-shop-do-an-vat-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3338,7 +3004,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/da-ca-lac-trung-muoi-gion-rum-300-gram-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3348,7 +3014,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/set-2-tui-da-heo-chay-toi-gion-ngon-moi-tui-100gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3358,7 +3024,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/combo-5-cay-nem-chua-dac-san-hue-gan-1kg-thom-ngon-ep-bich-tien</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3368,7 +3034,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/bot-lam-banh-gao-pho-mai-lac-500gr-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3378,7 +3044,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-top-mo-ba-roi-huong-vi-dam-da-300gr-hut-chan-khong-hao-ba</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3388,7 +3054,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xoai-cat-say-deo-ngon-ngat-ngay-hu-500gr-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3398,7 +3064,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/muc-hap-nuoc-dua-loai-ngon-hu-500gr-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3408,7 +3074,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/snack-khoai-tay-pho-mai-que-500-gram-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3418,7 +3084,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/hat-hanh-nhan-rang-bo-loai-1-hu-500gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3428,7 +3094,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/omai-xi-muoi-mo-sua-500g-say-deo-ngot-ngon-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3438,7 +3104,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/hat-dua-tu-hung-rang-san-500g-vi-bui-beo-thom-ngon-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3448,7 +3114,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/sua-chua-say-gion-mix-4-vi-200g-thom-ngon-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3458,7 +3124,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/hat-dau-den-xanh-long-rang-gion-500g-haobabbanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3468,7 +3134,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/keo-deo-chip-chip-500g-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3478,7 +3144,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/snack-quay-dui-ga-pho-mai-500g-gion-tan-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3488,7 +3154,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/2-hu-muoi-tieu-lop-250g-cay-thom-dac-biet-cham-gi-cung-ngon</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3498,7 +3164,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-men-tron-xinh-xinh-350-gram-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3508,7 +3174,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/dao-che-xi-muoi-mut-anh-dao-hu-500-gram-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3518,7 +3184,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/khoai-lang-mat-say-deo-nguyen-cu-1kg-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3528,7 +3194,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/snack-tam-giac-cay-man-500g-thom-ngon-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3538,7 +3204,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/khoai-mon-cong-say-mam-hanh-500g-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3548,7 +3214,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/hat-chia-den-uc-500gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3558,7 +3224,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/xoai-say-muoi-ot-500gr-deo-thom-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3568,7 +3234,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-thuyen-mix-hat-thom-ngon-500-gram-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3578,7 +3244,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-nhen-me-gion-thom-beo-500-gram</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3588,7 +3254,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mut-chum-duot-lac-muoi-ot-500-gram-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3598,7 +3264,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/hat-dieu-lua-ngon-khong-don-hang-hu-be-hop-500gam-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3608,7 +3274,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/com-chay-mam-hanh-500-gram-nguyen-mieng-ko-be-sieu-ngon-hao-ba</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3618,7 +3284,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-kep-ngo-nhan-dau-phong-thom-ngon-tui-500gr-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3628,7 +3294,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-men-duon-vi-sau-rieng-500gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3638,7 +3304,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-trang-deo-ot-sieu-mong-an-mot-lan-la-ghien-1kg-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3648,7 +3314,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/banh-tai-heo-sot-mam-hanh-500gr-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3658,7 +3324,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/rong-bien-chay-toi-a-mieng-to-hu-300gr-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3668,7 +3334,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/500gr-hanh-phi-nha-lam-thom-ngon-gion-rum-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3678,7 +3344,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/qua-say-nhung-lac-muoi-ot-cay-chua-ngot-300gr-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3688,7 +3354,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/keo-dau-tay-mix-dau-tam-400g-chua-ngot-dac-san-da-lat-hao-ba-banh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3698,7 +3364,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/gao-st25-10kg-nau-com-deo-thom-ngon-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3708,7 +3374,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/mut-tran-bi-lam-tu-vo-cam-quyt-say-kho-deo-500g-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -3718,7 +3384,7 @@
   </url>
   <url>
     <loc>https://www.haobabanh.com/san-pham/kho-ca-thieu-que-da-nang-500g-haobabanh</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>

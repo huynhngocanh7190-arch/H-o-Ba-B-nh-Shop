@@ -1,4 +1,25 @@
 import { getProductReviewEnrichment } from '../data/productReviews';
+import {
+  createSlug,
+  findCategoryBySlug,
+  findProductBySlug,
+  getProductSlug,
+  normalizeSlugParam,
+  slugifyCategory,
+  toBasicVietnameseSlug,
+  truncateSlugAtWordBoundary,
+} from './slug';
+
+export {
+  createSlug,
+  findCategoryBySlug,
+  findProductBySlug,
+  getProductSlug,
+  normalizeSlugParam,
+  slugifyCategory,
+  toBasicVietnameseSlug,
+  truncateSlugAtWordBoundary,
+};
 
 export type ProductBadge = 'Deal hot' | 'Bán chạy' | 'Giảm sâu';
 
@@ -59,144 +80,7 @@ export interface CategorySummary {
   count: number;
 }
 
-const SLUG_JUNK_TAG_PATTERN =
-  /(?:h[oỏ]a\s*t[oố]c|freeship|free\s*ship|mi[eễ]n\s*ph[ií](?:\s*ship|\s*v[aậ]n\s*chuy[eể]n)?|t[aặ]ng(?:\s*k[eè]m|\s*pk)?|qu[aà]\s*t[aặ]ng|gi[aả]m\s*gi[aá]|sale|khuy[eế]n\s*m[aã]i|ch[ií]nh\s*h[aã]ng|lo[aạ]i\s*t[oố]t|new\s*\d*|hot(?:\s*trend)?|s[aẵ]n\s*h[aà]ng|full\s*box|gi[aá]\s*t[oố]t|gi[aá]\s*r[eẻ]|si[eê]u\s*r[eẻ]|x[aả]\s*kho|giao\s*nhanh|hcm|tp\.?\s*hcm|hn|h[aà]\s*n[oộ]i|to[aà]n\s*qu[oố]c|voucher|deal\s*hot|mall|auth|bh\s*\d+|b[aả]o\s*h[aà]nh)/i;
 
-function toBasicVietnameseSlug(text: string): string {
-  return String(text || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/-{2,}/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-function truncateSlugAtWordBoundary(slug: string, maxLength: number): string {
-  if (!slug || maxLength <= 0 || slug.length <= maxLength) return slug;
-  const sliced = slug.slice(0, maxLength);
-  const lastDash = sliced.lastIndexOf('-');
-  const trimmed = lastDash >= Math.floor(maxLength * 0.5) ? sliced.slice(0, lastDash) : sliced;
-  return trimmed.replace(/-+$/g, '');
-}
-
-/**
- * Chuyển tên sản phẩm hoặc danh mục thành slug chuẩn SEO tiếng Việt không dấu,
- * viết thường, nối bằng dấu gạch ngang, tự động lọc bỏ các tiền tố rác như
- * "[Hỏa tốc HCM]", "(Hỏa tốc)", ký tự đặc biệt và giới hạn độ dài gọn gàng.
- */
-export function createSlug(input: string, maxLength = 65): string {
-  const original = String(input || '').trim();
-  if (!original) return '';
-
-  let cleaned = original
-    // Loại bỏ emoji và ký tự trang trí đặc biệt
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}]/gu, ' ')
-    .replace(/[•●▪▫★☆✦✧❖►▶✔✓✕✖]/g, ' ');
-
-  // Lọc bỏ các cụm thẻ rác nằm trong ngoặc vuông/ngoặc tròn/ngoặc Nhật ở mọi vị trí
-  cleaned = cleaned
-    .replace(/\[([^\]]{1,60})\]/g, (match, inner: string) =>
-      SLUG_JUNK_TAG_PATTERN.test(inner) ? ' ' : match,
-    )
-    .replace(/[(（]([^)）]{1,60})[)）]/g, (match, inner: string) =>
-      SLUG_JUNK_TAG_PATTERN.test(inner) ? ' ' : match,
-    )
-    .replace(/【([^】]{1,60})】/g, (match, inner: string) =>
-      SLUG_JUNK_TAG_PATTERN.test(inner) ? ' ' : match,
-    );
-
-  // Lọc lặp các tiền tố dạng [...] / (...) / 【...】 còn sót ngay đầu chuỗi
-  let prev = '';
-  while (cleaned !== prev) {
-    prev = cleaned;
-    cleaned = cleaned
-      .replace(/^\s*(?:\[[^\]]{1,40}\]|[(（][^)）]{1,40}[)）]|【[^】]{1,40}】)\s*[-:|/–—]?\s*/u, '')
-      .replace(
-        /^\s*(?:h[oỏ]a\s*t[oố]c(?:\s*(?:hcm|tp\.?\s*hcm|hn|h[aà]\s*n[oộ]i|2h|to[aà]n\s*qu[oố]c))?|freeship|free\s*ship|giao\s*nhanh|s[aẵ]n\s*h[aà]ng|x[aả]\s*kho|sale)\s*[-:|/–—]+\s*/iu,
-        '',
-      );
-  }
-
-  // Lọc các cụm khuyến mãi thừa ở cuối chuỗi sau dấu | hoặc -
-  cleaned = cleaned
-    .replace(/\|[^|]*(?:gi[aá]\s*t[oố]t|giao\s*nhanh|freeship|gi[aá]\s*r[eẻ]|t[aặ]ng\s*pk|qu[aà]\s*t[aặ]ng|h[oỏ]a\s*t[oố]c)[^|]*/gi, ' ')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-
-  let slug = toBasicVietnameseSlug(cleaned);
-  if (!slug) {
-    slug = toBasicVietnameseSlug(original);
-  }
-
-  return truncateSlugAtWordBoundary(slug, maxLength);
-}
-
-export function slugifyCategory(name: string): string {
-  return createSlug(name, 60) || 'san-pham-khac';
-}
-
-export function findProductBySlug(
-  products: ProductItem[],
-  rawSlug?: string | null,
-): ProductItem | null {
-  if (!rawSlug) return null;
-  let decoded = rawSlug;
-  try {
-    decoded = decodeURIComponent(rawSlug);
-  } catch {
-    decoded = rawSlug;
-  }
-  const normalized = decoded.trim().toLowerCase();
-  if (!normalized) return null;
-
-  // 1. Ưu tiên khớp chính xác slug đại diện (canonical slug)
-  const exactMatch = products.find((p) => p.slug.toLowerCase() === normalized);
-  if (exactMatch) return exactMatch;
-
-  // 2. Khớp với slug cũ / alias của các mã đã gộp vào nhóm
-  const aliasMatch = products.find((p) =>
-    p.aliasSlugs?.some((alias) => alias.toLowerCase() === normalized),
-  );
-  if (aliasMatch) return aliasMatch;
-
-  // 3. Khớp với SKU đại diện hoặc bất kỳ SKU nào đã gộp trong nhóm (vd: /san-pham/HBB-0004)
-  return (
-    products.find(
-      (p) =>
-        p.sku.toLowerCase() === normalized ||
-        normalized.endsWith(`-${p.sku.toLowerCase()}`) ||
-        p.mergedSkus?.some(
-          (sku) =>
-            sku.toLowerCase() === normalized ||
-            normalized.endsWith(`-${sku.toLowerCase()}`),
-        ),
-    ) || null
-  );
-}
-
-export function findCategoryBySlug(
-  categories: CategorySummary[],
-  rawSlug?: string | null,
-): CategorySummary | null {
-  if (!rawSlug) return null;
-  let decoded = rawSlug;
-  try {
-    decoded = decodeURIComponent(rawSlug);
-  } catch {
-    decoded = rawSlug;
-  }
-  const normalized = decoded.trim().toLowerCase();
-  if (!normalized) return null;
-
-  return (
-    categories.find((c) => c.slug.toLowerCase() === normalized) ||
-    categories.find((c) => toBasicVietnameseSlug(c.name) === normalized) ||
-    null
-  );
-}
 
 /**
  * Tạo danh sách URL CSV ứng viên từ link Google Sheets (pubhtml, pub, edit, view)
@@ -1192,10 +1076,6 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
       if (b.soldCountNumber !== a.soldCountNumber) {
         return b.soldCountNumber - a.soldCountNumber;
       }
-
-      const aEnriched = a.reviewContent || a.specs?.length ? 1 : 0;
-      const bEnriched = b.reviewContent || b.specs?.length ? 1 : 0;
-      if (bEnriched !== aEnriched) return bEnriched - aEnriched;
 
       if (a.salePrice > 0 && b.salePrice > 0 && a.salePrice !== b.salePrice) {
         return a.salePrice - b.salePrice;

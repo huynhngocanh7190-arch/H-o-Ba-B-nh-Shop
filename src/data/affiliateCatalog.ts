@@ -25,6 +25,8 @@ export {
   findCategoryBySlug,
   findProductBySlug,
   formatVnd,
+  getProductSlug,
+  normalizeSlugParam,
   slugifyCategory,
   SHOPEE_AFFILIATE_ID,
   buildShopeeAffiliateUrl,

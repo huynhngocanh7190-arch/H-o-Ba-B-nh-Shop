@@ -6,6 +6,7 @@ import {
   ProductItem,
   calcDiscountPercent,
   formatVnd,
+  getProductSlug,
 } from '../data/affiliateCatalog';
 
 interface ProductCardProps {
@@ -22,7 +23,7 @@ const BADGE_STYLES: Record<ProductBadge, string> = {
 export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const discountPercent = calcDiscountPercent(product.originalPrice, product.salePrice);
-  const detailHref = `/san-pham/${product.slug}`;
+  const detailHref = `/san-pham/${getProductSlug(product)}`;
 
   const handleOpenDetail = () => {
     onSelectProduct?.(product);
@@ -33,6 +34,7 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
       {/* Full uncropped 1:1 product image — opens Product Detail Page */}
       <Link
         to={detailHref}
+        state={{ product }}
         onClick={handleOpenDetail}
         aria-label={`Xem chi tiết sản phẩm ${product.name}`}
         className="relative aspect-square w-full bg-white border-b border-zinc-100 overflow-hidden block"
@@ -81,6 +83,7 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
         <h3 className="mt-1.5 font-display text-sm sm:text-[15px] font-semibold text-zinc-900 leading-snug line-clamp-2 min-h-[2.5rem]">
           <Link
             to={detailHref}
+            state={{ product }}
             onClick={handleOpenDetail}
             className="hover:text-[#EE4D2D] transition-colors"
           >

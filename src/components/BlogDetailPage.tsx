@@ -10,7 +10,12 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { BlogPost } from '../data/blogPosts';
-import { ProductItem, findProductBySlug, formatVnd } from '../data/affiliateCatalog';
+import {
+  ProductItem,
+  findProductBySlug,
+  formatVnd,
+  getProductSlug,
+} from '../data/affiliateCatalog';
 import { ProductCard } from './ProductCard';
 
 interface BlogDetailPageProps {
@@ -269,7 +274,8 @@ export function BlogDetailPage({
                       >
                         <div className="flex flex-col sm:flex-row gap-4 items-start">
                           <Link
-                            to={`/san-pham/${embedded.slug}`}
+                            to={`/san-pham/${getProductSlug(embedded)}`}
+                            state={{ product: embedded }}
                             className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-white border border-zinc-200/80 overflow-hidden shrink-0 flex items-center justify-center"
                           >
                             {imgFailed ? (
@@ -297,7 +303,8 @@ export function BlogDetailPage({
                             )}
                             <h3 className="mt-0.5 font-display text-sm sm:text-base font-bold text-zinc-900 leading-snug line-clamp-2">
                               <Link
-                                to={`/san-pham/${embedded.slug}`}
+                                to={`/san-pham/${getProductSlug(embedded)}`}
+                                state={{ product: embedded }}
                                 className="hover:text-[#EE4D2D] transition-colors"
                               >
                                 {embedded.name}
@@ -323,7 +330,8 @@ export function BlogDetailPage({
 
                             <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
                               <Link
-                                to={`/san-pham/${embedded.slug}`}
+                                to={`/san-pham/${getProductSlug(embedded)}`}
+                                state={{ product: embedded }}
                                 className="px-4 py-2 rounded-lg bg-white hover:bg-zinc-100 border border-zinc-300 text-xs sm:text-sm font-semibold text-zinc-800 transition-colors whitespace-nowrap"
                               >
                                 Xem chi tiết &amp; thông số
