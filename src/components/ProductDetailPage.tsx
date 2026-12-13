@@ -374,7 +374,7 @@ export function ProductDetailPage({
                 id="shopee-comparison-heading"
                 className="font-display text-lg sm:text-xl font-bold text-zinc-900"
               >
-                Các lựa chọn / Nơi bán uy tín khác trên Shopee
+                Các lựa chọn / Nơi bán uy tín khác
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-zinc-500">
                 So sánh nhanh {product.groupOffers.length} gian hàng &amp; phiên bản cùng dòng sản
@@ -454,7 +454,7 @@ export function ProductDetailPage({
                               : 'bg-white hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-[#EE4D2D]/70'
                           }`}
                         >
-                          <span>Đến gian hàng</span>
+                          <span>Xem sản phẩm</span>
                           <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         </a>
                       </td>
@@ -514,7 +514,7 @@ export function ProductDetailPage({
                         : 'bg-white hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-[#EE4D2D]/70'
                     }`}
                   >
-                    <span>Đến gian hàng</span>
+                    <span>Xem sản phẩm</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   </a>
                 </div>

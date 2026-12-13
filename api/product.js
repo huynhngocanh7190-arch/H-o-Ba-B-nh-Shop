@@ -89,8 +89,8 @@ function buildSsrProductBody(product, relatedProducts, origin) {
 
   const comparisonHtml =
     Array.isArray(product.groupOffers) && product.groupOffers.length > 1
-      ? `<section aria-label="Các lựa chọn / Nơi bán uy tín khác trên Shopee">
-        <h2>Các lựa chọn / Nơi bán uy tín khác trên Shopee</h2>
+      ? `<section aria-label="Các lựa chọn / Nơi bán uy tín khác">
+        <h2>Các lựa chọn / Nơi bán uy tín khác</h2>
         <table>
           <thead>
             <tr><th>Điểm khác biệt</th><th>Giá bán</th><th>Lượt đã bán</th><th>Nơi bán</th></tr>
@@ -99,7 +99,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
             ${product.groupOffers
               .map(
                 (offer) =>
-                  `<tr><td>${escapeHtml(offer.differenceLabel)} (${escapeHtml(offer.sku)})</td><td>${escapeHtml(offer.priceText)}</td><td>${escapeHtml(offer.soldCountLabel)}</td><td><a href="${escapeHtml(offer.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Đến gian hàng</a></td></tr>`,
+                  `<tr><td>${escapeHtml(offer.differenceLabel)} (${escapeHtml(offer.sku)})</td><td>${escapeHtml(offer.priceText)}</td><td>${escapeHtml(offer.soldCountLabel)}</td><td><a href="${escapeHtml(offer.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Xem sản phẩm</a></td></tr>`,
               )
               .join('\n            ')}
           </tbody>
