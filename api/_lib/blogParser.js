@@ -9,9 +9,72 @@ const DEFAULT_RELATED_CATEGORY_SLUG = 'xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuye
 const DEFAULT_RELATED_CATEGORY_NAME = 'Xe Điện Ba Bánh Cho Người Già - Người Khuyết Tật';
 
 const PRIVATE_AISTUDIO_DEV_HOST_RE = /^https?:\/\/ais-dev-[^/]+\.run\.app\//i;
+const INTERNAL_SITE_HOSTS = new Set(['haobabanh.com', 'www.haobabanh.com']);
 
 export function isPrivateAiStudioDevUrl(url) {
   return PRIVATE_AISTUDIO_DEV_HOST_RE.test(String(url || '').trim());
+}
+
+/**
+ * Chuẩn hóa văn bản hiển thị thuần túy từ Markdown/HTML nội tuyến (dùng cho mục lục TOC & ID heading).
+ */
+export function stripMarkdownAndHtmlInline(text) {
+  return String(text || '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_`~]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Phân loại và kiểm tra an toàn đường dẫn trong bài viết Blog:
+ * - Chặn tuyệt đối các giao thức không an toàn (javascript:, data:, vbscript:, ...)
+ * - Đường dẫn nội bộ (haobabanh.com hoặc bắt đầu bằng /) -> trả về đường dẫn tương đối để mở cùng tab
+ * - Đường dẫn ngoài (Shopee, đối tác, ...) -> gắn target="_blank" rel="sponsored nofollow noopener noreferrer"
+ * @param {string} rawHref
+ * @returns {{ kind: 'internal' | 'external' | 'anchor' | 'unsafe'; href: string }}
+ */
+export function classifyBlogLinkHref(rawHref) {
+  const trimmed = String(rawHref || '').trim();
+  if (!trimmed) return { kind: 'unsafe', href: '' };
+
+  // Chặn ký tự điều khiển ẩn có thể dùng để lách kiểm tra giao thức
+  const normalizedControl = trimmed.replace(/[\u0000-\u001F\u007F]+/g, '').trim();
+  if (!normalizedControl) return { kind: 'unsafe', href: '' };
+
+  if (normalizedControl.startsWith('#')) {
+    return { kind: 'anchor', href: normalizedControl };
+  }
+
+  if (normalizedControl.startsWith('/') && !normalizedControl.startsWith('//')) {
+    return { kind: 'internal', href: normalizedControl };
+  }
+
+  const candidate = normalizedControl.startsWith('//')
+    ? `https:${normalizedControl}`
+    : normalizedControl;
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return { kind: 'unsafe', href: '' };
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    if (INTERNAL_SITE_HOSTS.has(host)) {
+      const internalPath = `${parsed.pathname || '/'}${parsed.search || ''}${parsed.hash || ''}`;
+      return {
+        kind: 'internal',
+        href: internalPath.startsWith('/') ? internalPath : `/${internalPath}`,
+      };
+    }
+
+    return { kind: 'external', href: parsed.toString() };
+  } catch {
+    return { kind: 'unsafe', href: '' };
+  }
 }
 
 /**
@@ -347,7 +410,7 @@ export function parseMarkdownToBlocks(markdown, relatedRefs = []) {
     // H2 Heading (## ...)
     const h2Match = trimmed.match(/^##\s+(.+)$/);
     if (h2Match) {
-      const text = h2Match[1].trim();
+      const text = stripMarkdownAndHtmlInline(h2Match[1]);
       blocks.push({
         type: 'heading',
         id: nextHeadingId(text),
@@ -649,6 +712,7 @@ export function parseBlogSheetCsv(csvText) {
       relatedCategorySlug: isBicycleArticle ? 'xe-dap-xe-dien' : DEFAULT_RELATED_CATEGORY_SLUG,
       relatedCategoryName: isBicycleArticle ? 'Xe đạp, xe điện' : DEFAULT_RELATED_CATEGORY_NAME,
       relatedProductSkus: relatedRefs,
+      rawMarkdown: rawContent,
       blocks,
       source: 'sheet',
     });

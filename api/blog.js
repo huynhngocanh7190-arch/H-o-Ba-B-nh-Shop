@@ -10,7 +10,7 @@ import {
   loadCatalogProducts,
 } from './_lib/catalog.js';
 import { findBlogPostBySlug, loadBlogPosts } from './_lib/blogData.js';
-import { resolvePrimaryBlogCoverUrl } from './_lib/blogParser.js';
+import { classifyBlogLinkHref, resolvePrimaryBlogCoverUrl } from './_lib/blogParser.js';
 
 const BLOG_INDEX_TITLE = `Kinh nghiệm mua hàng & Đánh giá thực tế | ${SITE_NAME}`;
 const BLOG_INDEX_DESC =
@@ -65,11 +65,45 @@ function toAbsoluteUrl(origin, urlPath) {
   return urlPath.startsWith('http') ? urlPath : `${origin}${urlPath}`;
 }
 
+function renderSafeLinkHtml(rawHref, labelHtml) {
+  const classified = classifyBlogLinkHref(rawHref);
+  if (classified.kind === 'unsafe') {
+    return labelHtml;
+  }
+  if (classified.kind === 'internal' || classified.kind === 'anchor') {
+    return `<a href="${escapeHtml(classified.href)}">${labelHtml}</a>`;
+  }
+  return `<a href="${escapeHtml(classified.href)}" target="_blank" rel="sponsored nofollow noopener noreferrer">${labelHtml}</a>`;
+}
+
 function renderInlineMarkdownHtml(text) {
-  const escaped = escapeHtml(text);
-  return escaped
+  const tokens = [];
+  const raw = String(text || '');
+
+  // Trích xuất an toàn link Markdown [label](url) và thẻ <a href="url">label</a> trước khi escape phần còn lại
+  const placeholderText = raw
+    .replace(
+      /<a\s+[^>]*href=(?:"([^"]+)"|'([^']+)')[^>]*>([\s\S]*?)<\/a>/gi,
+      (_match, dblHref, sglHref, innerText) => {
+        const cleanLabel = escapeHtml(String(innerText || '').replace(/<[^>]+>/g, '').trim());
+        const html = renderSafeLinkHtml(dblHref || sglHref || '', cleanLabel);
+        const tokenIndex = tokens.push(html) - 1;
+        return `\u0000LINK_${tokenIndex}\u0000`;
+      },
+    )
+    .replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g, (_match, label, href) => {
+      const labelHtml = escapeHtml(label).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      const html = renderSafeLinkHtml(href, labelHtml);
+      const tokenIndex = tokens.push(html) - 1;
+      return `\u0000LINK_${tokenIndex}\u0000`;
+    });
+
+  let escaped = escapeHtml(placeholderText)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\n/g, '<br />');
+
+  escaped = escaped.replace(/\u0000LINK_(\d+)\u0000/g, (_m, idx) => tokens[Number(idx)] || '');
+  return escaped;
 }
 
 function renderArticleBodyHtml(post, products) {

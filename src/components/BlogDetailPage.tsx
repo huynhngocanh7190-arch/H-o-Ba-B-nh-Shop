@@ -17,6 +17,7 @@ import {
   getProductSlug,
 } from '../data/affiliateCatalog';
 import { ProductCard } from './ProductCard';
+import { BlogMarkdownContent } from './BlogMarkdownContent';
 
 interface BlogDetailPageProps {
   post: BlogPost;
@@ -236,9 +237,137 @@ export function BlogDetailPage({
                 </nav>
               )}
 
-              {/* Article Body Blocks */}
+              {/* Article Body: Full Markdown + sanitized HTML for sheet posts, or structured blocks for built-in posts */}
               <div className="mt-7 space-y-5 text-zinc-700 leading-relaxed">
-                {post.blocks.map((block, index) => {
+                {post.rawMarkdown ? (
+                  <>
+                    <BlogMarkdownContent markdown={post.rawMarkdown} headings={headings} />
+                    {post.blocks
+                      .filter(
+                        (
+                          block,
+                        ): block is Extract<
+                          BlogPost['blocks'][number],
+                          { type: 'product-embed' }
+                        > => block.type === 'product-embed',
+                      )
+                      .map((block, index) => {
+                        const embedded = resolveEmbeddedProduct(
+                          allProducts,
+                          block.sku,
+                          block.fallbackSlug,
+                        );
+
+                        if (!embedded && loadingProducts) {
+                          return (
+                            <div
+                              key={`embed-skeleton-${index}`}
+                              className="my-4 rounded-2xl border border-zinc-200/85 bg-[#F8F8FA] p-4 animate-pulse flex gap-4"
+                            >
+                              <div className="w-24 h-24 rounded-xl bg-zinc-200 shrink-0" />
+                              <div className="flex-1 space-y-2 py-1">
+                                <div className="h-4 w-3/4 bg-zinc-200 rounded" />
+                                <div className="h-4 w-1/3 bg-zinc-200 rounded" />
+                                <div className="h-9 w-40 bg-zinc-200 rounded-lg" />
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        if (!embedded) return null;
+
+                        const imgFailed = Boolean(failedProductIds[embedded.id]) || !embedded.image;
+
+                        return (
+                          <div
+                            key={`embed-${embedded.id}-${index}`}
+                            className="my-5 rounded-2xl border border-zinc-200/90 bg-[#F8F8FA]/80 p-4 sm:p-5"
+                          >
+                            <div className="flex flex-col sm:flex-row gap-4 items-start">
+                              <Link
+                                to={`/san-pham/${getProductSlug(embedded)}`}
+                                state={{ product: embedded }}
+                                className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-white border border-zinc-200/80 overflow-hidden shrink-0 flex items-center justify-center"
+                              >
+                                {imgFailed ? (
+                                  <ShoppingBag className="w-7 h-7 text-zinc-400" aria-hidden="true" />
+                                ) : (
+                                  <img
+                                    src={embedded.image}
+                                    alt={embedded.name}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer"
+                                    onError={() =>
+                                      setFailedProductIds((prev) => ({
+                                        ...prev,
+                                        [embedded.id]: true,
+                                      }))
+                                    }
+                                    className="w-full h-full object-contain p-1.5"
+                                  />
+                                )}
+                              </Link>
+
+                              <div className="flex-1 min-w-0">
+                                {block.label && (
+                                  <p className="text-xs font-semibold text-[#EE4D2D]">
+                                    {block.label}
+                                  </p>
+                                )}
+                                <h3 className="mt-0.5 font-display text-sm sm:text-base font-bold text-zinc-900 leading-snug line-clamp-2">
+                                  <Link
+                                    to={`/san-pham/${getProductSlug(embedded)}`}
+                                    state={{ product: embedded }}
+                                    className="hover:text-[#EE4D2D] transition-colors"
+                                  >
+                                    {embedded.name}
+                                  </Link>
+                                </h3>
+                                <p className="mt-1.5 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                                  {block.reason}
+                                </p>
+
+                                <div className="mt-3 flex flex-wrap items-baseline gap-2.5 tabular-nums">
+                                  <span className="text-lg font-bold text-[#EE4D2D]">
+                                    {embedded.priceText}
+                                  </span>
+                                  {embedded.originalPrice && (
+                                    <span className="text-xs text-zinc-400 line-through">
+                                      {formatVnd(embedded.originalPrice)}
+                                    </span>
+                                  )}
+                                  <span className="text-xs text-zinc-500">
+                                    · {embedded.soldCountLabel}
+                                  </span>
+                                </div>
+
+                                <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+                                  <Link
+                                    to={`/san-pham/${getProductSlug(embedded)}`}
+                                    state={{ product: embedded }}
+                                    className="px-4 py-2 rounded-lg bg-white hover:bg-zinc-100 border border-zinc-300 text-xs sm:text-sm font-semibold text-zinc-800 transition-colors whitespace-nowrap"
+                                  >
+                                    Xem chi tiết &amp; thông số
+                                  </Link>
+                                  <a
+                                    href={embedded.affiliateUrl}
+                                    target="_blank"
+                                    rel="sponsored nofollow noopener noreferrer"
+                                    onClick={() => window.gtag_report_conversion?.()}
+                                    className="px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                                  >
+                                    <span>Xem giá ưu đãi</span>
+                                    <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </>
+                ) : (
+                  post.blocks.map((block, index) => {
                   if (block.type === 'heading') {
                     return (
                       <h2
@@ -505,7 +634,8 @@ export function BlogDetailPage({
                   }
 
                   return null;
-                })}
+                })
+                )}
               </div>
             </div>
           </article>

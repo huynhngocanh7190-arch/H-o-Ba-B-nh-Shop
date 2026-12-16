@@ -1,10 +1,12 @@
 import {
   DEFAULT_BLOG_COVER_IMAGE,
+  classifyBlogLinkHref as sharedClassifyBlogLinkHref,
   findBlogPostBySlugInList as sharedFindBlogPostBySlugInList,
   mergeBlogPosts as sharedMergeBlogPosts,
   parseBlogSheetCsv as sharedParseBlogSheetCsv,
   resolveBlogCoverCandidates as sharedResolveBlogCoverCandidates,
   resolvePrimaryBlogCoverUrl as sharedResolvePrimaryBlogCoverUrl,
+  stripMarkdownAndHtmlInline as sharedStripMarkdownAndHtmlInline,
 } from '../../api/_lib/blogParser.js';
 
 export type BlogBlock =
@@ -73,8 +75,14 @@ export interface BlogPost {
   relatedCategorySlug: string;
   relatedCategoryName: string;
   relatedProductSkus: string[];
+  rawMarkdown?: string;
   blocks: BlogBlock[];
   source?: 'sheet' | 'builtin';
+}
+
+export interface ClassifiedBlogLink {
+  kind: 'internal' | 'external' | 'anchor' | 'unsafe';
+  href: string;
 }
 
 export interface ResolvedBlogCoverCandidate {
@@ -264,4 +272,12 @@ export function resolveBlogCoverCandidates(post: BlogPost): ResolvedBlogCoverCan
 
 export function resolvePrimaryBlogCoverUrl(post: BlogPost): string {
   return sharedResolvePrimaryBlogCoverUrl(post) as string;
+}
+
+export function classifyBlogLinkHref(rawHref?: string): ClassifiedBlogLink {
+  return sharedClassifyBlogLinkHref(rawHref || '') as ClassifiedBlogLink;
+}
+
+export function stripMarkdownAndHtmlInline(text: string): string {
+  return sharedStripMarkdownAndHtmlInline(text) as string;
 }
