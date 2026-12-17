@@ -60,7 +60,7 @@ const RETURN_POLICY_DESCRIPTION =
 const CONTACT_PATH = '/lien-he';
 const CONTACT_TITLE = 'Liên hệ Hào Ba Bánh Shop | SĐT & Zalo 0932 574 379';
 const CONTACT_DESCRIPTION =
-  'Thông tin liên hệ Hào Ba Bánh Shop: SĐT/Zalo 0932 574 379, Email doxuanhao@gmail.com, Địa chỉ 101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn, Hồ Chí Minh.';
+  'Thông tin liên hệ Hào Ba Bánh Shop: SĐT/Zalo 0932 574 379, Email doxuanhao@gmail.com, Địa chỉ 101/29/10/10 Đường ĐT 7-3, Ấp 4, xã Đông Thạnh, huyện Hóc Môn, Thành phố Hồ Chí Minh, Việt Nam.';
 const PRIVACY_PATH = '/chinh-sach-bao-mat';
 const PRIVACY_TITLE = 'Chính sách Bảo mật Thông tin | Hào Ba Bánh Shop';
 const PRIVACY_DESCRIPTION =
@@ -507,8 +507,8 @@ export default function App() {
       email: CONTACT_INFO.email,
       address: {
         '@type': 'PostalAddress',
-        streetAddress: '101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn',
-        addressLocality: 'Hồ Chí Minh',
+        streetAddress: '101/29/10/10 Đường ĐT 7-3, Ấp 4, xã Đông Thạnh, huyện Hóc Môn',
+        addressLocality: 'Thành phố Hồ Chí Minh',
         addressCountry: 'VN',
       },
       contactPoint: {

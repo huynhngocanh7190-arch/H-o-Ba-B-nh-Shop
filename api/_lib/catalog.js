@@ -35,10 +35,11 @@ export const CONTACT_DETAILS = {
   zaloDisplay: '0932 574 379',
   zaloUrl: 'https://zalo.me/0932574379',
   email: 'doxuanhao@gmail.com',
-  streetAddress: '101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn',
-  locality: 'Hồ Chí Minh',
+  streetAddress: '101/29/10/10 Đường ĐT 7-3, Ấp 4, xã Đông Thạnh, huyện Hóc Môn',
+  locality: 'Thành phố Hồ Chí Minh',
   country: 'VN',
-  fullAddress: '101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn, Hồ Chí Minh',
+  fullAddress:
+    '101/29/10/10 Đường ĐT 7-3, Ấp 4, xã Đông Thạnh, huyện Hóc Môn, Thành phố Hồ Chí Minh, Việt Nam',
   workingHours: '08:00 – 21:00 (Thứ 2 – Chủ Nhật)',
   socialUrls: [
     'https://www.facebook.com/haobabanhshop',

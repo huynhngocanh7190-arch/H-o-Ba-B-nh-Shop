@@ -117,9 +117,11 @@ export const CONTACT_INFO = {
   phoneHref: 'tel:0932574379',
   zalo: '0932 574 379',
   zaloHref: 'https://zalo.me/0932574379',
-  address: '101/29/10/10 Phạm Thị Tôm, Đông Thạnh, Hóc Môn, Hồ Chí Minh',
-  mapsHref:
-    'https://www.google.com/maps/search/?api=1&query=101%2F29%2F10%2F10+Ph%E1%BA%A1m+Th%E1%BB%8B+T%C3%B4m%2C+%C4%90%C3%B4ng+Th%E1%BA%A1nh%2C+H%C3%B3c+M%C3%B4n%2C+H%E1%BB%93+Ch%C3%AD+Minh',
+  address:
+    '101/29/10/10 Đường ĐT 7-3, Ấp 4, xã Đông Thạnh, huyện Hóc Môn, Thành phố Hồ Chí Minh, Việt Nam',
+  mapsHref: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    '101/29/10/10 Đường ĐT 7-3, Ấp 4, xã Đông Thạnh, huyện Hóc Môn, Thành phố Hồ Chí Minh, Việt Nam',
+  )}`,
   email: 'doxuanhao@gmail.com',
   emailHref: 'mailto:doxuanhao@gmail.com',
   workingHours: '08:00 – 21:00 (Thứ 2 – Chủ Nhật)',
