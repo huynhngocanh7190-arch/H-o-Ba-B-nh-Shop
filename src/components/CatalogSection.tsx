@@ -20,6 +20,7 @@ import {
   CategorySummary,
   ProductBadge,
   ProductItem,
+  sanitizeProductText,
 } from '../data/affiliateCatalog';
 import { ProductCard } from './ProductCard';
 
@@ -123,10 +124,18 @@ export function CatalogSection({
         selectedCategory === 'all' || product.categorySlug === selectedCategory;
       const matchBadge = selectedBadge === 'all' || product.badge === selectedBadge;
       const matchPrice = matchesPriceRange(product.salePrice, priceRange);
+      const cleanName = sanitizeProductText(product.name, { field: 'title' }).toLowerCase();
+      const cleanDesc = product.description
+        ? sanitizeProductText(product.description, {
+            field: 'description',
+            useFallbackIfEmpty: false,
+          }).toLowerCase()
+        : '';
       const matchQuery =
         !normalizedQuery ||
-        product.name.toLowerCase().includes(normalizedQuery) ||
-        product.categoryName.toLowerCase().includes(normalizedQuery);
+        cleanName.includes(normalizedQuery) ||
+        product.categoryName.toLowerCase().includes(normalizedQuery) ||
+        cleanDesc.includes(normalizedQuery);
       return matchCategory && matchBadge && matchPrice && matchQuery;
     });
 

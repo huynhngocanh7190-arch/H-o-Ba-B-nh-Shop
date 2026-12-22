@@ -17,6 +17,7 @@ import {
   ProductItem,
   calcDiscountPercent,
   formatVnd,
+  sanitizeProductText,
 } from '../data/affiliateCatalog';
 import { ProductCard } from './ProductCard';
 
@@ -86,8 +87,19 @@ export function ProductDetailPage({
   const activeImageUrl = galleryImages[activeImageIndex] || '';
   const activeImgFailed = Boolean(failedIndices[activeImageIndex]) || !activeImageUrl;
 
+  const displayName = useMemo(
+    () => sanitizeProductText(product.name, { field: 'title' }) || product.name,
+    [product.name],
+  );
+  const displayDescription = useMemo(
+    () =>
+      product.description
+        ? sanitizeProductText(product.description, { field: 'description' })
+        : '',
+    [product.description],
+  );
   const discountPercent = calcDiscountPercent(product.originalPrice, product.salePrice);
-  const titleHighlights = useMemo(() => extractTitleHighlights(product.name), [product.name]);
+  const titleHighlights = useMemo(() => extractTitleHighlights(displayName), [displayName]);
 
   const relatedProducts = useMemo(() => {
     return allProducts
@@ -115,7 +127,7 @@ export function ProductDetailPage({
             {product.categoryName}
           </Link>
           <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
-          <span className="text-zinc-900 font-medium truncate">{product.name}</span>
+          <span className="text-zinc-900 font-medium truncate">{displayName}</span>
         </div>
       </div>
 
@@ -138,7 +150,7 @@ export function ProductDetailPage({
                 <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
                   <ShoppingBag className="w-12 h-12 text-zinc-400" aria-hidden="true" />
                   <span className="text-sm sm:text-base font-medium text-zinc-600 max-w-sm">
-                    {product.name}
+                    {displayName}
                   </span>
                 </div>
               ) : (
@@ -150,7 +162,7 @@ export function ProductDetailPage({
                 >
                   <img
                     src={activeImageUrl}
-                    alt={`${product.name} - Hình ${activeImageIndex + 1}`}
+                    alt={`${displayName} - Hình ${activeImageIndex + 1}`}
                     referrerPolicy="no-referrer"
                     onError={() =>
                       setFailedIndices((prev) => ({ ...prev, [activeImageIndex]: true }))
@@ -233,7 +245,7 @@ export function ProductDetailPage({
                       ) : (
                         <img
                           src={imgUrl}
-                          alt={`${product.name} - Ảnh nhỏ ${idx + 1}`}
+                          alt={`${displayName} - Ảnh nhỏ ${idx + 1}`}
                           loading="lazy"
                           referrerPolicy="no-referrer"
                           onError={() =>
@@ -258,7 +270,7 @@ export function ProductDetailPage({
             </div>
 
             <h1 className="mt-3 font-display text-xl sm:text-2xl lg:text-[1.65rem] font-bold text-zinc-900 leading-snug [text-wrap:balance]">
-              {product.name}
+              {displayName}
             </h1>
 
             {/* Price & Sold Count Box */}
@@ -361,15 +373,15 @@ export function ProductDetailPage({
           </div>
         </div>
 
-        {/* Grouped Product Comparison Table: Other Sellers / Options on Shopee */}
+        {/* Grouped Product Comparison Table: Other Sellers / Options */}
         {product.groupOffers && product.groupOffers.length > 1 && (
           <section
-            aria-labelledby="shopee-comparison-heading"
+            aria-labelledby="seller-comparison-heading"
             className="mt-8 bg-white rounded-2xl border border-zinc-200/85 p-5 sm:p-8"
           >
             <div className="pb-4 border-b border-zinc-100">
               <h2
-                id="shopee-comparison-heading"
+                id="seller-comparison-heading"
                 className="font-display text-lg sm:text-xl font-bold text-zinc-900"
               >
                 Các lựa chọn / Nơi bán uy tín khác
@@ -666,14 +678,14 @@ export function ProductDetailPage({
 
           <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-7 space-y-4 text-sm sm:text-base text-zinc-700 leading-relaxed">
-              {product.description ? (
-                product.description.split(/\n+/).map((para, index) => (
+              {displayDescription ? (
+                displayDescription.split(/\n+/).map((para, index) => (
                   <p key={index}>{para}</p>
                 ))
               ) : (
                 <>
                   <p>
-                    <strong className="font-semibold text-zinc-900">{product.name}</strong>{' '}
+                    <strong className="font-semibold text-zinc-900">{displayName}</strong>{' '}
                     thuộc ngành hàng{' '}
                     <strong className="font-semibold text-zinc-900">
                       {product.categoryName}
@@ -796,7 +808,7 @@ export function ProductDetailPage({
           >
             <img
               src={activeImageUrl}
-              alt={`${product.name} - Phóng to ${activeImageIndex + 1}`}
+              alt={`${displayName} - Phóng to ${activeImageIndex + 1}`}
               referrerPolicy="no-referrer"
               className="w-full h-full object-contain p-4"
             />
@@ -841,7 +853,7 @@ export function ProductDetailPage({
                 >
                   <img
                     src={imgUrl}
-                    alt={`${product.name} - ${idx + 1}`}
+                    alt={`${displayName} - ${idx + 1}`}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-contain p-1"
                   />

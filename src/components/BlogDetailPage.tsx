@@ -15,6 +15,7 @@ import {
   findProductBySlug,
   formatVnd,
   getProductSlug,
+  sanitizeProductText,
 } from '../data/affiliateCatalog';
 import { ProductCard } from './ProductCard';
 import { BlogMarkdownContent } from './BlogMarkdownContent';
@@ -320,7 +321,8 @@ export function BlogDetailPage({
                                     state={{ product: embedded }}
                                     className="hover:text-[#EE4D2D] transition-colors"
                                   >
-                                    {embedded.name}
+                                    {sanitizeProductText(embedded.name, { field: 'title' }) ||
+                                      embedded.name}
                                   </Link>
                                 </h3>
                                 <p className="mt-1.5 text-xs sm:text-sm text-zinc-600 leading-relaxed">
@@ -587,7 +589,8 @@ export function BlogDetailPage({
                                 state={{ product: embedded }}
                                 className="hover:text-[#EE4D2D] transition-colors"
                               >
-                                {embedded.name}
+                                {sanitizeProductText(embedded.name, { field: 'title' }) ||
+                                  embedded.name}
                               </Link>
                             </h3>
                             <p className="mt-1.5 text-xs sm:text-sm text-zinc-600 leading-relaxed">

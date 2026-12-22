@@ -20,6 +20,7 @@ export type {
   CategorySummary,
 } from '../utils/sheetParser';
 export {
+  DEFAULT_PRODUCT_DESCRIPTION_FALLBACK,
   calcDiscountPercent,
   createSlug,
   findCategoryBySlug,
@@ -27,6 +28,7 @@ export {
   formatVnd,
   getProductSlug,
   normalizeSlugParam,
+  sanitizeProductText,
   slugifyCategory,
   SHOPEE_AFFILIATE_ID,
   buildShopeeAffiliateUrl,

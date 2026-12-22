@@ -7,6 +7,7 @@ import {
   calcDiscountPercent,
   formatVnd,
   getProductSlug,
+  sanitizeProductText,
 } from '../data/affiliateCatalog';
 
 interface ProductCardProps {
@@ -24,6 +25,7 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const discountPercent = calcDiscountPercent(product.originalPrice, product.salePrice);
   const detailHref = `/san-pham/${getProductSlug(product)}`;
+  const displayName = sanitizeProductText(product.name, { field: 'title' }) || product.name;
 
   const handleOpenDetail = () => {
     onSelectProduct?.(product);
@@ -36,20 +38,20 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
         to={detailHref}
         state={{ product }}
         onClick={handleOpenDetail}
-        aria-label={`Xem chi tiết sản phẩm ${product.name}`}
+        aria-label={`Xem chi tiết sản phẩm ${displayName}`}
         className="relative aspect-square w-full bg-white border-b border-zinc-100 overflow-hidden block"
       >
         {imgFailed || !product.image ? (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
             <ShoppingBag className="w-8 h-8 text-zinc-400" aria-hidden="true" />
             <span className="text-xs sm:text-sm font-medium text-zinc-600 line-clamp-2">
-              {product.name}
+              {displayName}
             </span>
           </div>
         ) : (
           <img
             src={product.image}
-            alt={product.name}
+            alt={displayName}
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
@@ -87,7 +89,7 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
             onClick={handleOpenDetail}
             className="hover:text-[#EE4D2D] transition-colors"
           >
-            {product.name}
+            {displayName}
           </Link>
         </h3>
 
@@ -123,7 +125,7 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
             target="_blank"
             rel="sponsored nofollow noopener noreferrer"
             onClick={() => window.gtag_report_conversion?.()}
-            aria-label={`Mua ngay ${product.name} (mở tab mới)`}
+            aria-label={`Mua ngay ${displayName} (mở tab mới)`}
             className="mt-3 w-full min-h-[42px] sm:min-h-[44px] px-4 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
           >
             <span>Mua ngay</span>

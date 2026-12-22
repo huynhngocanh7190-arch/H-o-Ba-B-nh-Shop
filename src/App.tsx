@@ -27,6 +27,7 @@ import {
   buildProductMetaDescription,
   inferBrand,
   sanitizeMerchantTitle,
+  sanitizeProductText,
 } from './utils/sheetParser';
 import { useSheetCatalog } from './hooks/useSheetCatalog';
 import { Navbar } from './components/Navbar';
@@ -651,7 +652,7 @@ export default function App() {
           {
             '@type': 'ListItem',
             position: 3,
-            name: activeProduct.name,
+            name: sanitizeProductText(activeProduct.name, { field: 'title' }) || activeProduct.name,
             item: productUrl,
           },
         ],

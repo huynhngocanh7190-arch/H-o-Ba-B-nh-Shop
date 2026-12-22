@@ -11,12 +11,19 @@ import {
   truncateSlugAtWordBoundary,
 } from './slug.js';
 
+import {
+  DEFAULT_PRODUCT_DESCRIPTION_FALLBACK,
+  sanitizeProductText,
+} from './sanitizeProductText.js';
+
 export {
+  DEFAULT_PRODUCT_DESCRIPTION_FALLBACK,
   createSlug,
   findCategoryBySlug,
   findProductBySlug,
   getProductSlug,
   normalizeSlugParam,
+  sanitizeProductText,
   slugifyCategory,
   toBasicVietnameseSlug,
   truncateSlugAtWordBoundary,
@@ -371,7 +378,7 @@ function toNaturalVietnameseCase(text) {
 }
 
 export function sanitizeMerchantTitle(rawName) {
-  let title = String(rawName || '')
+  let title = sanitizeProductText(rawName, { field: 'title' })
     .replace(/[(\（][^)\）]*(?:quà tặng|tặng kèm|tặng pk|freeship|giá tốt|giao nhanh)[^)\）]*[)\）]/gi, ' ')
     .replace(/\[[^\]]*(?:hỏa tốc|freeship|free ship|tặng|quà|giảm|sale|khuyến mãi|chính hãng|loại tốt|new|hot|sẵn hàng|fullbox|giá tốt|giá rẻ)[^\]]*\]/gi, ' ');
 
@@ -439,8 +446,12 @@ export function getGoogleProductCategory(categoryName, productName = '') {
 }
 
 export function buildProductDescription(product) {
-  if (product.description && product.description.trim()) {
-    const cleaned = stripEmojisAndSymbols(product.description.trim())
+  if (product.description && String(product.description).trim()) {
+    const sanitized = sanitizeProductText(product.description, {
+      field: 'description',
+      useFallbackIfEmpty: false,
+    });
+    const cleaned = stripEmojisAndSymbols(sanitized)
       .replace(/^mô\s*tả\s*sản\s*phẩm\s*[:–-]?\s*/i, '')
       .replace(/[-=_*~#]{4,}/g, ' ')
       .replace(/\s{2,}/g, ' ')
@@ -483,7 +494,11 @@ export function buildProductMetaDescription(product) {
 
   let highlight = '';
   if (product.description && String(product.description).trim()) {
-    const cleanedDesc = stripEmojisAndSymbols(String(product.description).trim())
+    const sanitizedDesc = sanitizeProductText(product.description, {
+      field: 'description',
+      useFallbackIfEmpty: false,
+    });
+    const cleanedDesc = stripEmojisAndSymbols(sanitizedDesc)
       .replace(/^mô\s*tả\s*sản\s*phẩm\s*[:–-]?\s*/i, '')
       .replace(/[-=_*~#]{3,}/g, ' ')
       .replace(/\s{2,}/g, ' ')
@@ -860,7 +875,8 @@ export function parseSheetCsv(csvText) {
 
     const categoryName =
       (colCategory >= 0 ? row[colCategory] : row[0] || '').trim() || 'Sản phẩm khác';
-    const name = (colName >= 0 ? row[colName] : row[1] || '').trim();
+    const rawName = (colName >= 0 ? row[colName] : row[1] || '').trim();
+    const name = sanitizeProductText(rawName, { field: 'title' }) || rawName;
     const rawPrice = (colPrice >= 0 ? row[colPrice] : row[2] || '').trim();
     const rawOriginalPrice = colOriginalPrice >= 0 ? (row[colOriginalPrice] || '').trim() : '';
     const rawSold = (colSold >= 0 ? row[colSold] : row[3] || '').trim();
@@ -881,10 +897,13 @@ export function parseSheetCsv(csvText) {
     const image = images[0] || '';
     const explicitBadge = colBadge >= 0 ? row[colBadge] : undefined;
     const explicitGroupId = colGroupId >= 0 ? (row[colGroupId] || '').trim() : '';
-    const description = colDescription >= 0 ? (row[colDescription] || '').trim() : '';
+    const rawDescription = colDescription >= 0 ? (row[colDescription] || '').trim() : '';
+    const description = rawDescription
+      ? sanitizeProductText(rawDescription, { field: 'description' })
+      : '';
     const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
 
-    if (!name || !affiliateUrl || !affiliateUrl.startsWith('http')) continue;
+    if (!rawName || !affiliateUrl || !affiliateUrl.startsWith('http')) continue;
 
     const categorySlug = slugifyCategory(categoryName);
     const dedupeKey = `${categorySlug}::${affiliateUrl}`;
@@ -897,7 +916,7 @@ export function parseSheetCsv(csvText) {
     const { count: soldCountNumber, label: soldCountLabel } = parseSoldCount(rawSold);
 
     const sku = `HBB-${String(i).padStart(4, '0')}`;
-    const baseSlug = createSlug(name, 65) || `san-pham-${sku.toLowerCase()}`;
+    const baseSlug = createSlug(rawName, 65) || `san-pham-${sku.toLowerCase()}`;
     let rawSlug = baseSlug;
     if (usedRawSlugs.has(rawSlug)) {
       rawSlug = `${truncateSlugAtWordBoundary(baseSlug, 55)}-${sku.toLowerCase()}`;
@@ -905,8 +924,8 @@ export function parseSheetCsv(csvText) {
     usedRawSlugs.add(rawSlug);
 
     const isOfficial =
-      name.toLowerCase().includes('chính hãng') || name.toLowerCase().includes('mall');
-    const groupMeta = resolveProductGroup(sku, name, categorySlug, explicitGroupId);
+      rawName.toLowerCase().includes('chính hãng') || rawName.toLowerCase().includes('mall');
+    const groupMeta = resolveProductGroup(sku, rawName, categorySlug, explicitGroupId);
 
     rawProducts.push({
       id: `sheet-row-${i}`,
