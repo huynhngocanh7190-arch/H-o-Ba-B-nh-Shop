@@ -347,7 +347,7 @@ export function ProductDetailPage({
                 onClick={() => window.gtag_report_conversion?.()}
                 className="flex-1 min-h-[50px] px-6 py-3.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.5)] flex items-center justify-center gap-2 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
               >
-                <span>Xem giá ưu đãi</span>
+                <span>Mua ngay</span>
                 <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
 
@@ -651,7 +651,7 @@ export function ProductDetailPage({
                 onClick={() => window.gtag_report_conversion?.()}
                 className="px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
-                <span>Xem giá ưu đãi</span>
+                <span>Mua ngay</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </a>
             </div>
@@ -688,7 +688,7 @@ export function ProductDetailPage({
                     </strong>{' '}
                     ({product.soldCountLabel}). Khi bấm vào nút{' '}
                     <strong className="font-semibold text-zinc-900">
-                      Xem giá ưu đãi
+                      Mua ngay
                     </strong>
                     , hệ thống sẽ chuyển bạn trực tiếp sang trang đặt hàng chính thức của nhà bán
                     để xem đầy đủ hình ảnh chi tiết, phân loại màu sắc/phiên bản, đánh giá từ
@@ -768,7 +768,7 @@ export function ProductDetailPage({
           onClick={() => window.gtag_report_conversion?.()}
           className="min-h-[42px] px-5 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
         >
-          <span>Xem giá ưu đãi</span>
+          <span>Mua ngay</span>
           <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
         </a>
       </div>
