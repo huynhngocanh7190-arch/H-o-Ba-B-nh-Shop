@@ -532,7 +532,7 @@ export function buildProductMetaDescription(product) {
   return `${trimmed.replace(/[,;:.|\-–—\s]+$/g, '').trim()}...`;
 }
 
-export const DEFAULT_SHOPEE_AFFILIATE_ID = '17337660318';
+export const DEFAULT_SHOPEE_AFFILIATE_ID = '17308230701';
 export const SHOPEE_AFFILIATE_ID =
   String(
     process.env.SHOPEE_AFFILIATE_ID ||
