@@ -29,6 +29,10 @@ import {
   sanitizeMerchantTitle,
   sanitizeProductText,
 } from './utils/sheetParser';
+import {
+  captureAffiliateAttribution,
+  installGlobalAffiliateTracker,
+} from './utils/affiliate';
 import { useSheetCatalog } from './hooks/useSheetCatalog';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -489,6 +493,16 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [location.pathname, location.state, scrollToElementOrTop]);
+
+  // Đọc & lưu tham số chiến dịch (utm_campaign, utm_term, utm_content, gclid) xuyên suốt phiên
+  useEffect(() => {
+    captureAffiliateAttribution(location.search);
+  }, [location.pathname, location.search]);
+
+  // Đăng ký listener toàn cục bắt sự kiện click link affiliate / nút CTA mua hàng
+  useEffect(() => {
+    return installGlobalAffiliateTracker();
+  }, []);
 
   // Cập nhật SEO metadata, canonical và Schema.org JSON-LD theo đúng route hiện tại
   useEffect(() => {

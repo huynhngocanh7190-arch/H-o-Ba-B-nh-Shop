@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUpRight, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { ProductItem, SITE_CONFIG, getProductSlug } from '../data/affiliateCatalog';
+import { appendAffiliateSubId, handleAffiliateLinkClick } from '../utils/affiliate';
 
 interface HeroSectionProps {
   products: ProductItem[];
@@ -189,11 +190,26 @@ export function HeroSection({
                         {primaryDeal.priceText}
                       </span>
                       <a
-                        href={primaryDeal.affiliateUrl}
+                        href={appendAffiliateSubId(primaryDeal.affiliateUrl, {
+                          productSlug: getProductSlug(primaryDeal),
+                          pageType: 'home',
+                        })}
+                        data-affiliate="true"
+                        data-product-id={getProductSlug(primaryDeal)}
+                        data-sku={primaryDeal.sku}
+                        data-page-type="home"
                         target="_blank"
                         rel="sponsored nofollow noopener noreferrer"
-                        onClick={() => window.gtag_report_conversion?.()}
-                        className="inline-flex items-center justify-center gap-1 min-h-[40px] px-4 py-2 bg-zinc-900 hover:bg-[#EE4D2D] text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0"
+                        onClick={(e) =>
+                          handleAffiliateLinkClick(e, {
+                            href: primaryDeal.affiliateUrl,
+                            productSlug: getProductSlug(primaryDeal),
+                            sku: primaryDeal.sku,
+                            itemId: primaryDeal.sku || getProductSlug(primaryDeal),
+                            pageType: 'home',
+                          })
+                        }
+                        className="affiliate-cta inline-flex items-center justify-center gap-1 min-h-[40px] px-4 py-2 bg-zinc-900 hover:bg-[#EE4D2D] text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0"
                       >
                         <span>Mua ngay</span>
                         <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -243,11 +259,26 @@ export function HeroSection({
                           {item.priceText}
                         </span>
                         <a
-                          href={item.affiliateUrl}
+                          href={appendAffiliateSubId(item.affiliateUrl, {
+                            productSlug: getProductSlug(item),
+                            pageType: 'home',
+                          })}
+                          data-affiliate="true"
+                          data-product-id={getProductSlug(item)}
+                          data-sku={item.sku}
+                          data-page-type="home"
                           target="_blank"
                           rel="sponsored nofollow noopener noreferrer"
-                          onClick={() => window.gtag_report_conversion?.()}
-                          className="inline-flex items-center justify-center gap-1 min-h-[36px] px-3.5 py-1.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
+                          onClick={(e) =>
+                            handleAffiliateLinkClick(e, {
+                              href: item.affiliateUrl,
+                              productSlug: getProductSlug(item),
+                              sku: item.sku,
+                              itemId: item.sku || getProductSlug(item),
+                              pageType: 'home',
+                            })
+                          }
+                          className="affiliate-cta inline-flex items-center justify-center gap-1 min-h-[36px] px-3.5 py-1.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
                         >
                           <span>Mua ngay</span>
                           <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

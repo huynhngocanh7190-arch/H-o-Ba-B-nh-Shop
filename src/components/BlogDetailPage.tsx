@@ -17,6 +17,7 @@ import {
   getProductSlug,
   sanitizeProductText,
 } from '../data/affiliateCatalog';
+import { appendAffiliateSubId, handleAffiliateLinkClick } from '../utils/affiliate';
 import { ProductCard } from './ProductCard';
 import { BlogMarkdownContent } from './BlogMarkdownContent';
 
@@ -242,7 +243,11 @@ export function BlogDetailPage({
               <div className="mt-7 space-y-5 text-zinc-700 leading-relaxed">
                 {post.rawMarkdown ? (
                   <>
-                    <BlogMarkdownContent markdown={post.rawMarkdown} headings={headings} />
+                    <BlogMarkdownContent
+                      markdown={post.rawMarkdown}
+                      headings={headings}
+                      postSlug={post.slug}
+                    />
                     {post.blocks
                       .filter(
                         (
@@ -352,11 +357,26 @@ export function BlogDetailPage({
                                     Xem chi tiết &amp; thông số
                                   </Link>
                                   <a
-                                    href={embedded.affiliateUrl}
+                                    href={appendAffiliateSubId(embedded.affiliateUrl, {
+                                      productSlug: getProductSlug(embedded),
+                                      pageType: 'blog',
+                                    })}
+                                    data-affiliate="true"
+                                    data-product-id={getProductSlug(embedded)}
+                                    data-sku={embedded.sku}
+                                    data-page-type="blog"
                                     target="_blank"
                                     rel="sponsored nofollow noopener noreferrer"
-                                    onClick={() => window.gtag_report_conversion?.()}
-                                    className="px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                                    onClick={(e) =>
+                                      handleAffiliateLinkClick(e, {
+                                        href: embedded.affiliateUrl,
+                                        productSlug: getProductSlug(embedded),
+                                        sku: embedded.sku,
+                                        itemId: embedded.sku || getProductSlug(embedded),
+                                        pageType: 'blog',
+                                      })
+                                    }
+                                    className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                                   >
                                     <span>Mua ngay</span>
                                     <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -620,11 +640,26 @@ export function BlogDetailPage({
                                 Xem chi tiết &amp; thông số
                               </Link>
                               <a
-                                href={embedded.affiliateUrl}
+                                href={appendAffiliateSubId(embedded.affiliateUrl, {
+                                  productSlug: getProductSlug(embedded),
+                                  pageType: 'blog',
+                                })}
+                                data-affiliate="true"
+                                data-product-id={getProductSlug(embedded)}
+                                data-sku={embedded.sku}
+                                data-page-type="blog"
                                 target="_blank"
                                 rel="sponsored nofollow noopener noreferrer"
-                                onClick={() => window.gtag_report_conversion?.()}
-                                className="px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                                onClick={(e) =>
+                                  handleAffiliateLinkClick(e, {
+                                    href: embedded.affiliateUrl,
+                                    productSlug: getProductSlug(embedded),
+                                    sku: embedded.sku,
+                                    itemId: embedded.sku || getProductSlug(embedded),
+                                    pageType: 'blog',
+                                  })
+                                }
+                                className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                               >
                                 <span>Mua ngay</span>
                                 <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

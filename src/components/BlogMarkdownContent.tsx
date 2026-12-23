@@ -6,6 +6,11 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { classifyBlogLinkHref, stripMarkdownAndHtmlInline } from '../data/blogPosts';
 import { createSlug } from '../utils/slug';
+import {
+  appendAffiliateSubId,
+  handleAffiliateLinkClick,
+  isAffiliateUrl,
+} from '../utils/affiliate';
 
 interface HeadingEntry {
   id: string;
@@ -15,6 +20,7 @@ interface HeadingEntry {
 interface BlogMarkdownContentProps {
   markdown: string;
   headings?: HeadingEntry[];
+  postSlug?: string;
 }
 
 const BLOG_SANITIZE_SCHEMA = {
@@ -99,7 +105,11 @@ function isSafeImageSrc(rawSrc?: string): boolean {
 const LINK_CLASS_NAME =
   'text-blue-600 font-medium underline underline-offset-2 decoration-blue-600/60 hover:text-blue-800 hover:decoration-blue-800 transition-colors';
 
-export function BlogMarkdownContent({ markdown, headings = [] }: BlogMarkdownContentProps) {
+export function BlogMarkdownContent({
+  markdown,
+  headings = [],
+  postSlug,
+}: BlogMarkdownContentProps) {
   let h2Index = 0;
   const usedIds = new Set<string>();
 
@@ -180,13 +190,35 @@ export function BlogMarkdownContent({ markdown, headings = [] }: BlogMarkdownCon
         );
       }
 
+      const outboundIsAffiliate = isAffiliateUrl(classified.href);
+      const finalHref = outboundIsAffiliate
+        ? appendAffiliateSubId(classified.href, {
+            productSlug: postSlug,
+            pageType: 'blog',
+          })
+        : classified.href;
+
       return (
         <a
-          href={classified.href}
+          href={finalHref}
+          data-affiliate={outboundIsAffiliate ? 'true' : undefined}
+          data-product-id={postSlug}
+          data-page-type="blog"
           title={title}
           target="_blank"
           rel="sponsored nofollow noopener noreferrer"
-          onClick={() => window.gtag_report_conversion?.()}
+          onClick={(e) => {
+            if (outboundIsAffiliate) {
+              handleAffiliateLinkClick(e, {
+                href: classified.href,
+                productSlug: postSlug,
+                itemId: postSlug,
+                pageType: 'blog',
+              });
+            } else if (typeof window !== 'undefined' && typeof window.gtag_report_conversion === 'function') {
+              window.gtag_report_conversion();
+            }
+          }}
           className={LINK_CLASS_NAME}
         >
           {children}

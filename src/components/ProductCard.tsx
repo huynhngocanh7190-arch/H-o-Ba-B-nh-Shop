@@ -9,6 +9,7 @@ import {
   getProductSlug,
   sanitizeProductText,
 } from '../data/affiliateCatalog';
+import { appendAffiliateSubId, handleAffiliateLinkClick } from '../utils/affiliate';
 
 interface ProductCardProps {
   product: ProductItem;
@@ -24,8 +25,12 @@ const BADGE_STYLES: Record<ProductBadge, string> = {
 export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const discountPercent = calcDiscountPercent(product.originalPrice, product.salePrice);
-  const detailHref = `/san-pham/${getProductSlug(product)}`;
+  const productSlug = getProductSlug(product);
+  const detailHref = `/san-pham/${productSlug}`;
   const displayName = sanitizeProductText(product.name, { field: 'title' }) || product.name;
+  const trackedAffiliateHref = appendAffiliateSubId(product.affiliateUrl, {
+    productSlug,
+  });
 
   const handleOpenDetail = () => {
     onSelectProduct?.(product);
@@ -121,12 +126,22 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
 
           {/* High-contrast CTA Button opening affiliate link in new tab */}
           <a
-            href={product.affiliateUrl}
+            href={trackedAffiliateHref}
+            data-affiliate="true"
+            data-product-id={productSlug}
+            data-sku={product.sku}
             target="_blank"
             rel="sponsored nofollow noopener noreferrer"
-            onClick={() => window.gtag_report_conversion?.()}
+            onClick={(e) =>
+              handleAffiliateLinkClick(e, {
+                href: product.affiliateUrl,
+                productSlug,
+                sku: product.sku,
+                itemId: product.sku || productSlug,
+              })
+            }
             aria-label={`Mua ngay ${displayName} (mở tab mới)`}
-            className="mt-3 w-full min-h-[42px] sm:min-h-[44px] px-4 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
+            className="affiliate-cta mt-3 w-full min-h-[42px] sm:min-h-[44px] px-4 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
           >
             <span>Mua ngay</span>
             <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
