@@ -46,6 +46,12 @@ async function loadShellHtml(origin) {
   return `<!doctype html>
 <html lang="vi">
   <head>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PV64H63J"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(SITE_NAME)}</title>
