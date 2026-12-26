@@ -691,8 +691,18 @@ export function getBuyLink(
     }
 
     const subIdParam = config.SUB_ID_PARAM_NAME.trim();
-    if (subIdParam && isShopeeAffiliateShortOrRedirUrl(parsed.toString())) {
-      parsed.searchParams.set(subIdParam, subId);
+    if (isShopeeAffiliateShortOrRedirUrl(parsed.toString())) {
+      const configuredAffId = config.AFFILIATE_ID.trim();
+      if (
+        configuredAffId &&
+        parsed.hostname.toLowerCase() === 's.shopee.vn' &&
+        parsed.pathname.startsWith('/an_redir')
+      ) {
+        parsed.searchParams.set('affiliate_id', configuredAffId);
+      }
+      if (subIdParam) {
+        parsed.searchParams.set(subIdParam, subId);
+      }
       return { finalUrl: parsed.toString(), subId, subIdParts, attribution };
     }
 

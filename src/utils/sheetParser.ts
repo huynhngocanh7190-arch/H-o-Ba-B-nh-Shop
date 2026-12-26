@@ -1,3 +1,4 @@
+import { AFFILIATE_ID as CONFIG_AFFILIATE_ID } from '../config/tracking';
 import { getProductReviewEnrichment } from '../data/productReviews';
 import {
   createSlug,
@@ -534,7 +535,8 @@ const ENV_AFFILIATE_ID =
     : '';
 
 export const DEFAULT_SHOPEE_AFFILIATE_ID = '17308230701';
-export const SHOPEE_AFFILIATE_ID = ENV_AFFILIATE_ID || DEFAULT_SHOPEE_AFFILIATE_ID;
+export const SHOPEE_AFFILIATE_ID =
+  CONFIG_AFFILIATE_ID.trim() || ENV_AFFILIATE_ID || DEFAULT_SHOPEE_AFFILIATE_ID;
 
 /**
  * Tự động gắn Shopee Affiliate ID vào link Shopee gốc (ví dụ cột E "Link sản phẩm")

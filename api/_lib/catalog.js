@@ -533,12 +533,7 @@ export function buildProductMetaDescription(product) {
 }
 
 export const DEFAULT_SHOPEE_AFFILIATE_ID = '17308230701';
-export const SHOPEE_AFFILIATE_ID =
-  String(
-    process.env.SHOPEE_AFFILIATE_ID ||
-      process.env.VITE_SHOPEE_AFFILIATE_ID ||
-      DEFAULT_SHOPEE_AFFILIATE_ID,
-  ).trim() || DEFAULT_SHOPEE_AFFILIATE_ID;
+export const SHOPEE_AFFILIATE_ID = DEFAULT_SHOPEE_AFFILIATE_ID;
 
 export function buildShopeeAffiliateUrl(rawUrl, affiliateId = SHOPEE_AFFILIATE_ID) {
   const trimmed = String(rawUrl || '').trim();
