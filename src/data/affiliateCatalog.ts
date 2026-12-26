@@ -20,14 +20,17 @@ export type {
   CategorySummary,
 } from '../utils/sheetParser';
 export {
+  DEFAULT_PRICE_REFERENCE_NOTE,
   DEFAULT_PRODUCT_DESCRIPTION_FALLBACK,
   calcDiscountPercent,
   createSlug,
   findCategoryBySlug,
   findProductBySlug,
+  formatPriceReferenceNote,
   formatVnd,
   getProductSlug,
   normalizeSlugParam,
+  parsePriceField,
   sanitizeProductText,
   slugifyCategory,
   SHOPEE_AFFILIATE_ID,

@@ -13,6 +13,7 @@ import { BlogPost, resolveBlogCoverCandidates } from '../data/blogPosts';
 import {
   ProductItem,
   findProductBySlug,
+  formatPriceReferenceNote,
   formatVnd,
   getProductSlug,
   sanitizeProductText,
@@ -336,7 +337,7 @@ export function BlogDetailPage({
                                 </p>
 
                                 <div className="mt-3 flex flex-wrap items-baseline gap-2.5 tabular-nums">
-                                  <span className="text-lg font-bold text-[#EE4D2D]">
+                                  <span className="text-lg font-bold text-[#EE4D2D] leading-tight">
                                     {embedded.priceText}
                                   </span>
                                   {embedded.originalPrice && (
@@ -348,6 +349,9 @@ export function BlogDetailPage({
                                     · {embedded.soldCountLabel}
                                   </span>
                                 </div>
+                                <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
+                                  {formatPriceReferenceNote(embedded.priceUpdatedAt)}
+                                </p>
 
                                 <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
                                   <Link
@@ -640,7 +644,7 @@ export function BlogDetailPage({
                             </p>
 
                             <div className="mt-3 flex flex-wrap items-baseline gap-2.5 tabular-nums">
-                              <span className="text-lg font-bold text-[#EE4D2D]">
+                              <span className="text-lg font-bold text-[#EE4D2D] leading-tight">
                                 {embedded.priceText}
                               </span>
                               {embedded.originalPrice && (
@@ -652,6 +656,9 @@ export function BlogDetailPage({
                                 · {embedded.soldCountLabel}
                               </span>
                             </div>
+                            <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
+                              {formatPriceReferenceNote(embedded.priceUpdatedAt)}
+                            </p>
 
                             <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
                               <Link

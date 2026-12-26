@@ -233,6 +233,42 @@ function parseVndNumber(raw) {
   return Number.parseInt(digits, 10) || 0;
 }
 
+export function parsePriceField(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) {
+    return { salePrice: 0, maxPrice: undefined, priceText: 'Xem giá ưu đãi', isPriceRange: false };
+  }
+
+  const rangeParts = trimmed
+    .split(/\s*(?:[-–—~]|đến)\s*/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  if (rangeParts.length === 2) {
+    const first = parseVndNumber(rangeParts[0]);
+    const second = parseVndNumber(rangeParts[1]);
+    if (first > 0 && second > 0) {
+      const low = Math.min(first, second);
+      const high = Math.max(first, second);
+      if (high > low) {
+        return {
+          salePrice: low,
+          maxPrice: high,
+          priceText: `${formatVnd(low)} - ${formatVnd(high)}`,
+          isPriceRange: true,
+        };
+      }
+      return { salePrice: low, maxPrice: undefined, priceText: formatVnd(low), isPriceRange: false };
+    }
+  }
+
+  const single = parseVndNumber(trimmed);
+  if (single > 0) {
+    return { salePrice: single, maxPrice: undefined, priceText: formatVnd(single), isPriceRange: false };
+  }
+  return { salePrice: 0, maxPrice: undefined, priceText: 'Xem giá ưu đãi', isPriceRange: false };
+}
+
 function parseSoldCount(raw) {
   const trimmed = String(raw || '').trim();
   if (!trimmed) return { count: 0, label: 'Mới lên kệ' };
@@ -680,6 +716,14 @@ export function parseSheetCsv(csvText) {
   const colBadge = findCol('nhan', 'tag', 'badge');
   const colGroupId = findCol('groupid', 'group id', 'group_id', 'ma nhom', 'nhom san pham', 'nhom');
   const colDescription = findCol('mo ta san pham', 'mo ta', 'chi tiet', 'ghi chu', 'description');
+  const colPriceUpdatedAt = findCol(
+    'ngay cap nhat',
+    'ngay cap nhat gia',
+    'cap nhat gia',
+    'cap nhat',
+    'updated at',
+    'updated_at',
+  );
   const colDup = findCol('loc trung');
 
   const EXPLICIT_SKU_GROUP_OVERRIDES = {
@@ -896,6 +940,7 @@ export function parseSheetCsv(csvText) {
     const description = rawDescription
       ? sanitizeProductText(rawDescription, { field: 'description' })
       : '';
+    const priceUpdatedAt = colPriceUpdatedAt >= 0 ? (row[colPriceUpdatedAt] || '').trim() : '';
     const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
 
     if (!rawName || !affiliateUrl || !affiliateUrl.startsWith('http')) continue;
@@ -906,7 +951,7 @@ export function parseSheetCsv(csvText) {
     if (dupMarker === '2' && rawProducts.some((p) => p.affiliateUrl === affiliateUrl)) continue;
     seenUrlsByCategory.add(dedupeKey);
 
-    const salePrice = parseVndNumber(rawPrice);
+    const { salePrice, maxPrice, priceText } = parsePriceField(rawPrice);
     const originalPrice = rawOriginalPrice ? parseVndNumber(rawOriginalPrice) : undefined;
     const { count: soldCountNumber, label: soldCountLabel } = parseSoldCount(rawSold);
 
@@ -935,8 +980,10 @@ export function parseSheetCsv(csvText) {
       categoryName,
       categorySlug,
       salePrice,
-      priceText: formatVnd(salePrice),
+      maxPrice,
+      priceText,
       originalPrice: originalPrice && originalPrice > salePrice ? originalPrice : undefined,
+      priceUpdatedAt: priceUpdatedAt || undefined,
       soldCountNumber,
       soldCountLabel,
       badge: inferBadge(explicitBadge, soldCountNumber, salePrice, originalPrice, i),
@@ -1014,6 +1061,8 @@ export function parseSheetCsv(csvText) {
     const mergedSkus = Array.from(new Set(members.map((m) => m.sku)));
     const mergedDescription =
       rep.description || members.find((m) => m.description)?.description;
+    const mergedPriceUpdatedAt =
+      rep.priceUpdatedAt || members.find((m) => m.priceUpdatedAt)?.priceUpdatedAt;
 
     const groupOffers = sortedMembers.map((member, idx) => ({
       id: member.id,
@@ -1022,8 +1071,10 @@ export function parseSheetCsv(csvText) {
       name: member.name,
       differenceLabel: buildOfferDifferenceLabel(member),
       salePrice: member.salePrice,
+      maxPrice: member.maxPrice,
       priceText: member.priceText,
       originalPrice: member.originalPrice,
+      priceUpdatedAt: member.priceUpdatedAt || mergedPriceUpdatedAt,
       soldCountNumber: member.soldCountNumber,
       soldCountLabel: member.soldCountLabel,
       shopLabel: member.shopLabel,
@@ -1043,6 +1094,7 @@ export function parseSheetCsv(csvText) {
         aliasSlugs,
         mergedSkus,
         groupOffers,
+        priceUpdatedAt: mergedPriceUpdatedAt,
         description: mergedDescription,
       },
     });
@@ -1085,8 +1137,9 @@ export async function loadCatalogProducts({ timeoutMs = 8000 } = {}) {
   for (const candidate of candidates) {
     try {
       const target = new URL(candidate);
-      target.searchParams.set('_ts', String(Date.now()));
+      target.searchParams.set('t', String(Math.floor(Date.now() / 300000)));
       const upstream = await fetch(target.toString(), {
+        cache: 'no-store',
         headers: {
           Accept: 'text/csv,text/plain;q=0.9,*/*;q=0.8',
           'Cache-Control': 'no-cache',

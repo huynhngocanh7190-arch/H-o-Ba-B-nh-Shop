@@ -43,8 +43,10 @@ export interface ProductOfferItem {
   name: string;
   differenceLabel: string;
   salePrice: number;
+  maxPrice?: number;
   priceText: string;
   originalPrice?: number;
+  priceUpdatedAt?: string;
   soldCountNumber: number;
   soldCountLabel: string;
   shopLabel: string;
@@ -66,8 +68,10 @@ export interface ProductItem {
   categoryName: string;
   categorySlug: string;
   salePrice: number;
+  maxPrice?: number;
   priceText: string;
   originalPrice?: number;
+  priceUpdatedAt?: string;
   soldCountNumber: number;
   soldCountLabel: string;
   badge: ProductBadge;
@@ -207,6 +211,75 @@ function parseVndNumber(raw: string): number {
   const digits = raw.replace(/[^\d]/g, '');
   if (!digits) return 0;
   return Number.parseInt(digits, 10) || 0;
+}
+
+export interface ParsedPriceField {
+  salePrice: number;
+  maxPrice?: number;
+  priceText: string;
+  isPriceRange: boolean;
+}
+
+/**
+ * Phân tích ô "Giá Bán" từ Google Sheets:
+ * - Nếu là khoảng giá (vd: "2.489.000₫ - 2.990.000₫" hoặc "2489000 - 2990000"), giữ nguyên
+ *   hiển thị khoảng giá và dùng giá thấp nhất làm `salePrice` để lọc/sắp xếp/tính ước tính.
+ * - Nếu là 1 mức giá đơn, định dạng chuẩn VND.
+ */
+export function parsePriceField(raw: string): ParsedPriceField {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) {
+    return { salePrice: 0, priceText: 'Xem giá ưu đãi', isPriceRange: false };
+  }
+
+  const rangeParts = trimmed
+    .split(/\s*(?:[-–—~]|đến)\s*/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  if (rangeParts.length === 2) {
+    const first = parseVndNumber(rangeParts[0]);
+    const second = parseVndNumber(rangeParts[1]);
+    if (first > 0 && second > 0) {
+      const low = Math.min(first, second);
+      const high = Math.max(first, second);
+      if (high > low) {
+        return {
+          salePrice: low,
+          maxPrice: high,
+          priceText: `${formatVnd(low)} - ${formatVnd(high)}`,
+          isPriceRange: true,
+        };
+      }
+      return {
+        salePrice: low,
+        priceText: formatVnd(low),
+        isPriceRange: false,
+      };
+    }
+  }
+
+  const single = parseVndNumber(trimmed);
+  if (single > 0) {
+    return {
+      salePrice: single,
+      priceText: formatVnd(single),
+      isPriceRange: false,
+    };
+  }
+
+  return { salePrice: 0, priceText: 'Xem giá ưu đãi', isPriceRange: false };
+}
+
+export const DEFAULT_PRICE_REFERENCE_NOTE =
+  'Giá tham khảo (giá thực tế tùy phân loại & mã giảm giá trên Shopee)';
+
+export function formatPriceReferenceNote(priceUpdatedAt?: string): string {
+  const cleanDate = String(priceUpdatedAt || '').trim();
+  if (cleanDate) {
+    return `Giá tham khảo • Cập nhật: ${cleanDate}`;
+  }
+  return DEFAULT_PRICE_REFERENCE_NOTE;
 }
 
 function parseSoldCount(raw: string): { count: number; label: string } {
@@ -694,6 +767,14 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
   const colPros = findCol('uu diem', 'pros');
   const colCons = findCol('nhuoc diem', 'cons');
   const colReviewContent = findCol('danh gia chi tiet', 'bai danh gia', 'review');
+  const colPriceUpdatedAt = findCol(
+    'ngay cap nhat',
+    'ngay cap nhat gia',
+    'cap nhat gia',
+    'cap nhat',
+    'updated at',
+    'updated_at',
+  );
   const colDup = findCol('loc trung');
 
   const parseSpecList = (raw: string): ProductSpec[] | undefined => {
@@ -994,6 +1075,7 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
     const rawPros = colPros >= 0 ? (row[colPros] || '').trim() : '';
     const rawCons = colCons >= 0 ? (row[colCons] || '').trim() : '';
     const rawReviewContent = colReviewContent >= 0 ? (row[colReviewContent] || '').trim() : '';
+    const priceUpdatedAt = colPriceUpdatedAt >= 0 ? (row[colPriceUpdatedAt] || '').trim() : '';
     const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
 
     if (!rawName || !affiliateUrl || !affiliateUrl.startsWith('http')) continue;
@@ -1005,7 +1087,7 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
     if (dupMarker === '2' && rawProducts.some((p) => p.affiliateUrl === affiliateUrl)) continue;
     seenUrlsByCategory.add(dedupeKey);
 
-    const salePrice = parseVndNumber(rawPrice);
+    const { salePrice, maxPrice, priceText } = parsePriceField(rawPrice);
     const originalPrice = rawOriginalPrice ? parseVndNumber(rawOriginalPrice) : undefined;
     const { count: soldCountNumber, label: soldCountLabel } = parseSoldCount(rawSold);
 
@@ -1040,8 +1122,10 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
       categoryName,
       categorySlug,
       salePrice,
-      priceText: formatVnd(salePrice),
+      maxPrice,
+      priceText,
       originalPrice: originalPrice && originalPrice > salePrice ? originalPrice : undefined,
+      priceUpdatedAt: priceUpdatedAt || undefined,
       soldCountNumber,
       soldCountLabel,
       badge: inferBadge(explicitBadge, soldCountNumber, salePrice, originalPrice, i),
@@ -1137,6 +1221,8 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
       rep.reviewContent || members.find((m) => m.reviewContent)?.reviewContent;
     const mergedDescription =
       rep.description || members.find((m) => m.description)?.description;
+    const mergedPriceUpdatedAt =
+      rep.priceUpdatedAt || members.find((m) => m.priceUpdatedAt)?.priceUpdatedAt;
 
     const groupOffers: ProductOfferItem[] = sortedMembers.map((member, idx) => ({
       id: member.id,
@@ -1145,8 +1231,10 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
       name: member.name,
       differenceLabel: buildOfferDifferenceLabel(member),
       salePrice: member.salePrice,
+      maxPrice: member.maxPrice,
       priceText: member.priceText,
       originalPrice: member.originalPrice,
+      priceUpdatedAt: member.priceUpdatedAt || mergedPriceUpdatedAt,
       soldCountNumber: member.soldCountNumber,
       soldCountLabel: member.soldCountLabel,
       shopLabel: member.shopLabel,
@@ -1173,6 +1261,7 @@ export function parseSheetCsv(csvText: string): ProductItem[] {
         aliasSlugs,
         mergedSkus,
         groupOffers,
+        priceUpdatedAt: mergedPriceUpdatedAt,
         description: mergedDescription,
         specs: mergedSpecs,
         pros: mergedPros,

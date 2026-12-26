@@ -77,12 +77,16 @@ export default async function handler(req, res) {
     return;
   }
 
+  const incomingToken = reqUrl.searchParams.get('t')?.trim() || '';
+  const cacheToken = incomingToken || String(Math.floor(Date.now() / 300000));
+
   for (const candidate of candidates) {
     try {
       const target = new URL(candidate);
-      target.searchParams.set('_ts', String(Date.now()));
+      target.searchParams.set('t', cacheToken);
 
       const upstream = await fetch(target.toString(), {
+        cache: 'no-store',
         headers: {
           Accept: 'text/csv,text/plain;q=0.9,*/*;q=0.8',
           'Cache-Control': 'no-cache',

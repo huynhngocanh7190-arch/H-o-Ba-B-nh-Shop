@@ -30,15 +30,20 @@ function readInitialCustomSheetUrl(): string {
   }
 }
 
-function appendCacheBuster(url: string): string {
+const CSV_CACHE_BUCKET_MS = 300_000; // Tự làm mới mỗi 5 phút
+
+function appendCacheBuster(url: string, forceFresh = false): string {
   if (!url) return url;
+  const cacheToken = forceFresh
+    ? String(Date.now())
+    : String(Math.floor(Date.now() / CSV_CACHE_BUCKET_MS));
   if (url.startsWith('/')) {
     const sep = url.includes('?') ? '&' : '?';
-    return `${url}${sep}_ts=${Date.now()}`;
+    return `${url}${sep}t=${cacheToken}`;
   }
   try {
     const parsed = new URL(url);
-    parsed.searchParams.set('_ts', String(Date.now()));
+    parsed.searchParams.set('t', cacheToken);
     return parsed.toString();
   } catch {
     return url;
@@ -75,13 +80,12 @@ export function useSheetCatalog(): UseSheetCatalogResult {
   const lastFetchTimeRef = useRef<number>(0);
 
   const fetchCsvText = useCallback(
-    async (url: string, signal?: AbortSignal): Promise<string> => {
-      // Giữ request đơn giản (không thêm header Cache-Control cho cross-origin) để tránh lỗi CORS preflight trên Google Sheets
-      const isSameOrigin = url.startsWith('/');
-      const response = await fetch(
-        appendCacheBuster(url),
-        isSameOrigin ? { cache: 'no-store', signal } : { signal },
-      );
+    async (url: string, signal?: AbortSignal, forceFresh = false): Promise<string> => {
+      // Dùng tham số ?t=... (mỗi 5 phút) kết hợp cache: 'no-store' để cập nhật giá sớm nhất từ Google Sheets
+      const response = await fetch(appendCacheBuster(url, forceFresh), {
+        cache: 'no-store',
+        signal,
+      });
 
       if (response.status === 204) {
         throw new Error('NO_SERVER_CONFIG');
@@ -101,14 +105,18 @@ export function useSheetCatalog(): UseSheetCatalogResult {
   );
 
   const tryFetchLiveSheet = useCallback(
-    async (rawSheetUrl: string, signal?: AbortSignal): Promise<ProductItem[] | null> => {
+    async (
+      rawSheetUrl: string,
+      signal?: AbortSignal,
+      forceFresh = false,
+    ): Promise<ProductItem[] | null> => {
       // 1. Ưu tiên gọi qua proxy /api/sheet trên Vercel (không bị CORS, không cache)
       const proxyUrl = rawSheetUrl
         ? `/api/sheet?url=${encodeURIComponent(rawSheetUrl)}`
         : '/api/sheet';
 
       try {
-        const proxyCsv = await fetchCsvText(proxyUrl, signal);
+        const proxyCsv = await fetchCsvText(proxyUrl, signal, forceFresh);
         const parsed = parseSheetCsv(proxyCsv);
         if (parsed.length > 0) {
           setHasServerSheet(true);
@@ -133,7 +141,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
 
       for (const candidate of candidates) {
         try {
-          const csvText = await fetchCsvText(candidate, signal);
+          const csvText = await fetchCsvText(candidate, signal, forceFresh);
           const parsed = parseSheetCsv(csvText);
           if (parsed.length > 0) {
             return parsed;
@@ -151,7 +159,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
   );
 
   const loadCatalog = useCallback(
-    async (isBackgroundRefresh = false, signal?: AbortSignal) => {
+    async (isBackgroundRefresh = false, signal?: AbortSignal, forceFresh = false) => {
       if (isBackgroundRefresh) {
         setRefreshing(true);
       } else {
@@ -160,7 +168,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
       setError(null);
 
       try {
-        const liveProducts = await tryFetchLiveSheet(configuredSheetUrl, signal);
+        const liveProducts = await tryFetchLiveSheet(configuredSheetUrl, signal, forceFresh);
         if (liveProducts && liveProducts.length > 0) {
           setProducts(liveProducts);
           setIsFallback(false);
@@ -259,7 +267,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
   }, []);
 
   const refresh = useCallback(async () => {
-    await loadCatalog(true);
+    await loadCatalog(true, undefined, true);
   }, [loadCatalog]);
 
   const categories = useMemo(() => extractCategories(products), [products]);

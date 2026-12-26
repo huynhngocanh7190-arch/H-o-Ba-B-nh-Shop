@@ -5,6 +5,7 @@ import {
   ProductBadge,
   ProductItem,
   calcDiscountPercent,
+  formatPriceReferenceNote,
   formatVnd,
   getProductSlug,
   sanitizeProductText,
@@ -106,8 +107,8 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
         {/* Price + Sold Count Block */}
         <div className="mt-auto pt-3">
           <div className="pt-2.5 border-t border-zinc-100 flex flex-col gap-0.5 tabular-nums">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-base sm:text-lg font-bold text-[#EE4D2D]">
+            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+              <span className="text-base sm:text-lg font-bold text-[#EE4D2D] leading-tight">
                 {product.priceText}
               </span>
               {discountPercent > 0 && (
@@ -127,6 +128,10 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
                 {product.soldCountLabel}
               </span>
             </div>
+
+            <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
+              {formatPriceReferenceNote(product.priceUpdatedAt)}
+            </p>
           </div>
 
           {/* High-contrast CTA Button opening affiliate link in new tab */}

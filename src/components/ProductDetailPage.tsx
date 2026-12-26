@@ -16,6 +16,7 @@ import {
   ProductBadge,
   ProductItem,
   calcDiscountPercent,
+  formatPriceReferenceNote,
   formatVnd,
   getProductSlug,
   sanitizeProductText,
@@ -292,7 +293,7 @@ export function ProductDetailPage({
             {/* Price & Sold Count Box */}
             <div className="mt-5 p-4 sm:p-5 rounded-xl bg-[#F8F8FA] border border-zinc-200/70 tabular-nums">
               <div className="flex flex-wrap items-baseline gap-3">
-                <span className="text-2xl sm:text-3xl font-bold text-[#EE4D2D]">
+                <span className="text-2xl sm:text-3xl font-bold text-[#EE4D2D] leading-tight">
                   {product.priceText}
                 </span>
                 {product.originalPrice && (
@@ -306,6 +307,10 @@ export function ProductDetailPage({
                   </span>
                 )}
               </div>
+
+              <p className="mt-1.5 text-xs text-zinc-500 leading-relaxed">
+                {formatPriceReferenceNote(product.priceUpdatedAt)}
+              </p>
 
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-zinc-600">
                 <span className="font-medium text-zinc-800">{product.soldCountLabel}</span>
@@ -461,13 +466,18 @@ export function ProductDetailPage({
                           <span className="truncate max-w-[360px]">{offer.name}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 align-middle whitespace-nowrap tabular-nums">
-                        <div className="font-bold text-[#EE4D2D] text-base">{offer.priceText}</div>
+                      <td className="px-4 py-3.5 align-middle tabular-nums">
+                        <div className="font-bold text-[#EE4D2D] text-base leading-tight">
+                          {offer.priceText}
+                        </div>
                         {offer.originalPrice && (
                           <div className="text-xs text-zinc-400 line-through">
                             {formatVnd(offer.originalPrice)}
                           </div>
                         )}
+                        <p className="mt-1 text-[11px] font-normal text-zinc-500 leading-snug max-w-[230px]">
+                          {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt)}
+                        </p>
                       </td>
                       <td className="px-4 py-3.5 align-middle whitespace-nowrap tabular-nums text-zinc-700 font-medium">
                         {offer.soldCountLabel}
@@ -538,18 +548,25 @@ export function ProductDetailPage({
                     <p className="mt-1 text-xs text-zinc-500 line-clamp-2">{offer.name}</p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 pt-1 tabular-nums">
-                    <div>
-                      <span className="text-base font-bold text-[#EE4D2D]">{offer.priceText}</span>
-                      {offer.originalPrice && (
-                        <span className="ml-2 text-xs text-zinc-400 line-through">
-                          {formatVnd(offer.originalPrice)}
+                  <div className="pt-1 space-y-1 tabular-nums">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-base font-bold text-[#EE4D2D] leading-tight">
+                          {offer.priceText}
                         </span>
-                      )}
+                        {offer.originalPrice && (
+                          <span className="ml-2 text-xs text-zinc-400 line-through">
+                            {formatVnd(offer.originalPrice)}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs font-medium text-zinc-600">
+                        {offer.soldCountLabel}
+                      </span>
                     </div>
-                    <span className="text-xs font-medium text-zinc-600">
-                      {offer.soldCountLabel}
-                    </span>
+                    <p className="text-[11px] text-zinc-500 leading-snug">
+                      {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt)}
+                    </p>
                   </div>
 
                   {(() => {
@@ -802,8 +819,11 @@ export function ProductDetailPage({
                 </div>
                 <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-[#F8F8FA]">
                   <dt className="text-zinc-500 font-medium">Giá bán</dt>
-                  <dd className="col-span-2 text-[#EE4D2D] font-bold tabular-nums">
-                    {product.priceText}
+                  <dd className="col-span-2 tabular-nums">
+                    <div className="text-[#EE4D2D] font-bold">{product.priceText}</div>
+                    <p className="mt-0.5 text-[11px] font-normal text-zinc-500 leading-snug">
+                      {formatPriceReferenceNote(product.priceUpdatedAt)}
+                    </p>
                   </dd>
                 </div>
                 <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-white">
@@ -848,8 +868,12 @@ export function ProductDetailPage({
       {/* Mobile Sticky Bottom Buy Bar */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-zinc-200 px-4 py-2.5 flex items-center justify-between gap-3">
         <div className="min-w-0 tabular-nums">
-          <p className="text-[11px] text-zinc-500 truncate">{product.soldCountLabel}</p>
-          <p className="text-base font-bold text-[#EE4D2D] truncate">{product.priceText}</p>
+          <p className="text-base font-bold text-[#EE4D2D] truncate leading-tight">
+            {product.priceText}
+          </p>
+          <p className="mt-0.5 text-[10px] text-zinc-500 truncate">
+            {formatPriceReferenceNote(product.priceUpdatedAt)}
+          </p>
         </div>
         <a
           href={stickyBuyLink.finalUrl}

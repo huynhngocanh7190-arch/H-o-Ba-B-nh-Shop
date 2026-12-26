@@ -127,6 +127,11 @@ function buildSsrProductBody(product, relatedProducts, origin) {
         <h1>${escapeHtml(product.name)}</h1>
         ${galleryHtml}
         <p><strong>Giá bán:</strong> ${escapeHtml(product.priceText)}</p>
+        <p><small>${escapeHtml(
+          product.priceUpdatedAt
+            ? `Giá tham khảo • Cập nhật: ${product.priceUpdatedAt}`
+            : 'Giá tham khảo (giá thực tế tùy phân loại & mã giảm giá trên Shopee)',
+        )}</small></p>
         <p><strong>Tình trạng:</strong> Còn hàng (${escapeHtml(product.soldCountLabel)})</p>
         <p>${escapeHtml(desc)}</p>
         <p><a href="${escapeHtml(product.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Mua ngay</a></p>
