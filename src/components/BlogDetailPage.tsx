@@ -17,7 +17,7 @@ import {
   getProductSlug,
   sanitizeProductText,
 } from '../data/affiliateCatalog';
-import { appendAffiliateSubId, handleAffiliateLinkClick } from '../utils/affiliate';
+import { getBuyLink, handleBuyLinkClick } from '../utils/tracking';
 import { ProductCard } from './ProductCard';
 import { BlogMarkdownContent } from './BlogMarkdownContent';
 
@@ -247,6 +247,7 @@ export function BlogDetailPage({
                       markdown={post.rawMarkdown}
                       headings={headings}
                       postSlug={post.slug}
+                      postCategory={post.category}
                     />
                     {post.blocks
                       .filter(
@@ -356,31 +357,52 @@ export function BlogDetailPage({
                                   >
                                     Xem chi tiết &amp; thông số
                                   </Link>
-                                  <a
-                                    href={appendAffiliateSubId(embedded.affiliateUrl, {
-                                      productSlug: getProductSlug(embedded),
-                                      pageType: 'blog',
-                                    })}
-                                    data-affiliate="true"
-                                    data-product-id={getProductSlug(embedded)}
-                                    data-sku={embedded.sku}
-                                    data-page-type="blog"
-                                    target="_blank"
-                                    rel="sponsored nofollow noopener noreferrer"
-                                    onClick={(e) =>
-                                      handleAffiliateLinkClick(e, {
-                                        href: embedded.affiliateUrl,
-                                        productSlug: getProductSlug(embedded),
-                                        sku: embedded.sku,
-                                        itemId: embedded.sku || getProductSlug(embedded),
-                                        pageType: 'blog',
-                                      })
-                                    }
-                                    className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-                                  >
-                                    <span>Mua ngay</span>
-                                    <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                  </a>
+                                  {(() => {
+                                    const embeddedSlug = getProductSlug(embedded);
+                                    const embeddedName =
+                                      sanitizeProductText(embedded.name, { field: 'title' }) ||
+                                      embedded.name;
+                                    const buyMeta = {
+                                      productId: embedded.sku || embeddedSlug,
+                                      productName: embeddedName,
+                                      category: embedded.categoryName,
+                                      price: embedded.salePrice > 0 ? embedded.salePrice : undefined,
+                                      clickLocation: 'blog_cta' as const,
+                                    };
+                                    const { finalUrl, subId } = getBuyLink(
+                                      embedded.affiliateUrl,
+                                      buyMeta,
+                                    );
+                                    return (
+                                      <a
+                                        href={finalUrl}
+                                        data-affiliate="true"
+                                        data-product-id={embeddedSlug}
+                                        data-product-name={embeddedName}
+                                        data-category={embedded.categoryName}
+                                        data-price={
+                                          embedded.salePrice > 0
+                                            ? String(embedded.salePrice)
+                                            : undefined
+                                        }
+                                        data-sku={embedded.sku}
+                                        data-click-location="blog_cta"
+                                        data-sub-id={subId}
+                                        target="_blank"
+                                        rel="nofollow sponsored noopener noreferrer"
+                                        onClick={(e) =>
+                                          handleBuyLinkClick(e, embedded.affiliateUrl, buyMeta)
+                                        }
+                                        className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                                      >
+                                        <span>Mua ngay</span>
+                                        <ExternalLink
+                                          className="w-3.5 h-3.5 shrink-0"
+                                          aria-hidden="true"
+                                        />
+                                      </a>
+                                    );
+                                  })()}
                                 </div>
                               </div>
                             </div>
@@ -639,31 +661,52 @@ export function BlogDetailPage({
                               >
                                 Xem chi tiết &amp; thông số
                               </Link>
-                              <a
-                                href={appendAffiliateSubId(embedded.affiliateUrl, {
-                                  productSlug: getProductSlug(embedded),
-                                  pageType: 'blog',
-                                })}
-                                data-affiliate="true"
-                                data-product-id={getProductSlug(embedded)}
-                                data-sku={embedded.sku}
-                                data-page-type="blog"
-                                target="_blank"
-                                rel="sponsored nofollow noopener noreferrer"
-                                onClick={(e) =>
-                                  handleAffiliateLinkClick(e, {
-                                    href: embedded.affiliateUrl,
-                                    productSlug: getProductSlug(embedded),
-                                    sku: embedded.sku,
-                                    itemId: embedded.sku || getProductSlug(embedded),
-                                    pageType: 'blog',
-                                  })
-                                }
-                                className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-                              >
-                                <span>Mua ngay</span>
-                                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              </a>
+                              {(() => {
+                                const embeddedSlug = getProductSlug(embedded);
+                                const embeddedName =
+                                  sanitizeProductText(embedded.name, { field: 'title' }) ||
+                                  embedded.name;
+                                const buyMeta = {
+                                  productId: embedded.sku || embeddedSlug,
+                                  productName: embeddedName,
+                                  category: embedded.categoryName,
+                                  price: embedded.salePrice > 0 ? embedded.salePrice : undefined,
+                                  clickLocation: 'blog_cta' as const,
+                                };
+                                const { finalUrl, subId } = getBuyLink(
+                                  embedded.affiliateUrl,
+                                  buyMeta,
+                                );
+                                return (
+                                  <a
+                                    href={finalUrl}
+                                    data-affiliate="true"
+                                    data-product-id={embeddedSlug}
+                                    data-product-name={embeddedName}
+                                    data-category={embedded.categoryName}
+                                    data-price={
+                                      embedded.salePrice > 0
+                                        ? String(embedded.salePrice)
+                                        : undefined
+                                    }
+                                    data-sku={embedded.sku}
+                                    data-click-location="blog_cta"
+                                    data-sub-id={subId}
+                                    target="_blank"
+                                    rel="nofollow sponsored noopener noreferrer"
+                                    onClick={(e) =>
+                                      handleBuyLinkClick(e, embedded.affiliateUrl, buyMeta)
+                                    }
+                                    className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                                  >
+                                    <span>Mua ngay</span>
+                                    <ExternalLink
+                                      className="w-3.5 h-3.5 shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                  </a>
+                                );
+                              })()}
                             </div>
                           </div>
                         </div>

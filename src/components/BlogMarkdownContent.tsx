@@ -6,11 +6,7 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { classifyBlogLinkHref, stripMarkdownAndHtmlInline } from '../data/blogPosts';
 import { createSlug } from '../utils/slug';
-import {
-  appendAffiliateSubId,
-  handleAffiliateLinkClick,
-  isAffiliateUrl,
-} from '../utils/affiliate';
+import { getBuyLink, handleBuyLinkClick, isAffiliateUrl } from '../utils/tracking';
 
 interface HeadingEntry {
   id: string;
@@ -21,6 +17,7 @@ interface BlogMarkdownContentProps {
   markdown: string;
   headings?: HeadingEntry[];
   postSlug?: string;
+  postCategory?: string;
 }
 
 const BLOG_SANITIZE_SCHEMA = {
@@ -109,6 +106,7 @@ export function BlogMarkdownContent({
   markdown,
   headings = [],
   postSlug,
+  postCategory,
 }: BlogMarkdownContentProps) {
   let h2Index = 0;
   const usedIds = new Set<string>();
@@ -191,32 +189,31 @@ export function BlogMarkdownContent({
       }
 
       const outboundIsAffiliate = isAffiliateUrl(classified.href);
-      const finalHref = outboundIsAffiliate
-        ? appendAffiliateSubId(classified.href, {
-            productSlug: postSlug,
-            pageType: 'blog',
-          })
-        : classified.href;
+      const anchorText = extractPlainText(children).trim();
+      const buyMeta = {
+        productId: postSlug,
+        productName: anchorText || postSlug || 'Sản phẩm trong bài viết',
+        category: postCategory || 'Blog',
+        clickLocation: 'blog_cta' as const,
+      };
+      const resolvedBuy = outboundIsAffiliate ? getBuyLink(classified.href, buyMeta) : null;
+      const finalHref = resolvedBuy ? resolvedBuy.finalUrl : classified.href;
 
       return (
         <a
           href={finalHref}
           data-affiliate={outboundIsAffiliate ? 'true' : undefined}
           data-product-id={postSlug}
-          data-page-type="blog"
+          data-product-name={outboundIsAffiliate ? buyMeta.productName : undefined}
+          data-category={outboundIsAffiliate ? buyMeta.category : undefined}
+          data-click-location={outboundIsAffiliate ? 'blog_cta' : undefined}
+          data-sub-id={resolvedBuy?.subId}
           title={title}
           target="_blank"
-          rel="sponsored nofollow noopener noreferrer"
+          rel="nofollow sponsored noopener noreferrer"
           onClick={(e) => {
             if (outboundIsAffiliate) {
-              handleAffiliateLinkClick(e, {
-                href: classified.href,
-                productSlug: postSlug,
-                itemId: postSlug,
-                pageType: 'blog',
-              });
-            } else if (typeof window !== 'undefined' && typeof window.gtag_report_conversion === 'function') {
-              window.gtag_report_conversion();
+              handleBuyLinkClick(e, classified.href, buyMeta);
             }
           }}
           className={LINK_CLASS_NAME}

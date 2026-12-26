@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { CONTACT_INFO, SITE_CONFIG } from '../data/affiliateCatalog';
+import { trackContactClick } from '../utils/tracking';
 
 interface ContactPageProps {
   onNavigateHome: (sectionId?: string) => void;
@@ -90,6 +91,10 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
 
   const handleSendViaZalo = async () => {
     if (!validateForm()) return;
+    trackContactClick('zalo', {
+      clickLocation: 'contact_form',
+      label: `Form Zalo: ${topic}`,
+    });
     try {
       await navigator.clipboard.writeText(buildMessageBody());
     } catch {
@@ -161,6 +166,12 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                     <dd className="mt-0.5 font-semibold text-zinc-900 tabular-nums">
                       <a
                         href={CONTACT_INFO.phoneHref}
+                        onClick={() =>
+                          trackContactClick('phone', {
+                            clickLocation: 'contact_info',
+                            label: `Gọi ${CONTACT_INFO.phone}`,
+                          })
+                        }
                         className="hover:text-[#EE4D2D] transition-colors"
                       >
                         {CONTACT_INFO.phone}
@@ -201,6 +212,12 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                         href={CONTACT_INFO.zaloHref}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() =>
+                          trackContactClick('zalo', {
+                            clickLocation: 'contact_info',
+                            label: `Zalo ${CONTACT_INFO.zalo}`,
+                          })
+                        }
                         className="hover:text-[#EE4D2D] transition-colors inline-flex items-center gap-1"
                       >
                         <span>{CONTACT_INFO.zalo}</span>
@@ -296,6 +313,12 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                 href={CONTACT_INFO.zaloHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackContactClick('zalo', {
+                    clickLocation: 'contact_cta',
+                    label: 'Nhắn Zalo ngay',
+                  })
+                }
                 className="min-h-[44px] px-4 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -303,6 +326,12 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
               </a>
               <a
                 href={CONTACT_INFO.phoneHref}
+                onClick={() =>
+                  trackContactClick('phone', {
+                    clickLocation: 'contact_cta',
+                    label: `Gọi ${CONTACT_INFO.phone}`,
+                  })
+                }
                 className="min-h-[44px] px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200/80 text-zinc-900 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap tabular-nums"
               >
                 <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import { ArrowLeft, ChevronRight, ShieldCheck, Store } from 'lucide-react';
 import { CONTACT_INFO, SITE_CONFIG } from '../data/affiliateCatalog';
+import { trackContactClick } from '../utils/tracking';
 
 interface AboutPageProps {
   onNavigateHome: (sectionId?: string) => void;
@@ -141,6 +142,12 @@ export function AboutPage({
                   <span className="text-zinc-500">SĐT / Zalo:</span>{' '}
                   <a
                     href={CONTACT_INFO.phoneHref}
+                    onClick={() =>
+                      trackContactClick('phone', {
+                        clickLocation: 'about_page',
+                        label: `Gọi ${CONTACT_INFO.phone}`,
+                      })
+                    }
                     className="font-semibold text-zinc-900 hover:text-[#EE4D2D] tabular-nums"
                   >
                     {CONTACT_INFO.phone}

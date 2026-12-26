@@ -6,6 +6,7 @@ import {
   SITE_CONFIG,
   SOCIAL_LINKS,
 } from '../data/affiliateCatalog';
+import { trackContactClick } from '../utils/tracking';
 
 interface FooterProps {
   categories: CategorySummary[];
@@ -70,6 +71,12 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
                 <dd className="font-medium text-zinc-800 tabular-nums">
                   <a
                     href={CONTACT_INFO.phoneHref}
+                    onClick={() =>
+                      trackContactClick('phone', {
+                        clickLocation: 'footer',
+                        label: `Gọi ${CONTACT_INFO.phone}`,
+                      })
+                    }
                     className="hover:text-[#EE4D2D] transition-colors"
                   >
                     {CONTACT_INFO.phone}
@@ -83,6 +90,12 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
                     href={CONTACT_INFO.zaloHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackContactClick('zalo', {
+                        clickLocation: 'footer',
+                        label: `Zalo ${CONTACT_INFO.zalo}`,
+                      })
+                    }
                     className="hover:text-[#EE4D2D] transition-colors"
                   >
                     {CONTACT_INFO.zalo}

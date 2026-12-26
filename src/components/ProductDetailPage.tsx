@@ -20,7 +20,7 @@ import {
   getProductSlug,
   sanitizeProductText,
 } from '../data/affiliateCatalog';
-import { appendAffiliateSubId, handleAffiliateLinkClick } from '../utils/affiliate';
+import { getBuyLink, handleBuyLinkClick } from '../utils/tracking';
 import { ProductCard } from './ProductCard';
 
 interface ProductDetailPageProps {
@@ -101,10 +101,19 @@ export function ProductDetailPage({
     [product.description],
   );
   const productSlug = getProductSlug(product);
-  const trackedPrimaryAffiliateHref = appendAffiliateSubId(product.affiliateUrl, {
-    productSlug,
-    pageType: 'product',
-  });
+  const primaryBuyMeta = {
+    productId: product.sku || productSlug,
+    productName: displayName,
+    category: product.categoryName,
+    price: product.salePrice > 0 ? product.salePrice : undefined,
+    clickLocation: 'product_detail' as const,
+  };
+  const stickyBuyMeta = {
+    ...primaryBuyMeta,
+    clickLocation: 'sticky_mobile' as const,
+  };
+  const primaryBuyLink = getBuyLink(product.affiliateUrl, primaryBuyMeta);
+  const stickyBuyLink = getBuyLink(product.affiliateUrl, stickyBuyMeta);
   const discountPercent = calcDiscountPercent(product.originalPrice, product.salePrice);
   const titleHighlights = useMemo(() => extractTitleHighlights(displayName), [displayName]);
 
@@ -360,22 +369,18 @@ export function ProductDetailPage({
             {/* Primary Purchase CTA */}
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
               <a
-                href={trackedPrimaryAffiliateHref}
+                href={primaryBuyLink.finalUrl}
                 data-affiliate="true"
                 data-product-id={productSlug}
+                data-product-name={displayName}
+                data-category={product.categoryName}
+                data-price={product.salePrice > 0 ? String(product.salePrice) : undefined}
                 data-sku={product.sku}
-                data-page-type="product"
+                data-click-location="product_detail"
+                data-sub-id={primaryBuyLink.subId}
                 target="_blank"
-                rel="sponsored nofollow noopener noreferrer"
-                onClick={(e) =>
-                  handleAffiliateLinkClick(e, {
-                    href: product.affiliateUrl,
-                    productSlug,
-                    sku: product.sku,
-                    itemId: product.sku || productSlug,
-                    pageType: 'product',
-                  })
-                }
+                rel="nofollow sponsored noopener noreferrer"
+                onClick={(e) => handleBuyLinkClick(e, product.affiliateUrl, primaryBuyMeta)}
                 className="affiliate-cta flex-1 min-h-[50px] px-6 py-3.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.5)] flex items-center justify-center gap-2 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
               >
                 <span>Mua ngay</span>
@@ -468,35 +473,43 @@ export function ProductDetailPage({
                         {offer.soldCountLabel}
                       </td>
                       <td className="px-4 py-3.5 align-middle text-right whitespace-nowrap">
-                        <a
-                          href={appendAffiliateSubId(offer.affiliateUrl, {
-                            productSlug: offer.originalSlug || productSlug,
-                            pageType: 'product',
-                          })}
-                          data-affiliate="true"
-                          data-product-id={offer.originalSlug || productSlug}
-                          data-sku={offer.sku}
-                          data-page-type="product"
-                          target="_blank"
-                          rel="sponsored nofollow noopener noreferrer"
-                          onClick={(e) =>
-                            handleAffiliateLinkClick(e, {
-                              href: offer.affiliateUrl,
-                              productSlug: offer.originalSlug || productSlug,
-                              sku: offer.sku,
-                              itemId: offer.sku || offer.originalSlug || productSlug,
-                              pageType: 'product',
-                            })
-                          }
-                          className={`affiliate-cta inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                            offer.isRepresentative
-                              ? 'bg-[#EE4D2D] hover:bg-[#D73211] text-white'
-                              : 'bg-white hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-[#EE4D2D]/70'
-                          }`}
-                        >
-                          <span>Xem sản phẩm</span>
-                          <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        </a>
+                        {(() => {
+                          const offerSlug = offer.originalSlug || productSlug;
+                          const offerName =
+                            sanitizeProductText(offer.name, { field: 'title' }) || displayName;
+                          const offerMeta = {
+                            productId: offer.sku || offerSlug,
+                            productName: offerName,
+                            category: product.categoryName,
+                            price: offer.salePrice > 0 ? offer.salePrice : undefined,
+                            clickLocation: 'compare_table' as const,
+                          };
+                          const { finalUrl, subId } = getBuyLink(offer.affiliateUrl, offerMeta);
+                          return (
+                            <a
+                              href={finalUrl}
+                              data-affiliate="true"
+                              data-product-id={offerSlug}
+                              data-product-name={offerName}
+                              data-category={product.categoryName}
+                              data-price={offer.salePrice > 0 ? String(offer.salePrice) : undefined}
+                              data-sku={offer.sku}
+                              data-click-location="compare_table"
+                              data-sub-id={subId}
+                              target="_blank"
+                              rel="nofollow sponsored noopener noreferrer"
+                              onClick={(e) => handleBuyLinkClick(e, offer.affiliateUrl, offerMeta)}
+                              className={`affiliate-cta inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                                offer.isRepresentative
+                                  ? 'bg-[#EE4D2D] hover:bg-[#D73211] text-white'
+                                  : 'bg-white hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-[#EE4D2D]/70'
+                              }`}
+                            >
+                              <span>Xem sản phẩm</span>
+                              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            </a>
+                          );
+                        })()}
                       </td>
                     </tr>
                   ))}
@@ -539,35 +552,43 @@ export function ProductDetailPage({
                     </span>
                   </div>
 
-                  <a
-                    href={appendAffiliateSubId(offer.affiliateUrl, {
-                      productSlug: offer.originalSlug || productSlug,
-                      pageType: 'product',
-                    })}
-                    data-affiliate="true"
-                    data-product-id={offer.originalSlug || productSlug}
-                    data-sku={offer.sku}
-                    data-page-type="product"
-                    target="_blank"
-                    rel="sponsored nofollow noopener noreferrer"
-                    onClick={(e) =>
-                      handleAffiliateLinkClick(e, {
-                        href: offer.affiliateUrl,
-                        productSlug: offer.originalSlug || productSlug,
-                        sku: offer.sku,
-                        itemId: offer.sku || offer.originalSlug || productSlug,
-                        pageType: 'product',
-                      })
-                    }
-                    className={`affiliate-cta w-full min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
-                      offer.isRepresentative
-                        ? 'bg-[#EE4D2D] hover:bg-[#D73211] text-white'
-                        : 'bg-white hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-[#EE4D2D]/70'
-                    }`}
-                  >
-                    <span>Xem sản phẩm</span>
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  </a>
+                  {(() => {
+                    const offerSlug = offer.originalSlug || productSlug;
+                    const offerName =
+                      sanitizeProductText(offer.name, { field: 'title' }) || displayName;
+                    const offerMeta = {
+                      productId: offer.sku || offerSlug,
+                      productName: offerName,
+                      category: product.categoryName,
+                      price: offer.salePrice > 0 ? offer.salePrice : undefined,
+                      clickLocation: 'compare_table' as const,
+                    };
+                    const { finalUrl, subId } = getBuyLink(offer.affiliateUrl, offerMeta);
+                    return (
+                      <a
+                        href={finalUrl}
+                        data-affiliate="true"
+                        data-product-id={offerSlug}
+                        data-product-name={offerName}
+                        data-category={product.categoryName}
+                        data-price={offer.salePrice > 0 ? String(offer.salePrice) : undefined}
+                        data-sku={offer.sku}
+                        data-click-location="compare_table"
+                        data-sub-id={subId}
+                        target="_blank"
+                        rel="nofollow sponsored noopener noreferrer"
+                        onClick={(e) => handleBuyLinkClick(e, offer.affiliateUrl, offerMeta)}
+                        className={`affiliate-cta w-full min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                          offer.isRepresentative
+                            ? 'bg-[#EE4D2D] hover:bg-[#D73211] text-white'
+                            : 'bg-white hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-[#EE4D2D]/70'
+                        }`}
+                      >
+                        <span>Xem sản phẩm</span>
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      </a>
+                    );
+                  })()}
                 </div>
               ))}
             </div>
@@ -706,22 +727,18 @@ export function ProductDetailPage({
                 Xem thêm: Kinh nghiệm chọn mua xe điện 3 bánh cho người già →
               </Link>
               <a
-                href={trackedPrimaryAffiliateHref}
+                href={primaryBuyLink.finalUrl}
                 data-affiliate="true"
                 data-product-id={productSlug}
+                data-product-name={displayName}
+                data-category={product.categoryName}
+                data-price={product.salePrice > 0 ? String(product.salePrice) : undefined}
                 data-sku={product.sku}
-                data-page-type="product"
+                data-click-location="product_detail"
+                data-sub-id={primaryBuyLink.subId}
                 target="_blank"
-                rel="sponsored nofollow noopener noreferrer"
-                onClick={(e) =>
-                  handleAffiliateLinkClick(e, {
-                    href: product.affiliateUrl,
-                    productSlug,
-                    sku: product.sku,
-                    itemId: product.sku || productSlug,
-                    pageType: 'product',
-                  })
-                }
+                rel="nofollow sponsored noopener noreferrer"
+                onClick={(e) => handleBuyLinkClick(e, product.affiliateUrl, primaryBuyMeta)}
                 className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <span>Mua ngay</span>
@@ -835,22 +852,18 @@ export function ProductDetailPage({
           <p className="text-base font-bold text-[#EE4D2D] truncate">{product.priceText}</p>
         </div>
         <a
-          href={trackedPrimaryAffiliateHref}
+          href={stickyBuyLink.finalUrl}
           data-affiliate="true"
           data-product-id={productSlug}
+          data-product-name={displayName}
+          data-category={product.categoryName}
+          data-price={product.salePrice > 0 ? String(product.salePrice) : undefined}
           data-sku={product.sku}
-          data-page-type="product"
+          data-click-location="sticky_mobile"
+          data-sub-id={stickyBuyLink.subId}
           target="_blank"
-          rel="sponsored nofollow noopener noreferrer"
-          onClick={(e) =>
-            handleAffiliateLinkClick(e, {
-              href: product.affiliateUrl,
-              productSlug,
-              sku: product.sku,
-              itemId: product.sku || productSlug,
-              pageType: 'product',
-            })
-          }
+          rel="nofollow sponsored noopener noreferrer"
+          onClick={(e) => handleBuyLinkClick(e, product.affiliateUrl, stickyBuyMeta)}
           className="affiliate-cta min-h-[42px] px-5 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <span>Mua ngay</span>

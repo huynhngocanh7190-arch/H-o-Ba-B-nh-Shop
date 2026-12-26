@@ -9,7 +9,7 @@ import {
   getProductSlug,
   sanitizeProductText,
 } from '../data/affiliateCatalog';
-import { appendAffiliateSubId, handleAffiliateLinkClick } from '../utils/affiliate';
+import { getBuyLink, handleBuyLinkClick } from '../utils/tracking';
 
 interface ProductCardProps {
   product: ProductItem;
@@ -28,9 +28,14 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
   const productSlug = getProductSlug(product);
   const detailHref = `/san-pham/${productSlug}`;
   const displayName = sanitizeProductText(product.name, { field: 'title' }) || product.name;
-  const trackedAffiliateHref = appendAffiliateSubId(product.affiliateUrl, {
-    productSlug,
-  });
+  const buyMeta = {
+    productId: product.sku || productSlug,
+    productName: displayName,
+    category: product.categoryName,
+    price: product.salePrice > 0 ? product.salePrice : undefined,
+    clickLocation: 'product_card' as const,
+  };
+  const { finalUrl: trackedAffiliateHref, subId } = getBuyLink(product.affiliateUrl, buyMeta);
 
   const handleOpenDetail = () => {
     onSelectProduct?.(product);
@@ -129,17 +134,15 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
             href={trackedAffiliateHref}
             data-affiliate="true"
             data-product-id={productSlug}
+            data-product-name={displayName}
+            data-category={product.categoryName}
+            data-price={product.salePrice > 0 ? String(product.salePrice) : undefined}
             data-sku={product.sku}
+            data-click-location="product_card"
+            data-sub-id={subId}
             target="_blank"
-            rel="sponsored nofollow noopener noreferrer"
-            onClick={(e) =>
-              handleAffiliateLinkClick(e, {
-                href: product.affiliateUrl,
-                productSlug,
-                sku: product.sku,
-                itemId: product.sku || productSlug,
-              })
-            }
+            rel="nofollow sponsored noopener noreferrer"
+            onClick={(e) => handleBuyLinkClick(e, product.affiliateUrl, buyMeta)}
             aria-label={`Mua ngay ${displayName} (mở tab mới)`}
             className="affiliate-cta mt-3 w-full min-h-[42px] sm:min-h-[44px] px-4 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
           >

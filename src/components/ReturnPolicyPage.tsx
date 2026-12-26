@@ -1,5 +1,6 @@
 import { ArrowLeft, ChevronRight, ShieldCheck } from 'lucide-react';
 import { CONTACT_INFO, SITE_CONFIG } from '../data/affiliateCatalog';
+import { trackContactClick } from '../utils/tracking';
 
 interface ReturnPolicyPageProps {
   onNavigateHome: (sectionId?: string) => void;
@@ -286,6 +287,12 @@ export function ReturnPolicyPage({ onNavigateHome }: ReturnPolicyPageProps) {
                 gửi yêu cầu hoàn trả, bạn có thể liên hệ trực tiếp SĐT/Zalo{' '}
                 <a
                   href={CONTACT_INFO.phoneHref}
+                  onClick={() =>
+                    trackContactClick('phone', {
+                      clickLocation: 'return_policy',
+                      label: `Gọi ${CONTACT_INFO.phone}`,
+                    })
+                  }
                   className="font-semibold text-[#EE4D2D] hover:underline tabular-nums"
                 >
                   {CONTACT_INFO.phone}
@@ -308,6 +315,12 @@ export function ReturnPolicyPage({ onNavigateHome }: ReturnPolicyPageProps) {
               href={CONTACT_INFO.zaloHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackContactClick('zalo', {
+                  clickLocation: 'return_policy',
+                  label: `Zalo ${CONTACT_INFO.zalo}`,
+                })
+              }
               className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-800 hover:text-[#EE4D2D] transition-colors"
             >
               <span>Cần hỗ trợ nhanh? Nhắn Zalo {CONTACT_INFO.zalo}</span>

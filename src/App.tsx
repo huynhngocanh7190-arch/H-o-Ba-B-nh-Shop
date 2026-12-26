@@ -30,9 +30,11 @@ import {
   sanitizeProductText,
 } from './utils/sheetParser';
 import {
-  captureAffiliateAttribution,
-  installGlobalAffiliateTracker,
-} from './utils/affiliate';
+  captureTrafficAttribution,
+  initGoogleTag,
+  installGlobalOutboundFallbackTracker,
+  trackPageView,
+} from './utils/tracking';
 import { useSheetCatalog } from './hooks/useSheetCatalog';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -494,15 +496,19 @@ export default function App() {
     }
   }, [location.pathname, location.state, scrollToElementOrTop]);
 
-  // Đọc & lưu tham số chiến dịch (utm_campaign, utm_term, utm_content, gclid) xuyên suốt phiên
+  // Khởi tạo Google Tag (GA4 + Google Ads) một lần duy nhất cho SPA (không nạp trùng script)
   useEffect(() => {
-    captureAffiliateAttribution(location.search);
-  }, [location.pathname, location.search]);
-
-  // Đăng ký listener toàn cục bắt sự kiện click link affiliate / nút CTA mua hàng
-  useEffect(() => {
-    return installGlobalAffiliateTracker();
+    initGoogleTag();
+    return installGlobalOutboundFallbackTracker();
   }, []);
+
+  // Đọc & lưu nguồn truy cập (gclid, gbraid, wbraid, fbclid, utm_*, referrer) trong 7 ngày
+  useEffect(() => {
+    captureTrafficAttribution({
+      search: location.search,
+      pathname: location.pathname,
+    });
+  }, [location.pathname, location.search]);
 
   // Cập nhật SEO metadata, canonical và Schema.org JSON-LD theo đúng route hiện tại
   useEffect(() => {
@@ -1027,7 +1033,32 @@ export default function App() {
       });
       upsertJsonLd('breadcrumb-jsonld', null);
     }
-  }, [activeBlogPost, activeCategory, activeProduct, blogPosts, cleanPathname, products]);
+
+    // Gửi sự kiện SPA page_view sau khi document.title đã cập nhật theo đúng route
+    const waitingForDynamicTitle =
+      (Boolean(productMatch) && !activeProduct && (loading || refreshing)) ||
+      (Boolean(categoryMatch) && !activeCategory && (loading || refreshing)) ||
+      (Boolean(blogMatch) && !activeBlogPost && blogLoading);
+
+    if (!waitingForDynamicTitle) {
+      trackPageView(`${location.pathname}${location.search}`, document.title);
+    }
+  }, [
+    activeBlogPost,
+    activeCategory,
+    activeProduct,
+    blogLoading,
+    blogMatch,
+    blogPosts,
+    categoryMatch,
+    cleanPathname,
+    loading,
+    location.pathname,
+    location.search,
+    productMatch,
+    products,
+    refreshing,
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900">

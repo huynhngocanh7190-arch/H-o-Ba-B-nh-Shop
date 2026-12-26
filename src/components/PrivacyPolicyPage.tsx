@@ -1,5 +1,6 @@
 import { ArrowLeft, ChevronRight, Lock } from 'lucide-react';
 import { CONTACT_INFO, SITE_CONFIG } from '../data/affiliateCatalog';
+import { trackContactClick } from '../utils/tracking';
 
 interface PrivacyPolicyPageProps {
   onNavigateHome: (sectionId?: string) => void;
@@ -131,7 +132,16 @@ export function PrivacyPolicyPage({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-3 px-4 py-3 bg-white">
                   <dt className="text-zinc-500 font-medium">Số điện thoại / Zalo</dt>
                   <dd className="sm:col-span-2 font-semibold text-zinc-900 tabular-nums">
-                    <a href={CONTACT_INFO.phoneHref} className="hover:text-[#EE4D2D]">
+                    <a
+                      href={CONTACT_INFO.phoneHref}
+                      onClick={() =>
+                        trackContactClick('phone', {
+                          clickLocation: 'privacy_policy',
+                          label: `Gọi ${CONTACT_INFO.phone}`,
+                        })
+                      }
+                      className="hover:text-[#EE4D2D]"
+                    >
                       {CONTACT_INFO.phone}
                     </a>
                   </dd>
