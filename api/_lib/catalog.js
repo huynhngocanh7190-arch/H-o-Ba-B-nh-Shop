@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import Papa from 'papaparse';
 import {
   createSlug,
   findCategoryBySlug,
@@ -185,46 +186,73 @@ export function getCandidateCsvUrls(rawUrl) {
   return [];
 }
 
-function parseCsvMatrix(csvText) {
-  const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
-  const rows = [];
-  let row = [];
-  let current = '';
-  let inQuotes = false;
+function extractShopeeIdsFromUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return {};
 
-  for (let i = 0; i < cleanText.length; i++) {
-    const char = cleanText[i];
+  let target = trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    const originLink = parsed.searchParams.get('origin_link');
+    if (originLink) {
+      target = originLink;
+    }
+  } catch {
+    // Keep raw target string
+  }
 
-    if (inQuotes) {
-      if (char === '"' && cleanText[i + 1] === '"') {
-        current += '"';
-        i++;
-      } else if (char === '"') {
-        inQuotes = false;
-      } else {
-        current += char;
-      }
-    } else if (char === '"') {
-      inQuotes = true;
-    } else if (char === ',') {
-      row.push(current);
-      current = '';
-    } else if (char === '\n') {
-      row.push(current);
-      rows.push(row);
-      row = [];
-      current = '';
-    } else if (char !== '\r') {
-      current += char;
+  const dotMatch = target.match(/-i\.(\d+)\.(\d+)/i);
+  if (dotMatch) {
+    return { shopId: dotMatch[1], itemId: dotMatch[2] };
+  }
+
+  const productPathMatch = target.match(/\/product\/(\d+)\/(\d+)/i);
+  if (productPathMatch) {
+    return { shopId: productPathMatch[1], itemId: productPathMatch[2] };
+  }
+
+  return {};
+}
+
+function sanitizeIdToken(value) {
+  return String(value || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .toLowerCase();
+}
+
+function buildUniqueSlug(baseSlug, usedSlugs, itemId, shopId, sku) {
+  if (!usedSlugs.has(baseSlug)) {
+    usedSlugs.add(baseSlug);
+    return { slug: baseSlug, wasDisambiguated: false };
+  }
+
+  const cleanItemId = sanitizeIdToken(itemId);
+  const cleanShopId = sanitizeIdToken(shopId);
+  const cleanSku = sanitizeIdToken(sku);
+
+  const suffixCandidates = [
+    cleanItemId,
+    cleanShopId && cleanItemId ? `${cleanShopId}-${cleanItemId}` : '',
+    cleanSku,
+  ].filter(Boolean);
+
+  for (const suffix of suffixCandidates) {
+    const maxBase = Math.max(18, 65 - suffix.length - 1);
+    const candidate = `${truncateSlugAtWordBoundary(baseSlug, maxBase)}-${suffix}`;
+    if (!usedSlugs.has(candidate)) {
+      usedSlugs.add(candidate);
+      return { slug: candidate, wasDisambiguated: true };
     }
   }
 
-  if (current.length > 0 || row.length > 0) {
-    row.push(current);
-    rows.push(row);
+  let counter = 2;
+  while (usedSlugs.has(`${truncateSlugAtWordBoundary(baseSlug, 58)}-${counter}`)) {
+    counter += 1;
   }
-
-  return rows;
+  const fallback = `${truncateSlugAtWordBoundary(baseSlug, 58)}-${counter}`;
+  usedSlugs.add(fallback);
+  return { slug: fallback, wasDisambiguated: true };
 }
 
 function parseVndNumber(raw) {
@@ -658,161 +686,122 @@ export function normalizeProductImageUrl(rawImage) {
   }
 }
 
-export function parseSheetCsv(csvText) {
-  const matrix = parseCsvMatrix(csvText);
-  if (matrix.length < 2) return [];
+export function parseSheetCsvWithDiagnostics(csvText) {
+  const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
+  const emptyCounts = {
+    thieu_ten: 0,
+    thieu_gia: 0,
+    thieu_link: 0,
+    thieu_anh: 0,
+    trung_slug: 0,
+    loc_trung_khac_1: 0,
+    trung_url: 0,
+    gop_nhom_group_id: 0,
+    bo_loc_khac: 0,
+  };
 
-  const headers = matrix[0].map(normalizeHeaderKey);
+  if (!cleanText.trim()) {
+    return {
+      products: [],
+      diagnostics: {
+        tong_dong_CSV_tai_ve: 0,
+        tong_dong_hien_thi_tren_web: 0,
+        so_dong_bi_loai: 0,
+        so_dong_bi_loai_theo_ly_do: emptyCounts,
+        canh_bao_du_lieu_trong: {
+          khong_co_gia: 0,
+          khong_co_anh: 0,
+          trung_slug_da_them_hau_to_item_id: 0,
+        },
+        toi_da_20_dong_dau_bi_loai: [],
+        cot_da_nhan_dien: {},
+        csv_parse_errors: 0,
+      },
+    };
+  }
 
-  const findCol = (...candidates) => {
+  const parsedCsv = Papa.parse(cleanText, {
+    header: true,
+    skipEmptyLines: 'greedy',
+    transformHeader: (header, index) => {
+      const trimmed = String(header || '').trim();
+      return trimmed || `__empty_col_${index}`;
+    },
+  });
+
+  const fields = (parsedCsv.meta.fields || []).filter((f) => !f.startsWith('__empty_col_'));
+  const headerEntries = fields.map((raw) => ({ raw, norm: normalizeHeaderKey(raw) }));
+
+  const findHeader = (candidates, exclude) => {
+    const eligible = exclude
+      ? headerEntries.filter(({ norm }) => !exclude(norm))
+      : headerEntries;
+
     for (const candidate of candidates) {
-      const exactIdx = headers.findIndex((h) => h === candidate);
-      if (exactIdx >= 0) return exactIdx;
+      const exact = eligible.find(({ norm }) => norm === candidate);
+      if (exact) return exact.raw;
     }
     for (const candidate of candidates) {
       const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const wordRegex = new RegExp(`(^|\\s)${escaped}(\\s|$)`);
-      const wordIdx = headers.findIndex((h) => wordRegex.test(h));
-      if (wordIdx >= 0) return wordIdx;
+      const wordMatch = eligible.find(({ norm }) => wordRegex.test(norm));
+      if (wordMatch) return wordMatch.raw;
     }
-    return headers.findIndex((h) =>
-      candidates.some((c) => c.length >= 4 && h.includes(c)),
+    const partial = eligible.find(({ norm }) =>
+      candidates.some((c) => c.length >= 4 && norm.includes(c)),
     );
+    return partial ? partial.raw : null;
   };
 
-  const findLinkCol = (...candidates) => {
-    const isImageHeader = (h) =>
-      /\b(hinh anh|anh san pham|anh|image|hinh)\b/.test(h);
-    for (const candidate of candidates) {
-      const exactIdx = headers.findIndex((h) => !isImageHeader(h) && h === candidate);
-      if (exactIdx >= 0) return exactIdx;
-    }
-    for (const candidate of candidates) {
-      const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const wordRegex = new RegExp(`(^|\\s)${escaped}(\\s|$)`);
-      const wordIdx = headers.findIndex((h) => !isImageHeader(h) && wordRegex.test(h));
-      if (wordIdx >= 0) return wordIdx;
-    }
-    return headers.findIndex(
-      (h) => !isImageHeader(h) && candidates.some((c) => c.length >= 4 && h.includes(c)),
-    );
-  };
+  const isImageHeader = (norm) =>
+    /\b(hinh anh|anh san pham|anh|image|hinh)\b/.test(norm) && !norm.includes('danh muc');
+  const isPriorityHeader = (norm) => /\b(uu tien|priority)\b/.test(norm);
 
-  const colCategory = findCol('danh muc');
-  const colName = findCol('ten san pham', 'ten');
-  const colPrice = findCol('gia ban', 'gia');
-  const colOriginalPrice = findCol('gia goc');
-  const colSold = findCol('luot ban', 'da ban');
-  const colAffiliateLink = findLinkCol('link affiliate', 'link aff', 'affiliate');
-  const colProductLink = findLinkCol('link san pham', 'san pham url', 'link goc', 'link', 'url');
-  const imageCols = headers
-    .map((h, idx) => ({ h, idx }))
-    .filter(
-      ({ h }) =>
-        /\b(hinh anh|anh san pham|anh|image|hinh)\b/.test(h) &&
-        !h.includes('danh muc'),
-    )
-    .map(({ idx }) => idx);
-  const colBadge = findCol('nhan', 'tag', 'badge');
-  const colGroupId = findCol('groupid', 'group id', 'group_id', 'ma nhom', 'nhom san pham', 'nhom');
-  const colDescription = findCol('mo ta san pham', 'mo ta', 'chi tiet', 'ghi chu', 'description');
-  const colPriceUpdatedAt = findCol(
+  const headerCategory = findHeader(['danh muc']);
+  const headerName = findHeader(['ten san pham', 'ten']);
+  const headerPrice = findHeader(['gia ban', 'gia'], (norm) => norm.includes('gia goc'));
+  const headerOriginalPrice = findHeader(['gia goc']);
+  const headerSold = findHeader(['luot ban', 'da ban']);
+  const headerAffiliateLink = findHeader(
+    ['link affiliate', 'link aff', 'affiliate'],
+    isImageHeader,
+  );
+  const headerProductLink = findHeader(
+    ['link san pham', 'san pham url', 'link goc', 'link', 'url'],
+    isImageHeader,
+  );
+  const imageHeaders = headerEntries
+    .filter(({ norm }) => isImageHeader(norm))
+    .map(({ raw }) => raw);
+  const headerBadge = findHeader(['nhan', 'tag', 'badge']);
+  const headerGroupId = findHeader(
+    ['groupid', 'group id', 'group_id', 'ma nhom', 'nhom san pham'],
+    isPriorityHeader,
+  );
+  const headerPriorityGroup = findHeader(['nhom uu tien', 'uu tien', 'priority group', 'priority']);
+  const headerShopId = findHeader(['shop id', 'shop_id', 'shopid']);
+  const headerItemId = findHeader(['item id', 'item_id', 'itemid']);
+  const headerDescription = findHeader([
+    'mo ta san pham',
+    'mo ta',
+    'chi tiet',
+    'ghi chu',
+    'description',
+  ]);
+  const headerPriceUpdatedAt = findHeader([
     'ngay cap nhat',
     'ngay cap nhat gia',
     'cap nhat gia',
     'cap nhat',
     'updated at',
     'updated_at',
-  );
-  const colDup = findCol('loc trung');
+  ]);
+  const headerDup = findHeader(['loc trung']);
 
-  const EXPLICIT_SKU_GROUP_OVERRIDES = {
-    'HBB-0005': {
-      groupId: 'g-force-c14',
-      preferredSlug: 'xe-dap-dien-tro-luc-g-force-c14',
-    },
-    'HBB-0002': {
-      groupId: 'hotgirl-new-sk8',
-      preferredSlug: 'xe-dien-hotgirl-new-sk8',
-    },
-    'HBB-0012': {
-      groupId: 'hotgirl-new-sk8',
-      preferredSlug: 'xe-dien-hotgirl-new-sk8',
-    },
+  const getCell = (rowObj, headerNameKey) => {
+    if (!headerNameKey) return '';
+    return String(rowObj[headerNameKey] ?? '').trim();
   };
-
-  const AUTO_MODEL_GROUP_RULES = [
-    {
-      groupId: 'g-force-c14',
-      preferredSlug: 'xe-dap-dien-tro-luc-g-force-c14',
-      pattern: /\bg[\s-]*force\b.*\bc14\b/i,
-    },
-    {
-      groupId: 'hotgirl-new-sk8',
-      preferredSlug: 'xe-dien-hotgirl-new-sk8',
-      pattern: /\bhot\s*girll?\b.*\bsk8\b|\bnew\s*sk8\b/i,
-    },
-    {
-      groupId: 'osaka-x5-pro',
-      preferredSlug: 'xe-dien-3-banh-osaka-x5-pro',
-      pattern: /\bosaka\b.*\bx5\b/i,
-    },
-    {
-      groupId: 'xe-dien-3-banh-f68',
-      preferredSlug: 'xe-dien-3-banh-f68',
-      pattern: /(?:3\s*banh|ba\s*banh).*\bf68\b/i,
-    },
-    {
-      groupId: 'xe-dien-3-banh-super-r',
-      preferredSlug: 'xe-dien-3-banh-super-r',
-      pattern: /(?:3\s*banh|ba\s*banh).*\bsuper\s*r\b/i,
-    },
-    {
-      groupId: 'xaming-a8',
-      preferredSlug: 'xe-dap-tre-em-xaming-a8',
-      pattern: /\bxaming\b.*\ba8\b/i,
-    },
-    {
-      groupId: 'samsung-galaxy-j2-prime',
-      preferredSlug: 'dien-thoai-samsung-galaxy-j2-prime',
-      pattern: /\bj2\s*prime\b|\bg532\b/i,
-    },
-    {
-      groupId: 'samsung-galaxy-j7-prime',
-      preferredSlug: 'dien-thoai-samsung-galaxy-j7-prime',
-      pattern: /\bj7\s*prime\b/i,
-    },
-    {
-      groupId: 'samsung-galaxy-j6-plus',
-      preferredSlug: 'dien-thoai-samsung-galaxy-j6-plus',
-      pattern: /\bj6\s*plus\b/i,
-    },
-    {
-      groupId: 'oppo-a3s',
-      preferredSlug: 'dien-thoai-oppo-a3s',
-      pattern: /\boppo\s*a3s\b/i,
-    },
-    {
-      groupId: 'iphone-17e-256gb',
-      preferredSlug: 'dien-thoai-apple-iphone-17e-256gb',
-      pattern: /\biphone\s*17e\b/i,
-    },
-    {
-      groupId: 'samsung-galaxy-a17-5g',
-      preferredSlug: 'dien-thoai-samsung-galaxy-a17-5g',
-      pattern: /\bgalaxy\s*a17\b/i,
-    },
-    {
-      groupId: 'qkz-ak6',
-      preferredSlug: 'tai-nghe-qkz-ak6',
-      pattern: /\bqkz\b.*\bak6\b/i,
-    },
-    {
-      groupId: 'remote-magcubic-hy300',
-      preferredSlug: 'remote-may-chieu-mini-magcubic-hy300',
-      pattern: /\bmagcubic\b.*\bhy300\b/i,
-    },
-  ];
 
   const normalizeAsciiLower = (text) =>
     String(text || '')
@@ -820,45 +809,6 @@ export function parseSheetCsv(csvText) {
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[đĐ]/g, 'd')
       .toLowerCase();
-
-  const buildCoreProductKey = (name) =>
-    normalizeAsciiLower(name)
-      .replace(/\[[^\]]*\]/g, ' ')
-      .replace(/[(（][^)）]*[)）]/g, ' ')
-      .replace(/【[^】]*】/g, ' ')
-      .replace(
-        /\b(?:hoa\s*toc(?:\s*(?:hcm|tp\.?\s*hcm|hn|ha\s*noi|2h))?|chinh\s*hang|2024|2025|2026|bo\s*cop|tien\s*loi|moi\s*nhat|mau\s*moi|ban\s*moi\s*nhat|cao\s*cap|gia\s*re|gia\s*tot|sieu\s*re|freeship|free\s*ship|bh\s*\d+\s*(?:thang)?|bao\s*hanh\s*\d+\s*(?:thang)?|hang\s*order|order|oder|hang\s*xin|loai\s*tot|full\s*box|fullbox|san\s*hang|tang\s*pk|tang\s*kem|qua\s*tang|hotrend|hottrend|hot\s*trend|mall|new)\b/g,
-        ' ',
-      )
-      .replace(/[^a-z0-9]+/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-  const resolveProductGroup = (sku, name, categorySlug, explicitGroupId) => {
-    if (explicitGroupId) {
-      const normalizedGroup = createSlug(explicitGroupId, 60);
-      if (normalizedGroup) {
-        return { groupId: normalizedGroup };
-      }
-    }
-
-    const skuOverride = EXPLICIT_SKU_GROUP_OVERRIDES[sku.toUpperCase()];
-    if (skuOverride) return skuOverride;
-
-    const asciiName = normalizeAsciiLower(name);
-    for (const rule of AUTO_MODEL_GROUP_RULES) {
-      if (rule.pattern.test(asciiName)) {
-        return { groupId: rule.groupId, preferredSlug: rule.preferredSlug };
-      }
-    }
-
-    const coreKey = buildCoreProductKey(name);
-    if (coreKey.length >= 8) {
-      return { groupId: `${categorySlug}::${coreKey}` };
-    }
-
-    return { groupId: `single-${sku.toLowerCase()}` };
-  };
 
   const buildOfferDifferenceLabel = (item) => {
     const raw = item.name;
@@ -904,74 +854,133 @@ export function parseSheetCsv(csvText) {
       : item.shopLabel || 'Phiên bản tiêu chuẩn';
   };
 
+  const droppedSamples = [];
+  const recordDrop = (sheetRowNumber, productName, code, detail) => {
+    emptyCounts[code] += 1;
+    if (droppedSamples.length < 20) {
+      droppedSamples.push({
+        dong_trong_sheet: sheetRowNumber,
+        ten_san_pham: productName || '(Trống tên sản phẩm)',
+        ly_do: detail,
+        ma_ly_do: code,
+      });
+    }
+  };
+
+  let missingPriceWarnings = 0;
+  let missingImageWarnings = 0;
+  let duplicateSlugDisambiguatedCount = 0;
+
   const seenUrlsByCategory = new Set();
+  const seenUrlsAnyCategory = new Set();
   const usedRawSlugs = new Set();
   const rawProducts = [];
 
-  for (let i = 1; i < matrix.length; i++) {
-    const row = matrix[i];
-    if (!row || row.length < 4) continue;
+  const totalCsvRows = parsedCsv.data.length;
 
-    const categoryName =
-      (colCategory >= 0 ? row[colCategory] : row[0] || '').trim() || 'Sản phẩm khác';
-    const rawName = (colName >= 0 ? row[colName] : row[1] || '').trim();
+  for (let idx = 0; idx < totalCsvRows; idx++) {
+    const rowObj = parsedCsv.data[idx];
+    const rowIndex = idx + 1;
+    const sheetRowNumber = idx + 2;
+
+    if (!rowObj || typeof rowObj !== 'object') {
+      recordDrop(sheetRowNumber, '', 'bo_loc_khac', 'Dòng CSV không hợp lệ');
+      continue;
+    }
+
+    const categoryName = getCell(rowObj, headerCategory) || 'Sản phẩm khác';
+    const rawName = getCell(rowObj, headerName);
     const name = sanitizeProductText(rawName, { field: 'title' }) || rawName;
-    const rawPrice = (colPrice >= 0 ? row[colPrice] : row[2] || '').trim();
-    const rawOriginalPrice = colOriginalPrice >= 0 ? (row[colOriginalPrice] || '').trim() : '';
-    const rawSold = (colSold >= 0 ? row[colSold] : row[3] || '').trim();
-    const rawAffiliateCell =
-      colAffiliateLink >= 0 ? (row[colAffiliateLink] || '').trim() : '';
-    const rawProductCell =
-      colProductLink >= 0 ? (row[colProductLink] || '').trim() : (row[4] || '').trim();
+    const rawPrice = getCell(rowObj, headerPrice);
+    const rawOriginalPrice = getCell(rowObj, headerOriginalPrice);
+    const rawSold = getCell(rowObj, headerSold);
+    const rawAffiliateCell = getCell(rowObj, headerAffiliateLink);
+    const rawProductCell = getCell(rowObj, headerProductLink);
     const rawLink = rawAffiliateCell || rawProductCell;
     const affiliateUrl = buildShopeeAffiliateUrl(rawLink);
-    const rawImageCells =
-      imageCols.length > 0
-        ? imageCols.map((idx) => (row[idx] || '').trim())
-        : [(row[5] || '').trim()];
-    const images = rawImageCells
+    const images = imageHeaders
+      .map((imgHeader) => getCell(rowObj, imgHeader))
       .flatMap((cell) => cell.split(/[\n,;]+/))
       .map((item) => normalizeProductImageUrl(item))
       .filter(Boolean);
     const image = images[0] || '';
-    const explicitBadge = colBadge >= 0 ? row[colBadge] : undefined;
-    const explicitGroupId = colGroupId >= 0 ? (row[colGroupId] || '').trim() : '';
-    const rawDescription = colDescription >= 0 ? (row[colDescription] || '').trim() : '';
+    const explicitBadge = getCell(rowObj, headerBadge) || undefined;
+    const explicitGroupId = getCell(rowObj, headerGroupId);
+    const priorityGroup = getCell(rowObj, headerPriorityGroup);
+    const urlIds = extractShopeeIdsFromUrl(rawLink);
+    const shopId = getCell(rowObj, headerShopId) || urlIds.shopId || '';
+    const itemId = getCell(rowObj, headerItemId) || urlIds.itemId || '';
+    const rawDescription = getCell(rowObj, headerDescription);
     const description = rawDescription
       ? sanitizeProductText(rawDescription, { field: 'description' })
       : '';
-    const priceUpdatedAt = colPriceUpdatedAt >= 0 ? (row[colPriceUpdatedAt] || '').trim() : '';
-    const dupMarker = colDup >= 0 ? (row[colDup] || '').trim() : '';
+    const priceUpdatedAt = getCell(rowObj, headerPriceUpdatedAt);
+    const dupMarker = getCell(rowObj, headerDup);
 
-    if (!rawName || !affiliateUrl || !affiliateUrl.startsWith('http')) continue;
+    if (!rawName) {
+      recordDrop(sheetRowNumber, '', 'thieu_ten', 'Thiếu cột "Tên Sản Phẩm"');
+      continue;
+    }
+    if (!affiliateUrl || !affiliateUrl.startsWith('http')) {
+      recordDrop(
+        sheetRowNumber,
+        rawName,
+        'thieu_link',
+        rawLink
+          ? `Link sản phẩm không hợp lệ: ${rawLink.slice(0, 60)}`
+          : 'Thiếu cột "Link sản phẩm"',
+      );
+      continue;
+    }
 
     const categorySlug = slugifyCategory(categoryName);
     const dedupeKey = `${categorySlug}::${affiliateUrl}`;
-    if (seenUrlsByCategory.has(dedupeKey)) continue;
-    if (dupMarker === '2' && rawProducts.some((p) => p.affiliateUrl === affiliateUrl)) continue;
+    if (seenUrlsByCategory.has(dedupeKey)) {
+      recordDrop(
+        sheetRowNumber,
+        rawName,
+        'trung_url',
+        'Trùng hoàn toàn Link sản phẩm trong cùng Danh Mục',
+      );
+      continue;
+    }
+    if (dupMarker && dupMarker !== '1' && seenUrlsAnyCategory.has(affiliateUrl)) {
+      recordDrop(
+        sheetRowNumber,
+        rawName,
+        'loc_trung_khac_1',
+        `Cột "Lọc trùng" = "${dupMarker}" (≠ 1) và trùng Link sản phẩm đã tồn tại`,
+      );
+      continue;
+    }
     seenUrlsByCategory.add(dedupeKey);
+    seenUrlsAnyCategory.add(affiliateUrl);
 
     const { salePrice, maxPrice, priceText } = parsePriceField(rawPrice);
+    if (salePrice <= 0) missingPriceWarnings += 1;
+    if (!image) missingImageWarnings += 1;
+
     const originalPrice = rawOriginalPrice ? parseVndNumber(rawOriginalPrice) : undefined;
     const { count: soldCountNumber, label: soldCountLabel } = parseSoldCount(rawSold);
 
-    const sku = `HBB-${String(i).padStart(4, '0')}`;
+    const sku = `HBB-${String(rowIndex).padStart(4, '0')}`;
     const baseSlug = createSlug(rawName, 65) || `san-pham-${sku.toLowerCase()}`;
-    let rawSlug = baseSlug;
-    if (usedRawSlugs.has(rawSlug)) {
-      rawSlug = `${truncateSlugAtWordBoundary(baseSlug, 55)}-${sku.toLowerCase()}`;
+    const slugResolution = buildUniqueSlug(baseSlug, usedRawSlugs, itemId, shopId, sku);
+    const rawSlug = slugResolution.slug;
+    if (slugResolution.wasDisambiguated) {
+      duplicateSlugDisambiguatedCount += 1;
     }
-    usedRawSlugs.add(rawSlug);
 
     const isOfficial =
       rawName.toLowerCase().includes('chính hãng') || rawName.toLowerCase().includes('mall');
-    const groupMeta = resolveProductGroup(sku, rawName, categorySlug, explicitGroupId);
+    const normalizedExplicitGroup = explicitGroupId ? createSlug(explicitGroupId, 60) : '';
+    const groupId = normalizedExplicitGroup || `single-${sku.toLowerCase()}`;
 
     rawProducts.push({
-      id: `sheet-row-${i}`,
+      id: `sheet-row-${rowIndex}`,
       sku,
       slug: rawSlug,
-      groupId: groupMeta.groupId,
+      groupId,
       canonicalSlug: rawSlug,
       aliasSlugs: [],
       mergedSkus: [sku],
@@ -984,16 +993,19 @@ export function parseSheetCsv(csvText) {
       priceText,
       originalPrice: originalPrice && originalPrice > salePrice ? originalPrice : undefined,
       priceUpdatedAt: priceUpdatedAt || undefined,
+      shopId: shopId || undefined,
+      itemId: itemId || undefined,
+      priorityGroup: priorityGroup || undefined,
       soldCountNumber,
       soldCountLabel,
-      badge: inferBadge(explicitBadge, soldCountNumber, salePrice, originalPrice, i),
+      badge: inferBadge(explicitBadge, soldCountNumber, salePrice, originalPrice, rowIndex),
       shopLabel: isOfficial ? 'Chính hãng' : 'Gian hàng uy tín',
       affiliateUrl,
       image,
       images,
       description: description || undefined,
-      rowIndex: i,
-      preferredGroupSlug: groupMeta.preferredSlug,
+      rowIndex,
+      sheetRowNumber,
       isOfficial,
     });
   }
@@ -1038,18 +1050,32 @@ export function parseSheetCsv(csvText) {
     });
 
     const rep = sortedMembers[0];
-    const preferredSlug = members.find((m) => m.preferredGroupSlug)?.preferredGroupSlug;
-    let canonicalSlug =
+
+    if (sortedMembers.length > 1) {
+      for (let mIdx = 1; mIdx < sortedMembers.length; mIdx++) {
+        const mergedMember = sortedMembers[mIdx];
+        recordDrop(
+          mergedMember.sheetRowNumber,
+          mergedMember.name,
+          'gop_nhom_group_id',
+          `Gộp vào bảng so sánh của nhóm Group ID "${groupId}" (đại diện: ${rep.sku})`,
+        );
+      }
+    }
+
+    const baseCanonicalSlug =
       members.length > 1
-        ? preferredSlug ||
-          createSlug(rep.name.replace(/[-–]\s*(?:h[aà]ng\s*)?o(?:r)?der\b/gi, ' '), 65) ||
-          rep.slug
+        ? createSlug(rep.name.replace(/[-–]\s*(?:h[aà]ng\s*)?o(?:r)?der\b/gi, ' '), 65) || rep.slug
         : rep.slug;
 
-    if (finalUsedSlugs.has(canonicalSlug)) {
-      canonicalSlug = `${truncateSlugAtWordBoundary(canonicalSlug, 55)}-${rep.sku.toLowerCase()}`;
-    }
-    finalUsedSlugs.add(canonicalSlug);
+    const finalSlugRes = buildUniqueSlug(
+      baseCanonicalSlug,
+      finalUsedSlugs,
+      rep.itemId || '',
+      rep.shopId || '',
+      rep.sku,
+    );
+    const canonicalSlug = finalSlugRes.slug;
 
     const aliasSlugs = Array.from(
       new Set(
@@ -1075,6 +1101,9 @@ export function parseSheetCsv(csvText) {
       priceText: member.priceText,
       originalPrice: member.originalPrice,
       priceUpdatedAt: member.priceUpdatedAt || mergedPriceUpdatedAt,
+      shopId: member.shopId,
+      itemId: member.itemId,
+      priorityGroup: member.priorityGroup,
       soldCountNumber: member.soldCountNumber,
       soldCountLabel: member.soldCountLabel,
       shopLabel: member.shopLabel,
@@ -1083,7 +1112,7 @@ export function parseSheetCsv(csvText) {
       isRepresentative: idx === 0,
     }));
 
-    const { rowIndex: _r, preferredGroupSlug: _p, isOfficial: _o, ...repClean } = rep;
+    const { rowIndex: _r, sheetRowNumber: _sr, isOfficial: _o, ...repClean } = rep;
     deduplicated.push({
       firstRowIndex,
       product: {
@@ -1101,7 +1130,45 @@ export function parseSheetCsv(csvText) {
   }
 
   deduplicated.sort((a, b) => a.firstRowIndex - b.firstRowIndex);
-  return deduplicated.map((entry) => entry.product);
+  const finalProducts = deduplicated.map((entry) => entry.product);
+
+  return {
+    products: finalProducts,
+    diagnostics: {
+      tong_dong_CSV_tai_ve: totalCsvRows,
+      tong_dong_hien_thi_tren_web: finalProducts.length,
+      so_dong_bi_loai: Math.max(0, totalCsvRows - finalProducts.length),
+      so_dong_bi_loai_theo_ly_do: emptyCounts,
+      canh_bao_du_lieu_trong: {
+        khong_co_gia: missingPriceWarnings,
+        khong_co_anh: missingImageWarnings,
+        trung_slug_da_them_hau_to_item_id: duplicateSlugDisambiguatedCount,
+      },
+      toi_da_20_dong_dau_bi_loai: droppedSamples,
+      cot_da_nhan_dien: {
+        danh_muc: headerCategory,
+        ten_san_pham: headerName,
+        gia_ban: headerPrice,
+        gia_goc: headerOriginalPrice,
+        luot_ban: headerSold,
+        link_san_pham: headerProductLink,
+        link_affiliate: headerAffiliateLink,
+        hinh_anh: imageHeaders,
+        mo_ta: headerDescription,
+        loc_trung: headerDup,
+        shop_id: headerShopId,
+        item_id: headerItemId,
+        nhom_uu_tien: headerPriorityGroup,
+        ngay_cap_nhat: headerPriceUpdatedAt,
+        group_id: headerGroupId,
+      },
+      csv_parse_errors: parsedCsv.errors.length,
+    },
+  };
+}
+
+export function parseSheetCsv(csvText) {
+  return parseSheetCsvWithDiagnostics(csvText).products;
 }
 
 export async function loadFallbackCsvText() {

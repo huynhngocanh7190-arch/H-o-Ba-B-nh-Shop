@@ -7,12 +7,99 @@ import {
 import {
   CategorySummary,
   ProductItem,
+  SheetParseDiagnostics,
   extractCategories,
   getSheetCsvCandidates,
-  parseSheetCsv,
+  parseSheetCsvWithDiagnostics,
 } from '../utils/sheetParser';
 
 const STORAGE_KEY = 'haobabanh_custom_sheet_url';
+
+function isDebugDataEnabled(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('debug_data') === '1') return true;
+  } catch {
+    // Ignore malformed query
+  }
+  try {
+    return window.localStorage.getItem('haobabanh_debug_data') === '1';
+  } catch {
+    return false;
+  }
+}
+
+interface CatalogDiagnosticSnapshot {
+  source: string;
+  fetchedUrl: string;
+  syncedAt: string;
+  diagnostics: SheetParseDiagnostics;
+}
+
+declare global {
+  interface Window {
+    __HAOBABANH_DATA_DIAGNOSTICS__?: CatalogDiagnosticSnapshot;
+    printHaobabanhDataDiagnostics?: () => void;
+  }
+}
+
+function logDiagnosticsToConsole(snapshot: CatalogDiagnosticSnapshot): void {
+  const { diagnostics, source, fetchedUrl, syncedAt } = snapshot;
+  console.groupCollapsed(
+    `[Hào Ba Bánh • Debug Data] Hiển thị ${diagnostics.tong_dong_hien_thi_tren_web}/${diagnostics.tong_dong_CSV_tai_ve} dòng CSV (loại: ${diagnostics.so_dong_bi_loai})`,
+  );
+  console.log('Nguồn dữ liệu:', source);
+  console.log('URL đã tải (cache: no-store):', fetchedUrl);
+  console.log('Thời điểm đồng bộ:', syncedAt);
+  console.log('tổng_dòng_CSV_tải_về:', diagnostics.tong_dong_CSV_tai_ve);
+  console.log('tổng_dòng_hiển_thị_trên_web:', diagnostics.tong_dong_hien_thi_tren_web);
+  console.log('số_dòng_bị_loại_theo_từng_lý_do:', {
+    'thiếu tên': diagnostics.so_dong_bi_loai_theo_ly_do.thieu_ten,
+    'thiếu giá': diagnostics.so_dong_bi_loai_theo_ly_do.thieu_gia,
+    'thiếu link': diagnostics.so_dong_bi_loai_theo_ly_do.thieu_link,
+    'thiếu ảnh': diagnostics.so_dong_bi_loai_theo_ly_do.thieu_anh,
+    'trùng slug (bị loại)': diagnostics.so_dong_bi_loai_theo_ly_do.trung_slug,
+    'lọc trùng ≠ 1': diagnostics.so_dong_bi_loai_theo_ly_do.loc_trung_khac_1,
+    'trùng URL trong cùng danh mục': diagnostics.so_dong_bi_loai_theo_ly_do.trung_url,
+    'gộp theo Group ID': diagnostics.so_dong_bi_loai_theo_ly_do.gop_nhom_group_id,
+    'bộ lọc khác': diagnostics.so_dong_bi_loai_theo_ly_do.bo_loc_khac,
+  });
+  console.log('Cảnh báo dữ liệu trống & xử lý trùng slug (KHÔNG bị loại):', diagnostics.canh_bao_du_lieu_trong);
+  console.log('Cột tiêu đề đã nhận diện:', diagnostics.cot_da_nhan_dien);
+  if (diagnostics.toi_da_20_dong_dau_bi_loai.length > 0) {
+    console.log('Tối đa 20 dòng đầu bị loại:');
+    console.table(
+      diagnostics.toi_da_20_dong_dau_bi_loai.map((item) => ({
+        'Dòng Sheet': item.dong_trong_sheet,
+        'Tên Sản Phẩm': item.ten_san_pham,
+        'Lý do cụ thể': item.ly_do,
+      })),
+    );
+  } else {
+    console.log('Tối đa 20 dòng đầu bị loại: Không có dòng nào bị loại.');
+  }
+  console.groupEnd();
+}
+
+function recordCatalogDiagnostics(
+  source: string,
+  fetchedUrl: string,
+  diagnostics: SheetParseDiagnostics,
+): void {
+  if (typeof window === 'undefined') return;
+  const snapshot: CatalogDiagnosticSnapshot = {
+    source,
+    fetchedUrl,
+    syncedAt: new Date().toISOString(),
+    diagnostics,
+  };
+  window.__HAOBABANH_DATA_DIAGNOSTICS__ = snapshot;
+  window.printHaobabanhDataDiagnostics = () => logDiagnosticsToConsole(snapshot);
+  if (isDebugDataEnabled()) {
+    logDiagnosticsToConsole(snapshot);
+  }
+}
 
 function readInitialCustomSheetUrl(): string {
   if (typeof window === 'undefined') return '';
@@ -80,9 +167,14 @@ export function useSheetCatalog(): UseSheetCatalogResult {
   const lastFetchTimeRef = useRef<number>(0);
 
   const fetchCsvText = useCallback(
-    async (url: string, signal?: AbortSignal, forceFresh = false): Promise<string> => {
-      // Dùng tham số ?t=... (mỗi 5 phút) kết hợp cache: 'no-store' để cập nhật giá sớm nhất từ Google Sheets
-      const response = await fetch(appendCacheBuster(url, forceFresh), {
+    async (
+      url: string,
+      signal?: AbortSignal,
+      forceFresh = false,
+    ): Promise<{ text: string; fetchedUrl: string }> => {
+      // Dùng tham số ?t=Math.floor(Date.now()/300000) kết hợp cache: 'no-store' để cập nhật dữ liệu mới mỗi 5 phút
+      const fetchedUrl = appendCacheBuster(url, forceFresh);
+      const response = await fetch(fetchedUrl, {
         cache: 'no-store',
         signal,
       });
@@ -99,7 +191,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
       if (trimmedLower.startsWith('<!doctype') || trimmedLower.startsWith('<html')) {
         throw new Error('NOT_PUBLIC_CSV');
       }
-      return text;
+      return { text, fetchedUrl };
     },
     [],
   );
@@ -116,10 +208,11 @@ export function useSheetCatalog(): UseSheetCatalogResult {
         : '/api/sheet';
 
       try {
-        const proxyCsv = await fetchCsvText(proxyUrl, signal, forceFresh);
-        const parsed = parseSheetCsv(proxyCsv);
+        const { text: proxyCsv, fetchedUrl } = await fetchCsvText(proxyUrl, signal, forceFresh);
+        const { products: parsed, diagnostics } = parseSheetCsvWithDiagnostics(proxyCsv);
         if (parsed.length > 0) {
           setHasServerSheet(true);
+          recordCatalogDiagnostics('api_sheet_proxy', fetchedUrl, diagnostics);
           return parsed;
         }
       } catch (err) {
@@ -141,9 +234,10 @@ export function useSheetCatalog(): UseSheetCatalogResult {
 
       for (const candidate of candidates) {
         try {
-          const csvText = await fetchCsvText(candidate, signal, forceFresh);
-          const parsed = parseSheetCsv(csvText);
+          const { text: csvText, fetchedUrl } = await fetchCsvText(candidate, signal, forceFresh);
+          const { products: parsed, diagnostics } = parseSheetCsvWithDiagnostics(csvText);
           if (parsed.length > 0) {
+            recordCatalogDiagnostics('google_sheets_direct', fetchedUrl, diagnostics);
             return parsed;
           }
           lastError = new Error('EMPTY_SHEET');
@@ -178,8 +272,9 @@ export function useSheetCatalog(): UseSheetCatalogResult {
         }
 
         // Không cấu hình Google Sheets trực tuyến -> tải file CSV đính kèm sẵn
-        const localCsv = await fetchCsvText(FALLBACK_LOCAL_CSV_URL, signal);
-        const localParsed = parseSheetCsv(localCsv);
+        const { text: localCsv, fetchedUrl } = await fetchCsvText(FALLBACK_LOCAL_CSV_URL, signal);
+        const { products: localParsed, diagnostics } = parseSheetCsvWithDiagnostics(localCsv);
+        recordCatalogDiagnostics('local_csv', fetchedUrl, diagnostics);
         setProducts(localParsed);
         setIsFallback(false);
         setLastSyncedAt(new Date());
@@ -195,8 +290,13 @@ export function useSheetCatalog(): UseSheetCatalogResult {
               : 'Không thể tải dữ liệu trực tiếp từ Google Sheets.';
 
         try {
-          const fallbackText = await fetchCsvText(FALLBACK_LOCAL_CSV_URL, signal);
-          const fallbackParsed = parseSheetCsv(fallbackText);
+          const { text: fallbackText, fetchedUrl } = await fetchCsvText(
+            FALLBACK_LOCAL_CSV_URL,
+            signal,
+          );
+          const { products: fallbackParsed, diagnostics } =
+            parseSheetCsvWithDiagnostics(fallbackText);
+          recordCatalogDiagnostics('fallback_local_csv', fetchedUrl, diagnostics);
           setProducts(fallbackParsed);
           setIsFallback(true);
           setError(`${message} Đang hiển thị dữ liệu dự phòng có sẵn.`);

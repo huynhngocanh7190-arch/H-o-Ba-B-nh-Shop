@@ -18,6 +18,10 @@ export type {
   ProductOfferItem,
   ProductSpec,
   CategorySummary,
+  DroppedRowDiagnostic,
+  DroppedRowReasonCode,
+  SheetParseDiagnostics,
+  ParseSheetCsvResult,
 } from '../utils/sheetParser';
 export {
   DEFAULT_PRICE_REFERENCE_NOTE,
@@ -31,6 +35,8 @@ export {
   getProductSlug,
   normalizeSlugParam,
   parsePriceField,
+  parseSheetCsv,
+  parseSheetCsvWithDiagnostics,
   sanitizeProductText,
   slugifyCategory,
   SHOPEE_AFFILIATE_ID,
