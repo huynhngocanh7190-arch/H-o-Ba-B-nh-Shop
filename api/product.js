@@ -130,7 +130,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
         <p><small>${escapeHtml(
           product.priceUpdatedAt
             ? `Giá tham khảo • Cập nhật: ${product.priceUpdatedAt}`
-            : 'Giá tham khảo (giá thực tế tùy phân loại & mã giảm giá trên Shopee)',
+            : 'Giá tham khảo (giá thực tế tùy phân loại & mã giảm giá)',
         )}</small></p>
         <p><strong>Tình trạng:</strong> Còn hàng (${escapeHtml(product.soldCountLabel)})</p>
         <p>${escapeHtml(desc)}</p>

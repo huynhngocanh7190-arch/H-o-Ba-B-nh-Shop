@@ -273,7 +273,7 @@ export function parsePriceField(raw: string): ParsedPriceField {
 }
 
 export const DEFAULT_PRICE_REFERENCE_NOTE =
-  'Giá tham khảo (giá thực tế tùy phân loại & mã giảm giá trên Shopee)';
+  'Giá tham khảo (giá thực tế tùy phân loại & mã giảm giá)';
 
 export function formatPriceReferenceNote(priceUpdatedAt?: string): string {
   const cleanDate = String(priceUpdatedAt || '').trim();
