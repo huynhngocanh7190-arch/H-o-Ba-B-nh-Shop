@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
   DEFAULT_OG_IMAGE_PATH,
+  DEFAULT_ORIGIN,
   SITE_NAME,
   buildOrganizationJsonLd,
   escapeHtml,
@@ -277,13 +278,14 @@ export default async function handler(req, res) {
     loadBlogPosts({ timeoutMs: 6000 }),
     loadCatalogProducts({ timeoutMs: 6000 }),
   ]);
-  const orgSchema = buildOrganizationJsonLd(origin);
-  const defaultOgImage = `${origin}${DEFAULT_OG_IMAGE_PATH}`;
+  const canonicalOrigin = DEFAULT_ORIGIN.replace(/\/$/, '');
+  const orgSchema = buildOrganizationJsonLd(canonicalOrigin);
+  const defaultOgImage = `${canonicalOrigin}${DEFAULT_OG_IMAGE_PATH}`;
 
   if (!slug) {
-    const blogListUrl = `${origin}/blog`;
+    const blogListUrl = `${canonicalOrigin}/blog`;
     const firstCover = toAbsoluteUrl(
-      origin,
+      canonicalOrigin,
       blogPosts[0] ? resolvePrimaryBlogCoverUrl(blogPosts[0]) : '',
     );
     const html = injectHeadAndBody(shellHtml, {
@@ -306,9 +308,9 @@ export default async function handler(req, res) {
             blogPost: blogPosts.map((post) => ({
               '@type': 'BlogPosting',
               headline: post.title,
-              url: `${origin}/blog/${post.slug}`,
+              url: `${canonicalOrigin}/blog/${post.slug}`,
               datePublished: post.publishedDate,
-              image: toAbsoluteUrl(origin, resolvePrimaryBlogCoverUrl(post)),
+              image: toAbsoluteUrl(canonicalOrigin, resolvePrimaryBlogCoverUrl(post)),
             })),
           },
         },
@@ -318,7 +320,7 @@ export default async function handler(req, res) {
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
+              { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${canonicalOrigin}/` },
               { '@type': 'ListItem', position: 2, name: 'Kinh nghiệm mua hàng', item: blogListUrl },
             ],
           },
@@ -336,15 +338,30 @@ export default async function handler(req, res) {
 
   const post = findBlogPostBySlug(slug, blogPosts);
   if (!post) {
+    let notFoundHtml = shellHtml
+      .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>Không tìm thấy bài viết | ${escapeHtml(SITE_NAME)}</title>`);
+    if (/<meta\s+name="robots"[^>]*>/i.test(notFoundHtml)) {
+      notFoundHtml = notFoundHtml.replace(
+        /<meta\s+name="robots"[^>]*>/i,
+        '<meta name="robots" content="noindex, follow" />',
+      );
+    } else {
+      notFoundHtml = notFoundHtml.replace(
+        /<\/head>/i,
+        '    <meta name="robots" content="noindex, follow" />\n  </head>',
+      );
+    }
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(shellHtml);
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    res.end(notFoundHtml);
     return;
   }
 
-  const postUrl = `${origin}/blog/${post.slug}`;
-  const blogListUrl = `${origin}/blog`;
-  const postImage = toAbsoluteUrl(origin, resolvePrimaryBlogCoverUrl(post));
+  const postUrl = `${canonicalOrigin}/blog/${post.slug}`;
+  const blogListUrl = `${canonicalOrigin}/blog`;
+  const postImage = toAbsoluteUrl(canonicalOrigin, resolvePrimaryBlogCoverUrl(post));
 
   const html = injectHeadAndBody(shellHtml, {
     title: post.seoTitle,
@@ -389,7 +406,7 @@ export default async function handler(req, res) {
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
+            { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${canonicalOrigin}/` },
             { '@type': 'ListItem', position: 2, name: 'Kinh nghiệm mua hàng', item: blogListUrl },
             { '@type': 'ListItem', position: 3, name: post.title, item: postUrl },
           ],

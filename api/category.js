@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
   DEFAULT_OG_IMAGE_PATH,
+  DEFAULT_ORIGIN,
   SITE_NAME,
   buildOrganizationJsonLd,
   escapeHtml,
@@ -81,27 +82,42 @@ export default async function handler(req, res) {
   const category = findCategoryBySlug(categories, rawSlug);
 
   if (!category) {
-    res.statusCode = 200;
+    let notFoundHtml = shellHtml
+      .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>Không tìm thấy danh mục | ${escapeHtml(SITE_NAME)}</title>`);
+    if (/<meta\s+name="robots"[^>]*>/i.test(notFoundHtml)) {
+      notFoundHtml = notFoundHtml.replace(
+        /<meta\s+name="robots"[^>]*>/i,
+        '<meta name="robots" content="noindex, follow" />',
+      );
+    } else {
+      notFoundHtml = notFoundHtml.replace(
+        /<\/head>/i,
+        '    <meta name="robots" content="noindex, follow" />\n  </head>',
+      );
+    }
+    res.statusCode = 404;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store, max-age=0');
-    res.end(shellHtml);
+    res.end(notFoundHtml);
     return;
   }
 
+  const canonicalOrigin = DEFAULT_ORIGIN.replace(/\/$/, '');
   const categoryProducts = products.filter(
     (item) => item.categorySlug === category.slug,
   );
-  const canonicalUrl = `${origin}/danh-muc/${category.slug}`;
+  const canonicalUrl = `${canonicalOrigin}/danh-muc/${category.slug}`;
   const pageTitle = `${category.name} Chính Hãng Giá Tốt | ${SITE_NAME}`;
   const metaDesc = `Mua ${category.name} chính hãng giá tốt (${category.count} sản phẩm chọn lọc) tại ${SITE_NAME}. Cập nhật giá bán thực tế, miễn phí vận chuyển, đổi trả 15 ngày.`;
   const firstImage = categoryProducts.find((item) => Boolean(item.image))?.image;
   const ogImageUrl = firstImage
     ? firstImage.startsWith('http')
       ? firstImage
-      : `${origin}${firstImage}`
-    : `${origin}${DEFAULT_OG_IMAGE_PATH}`;
+      : `${canonicalOrigin}${firstImage}`
+    : `${canonicalOrigin}${DEFAULT_OG_IMAGE_PATH}`;
 
-  const orgJsonLd = JSON.stringify(buildOrganizationJsonLd(origin));
+  const orgJsonLd = JSON.stringify(buildOrganizationJsonLd(canonicalOrigin));
   const collectionJsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -116,7 +132,7 @@ export default async function handler(req, res) {
       itemListElement: categoryProducts.slice(0, 30).map((product, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        url: `${origin}/san-pham/${product.slug}`,
+        url: `${canonicalOrigin}/san-pham/${product.slug}`,
         name: sanitizeMerchantTitle(product.name),
       })),
     },
@@ -129,7 +145,7 @@ export default async function handler(req, res) {
         '@type': 'ListItem',
         position: 1,
         name: 'Trang chủ',
-        item: `${origin}/`,
+        item: `${canonicalOrigin}/`,
       },
       {
         '@type': 'ListItem',

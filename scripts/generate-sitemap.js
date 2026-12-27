@@ -24,11 +24,18 @@ const STATIC_PAGES = [
 function buildSitemapXml(origin, categories, products, blogPosts) {
   const cleanOrigin = origin.replace(/\/$/, '');
   const today = new Date().toISOString().slice(0, 10);
+  const seenLocs = new Set();
   const urlEntries = [];
+  const pushUrl = (loc, xmlBlock) => {
+    if (!loc || seenLocs.has(loc)) return;
+    seenLocs.add(loc);
+    urlEntries.push(xmlBlock);
+  };
 
   for (const page of STATIC_PAGES) {
     const loc = page.path === '/' ? `${cleanOrigin}/` : `${cleanOrigin}${page.path}`;
-    urlEntries.push(
+    pushUrl(
+      loc,
       [
         '  <url>',
         `    <loc>${escapeXml(loc)}</loc>`,
@@ -62,14 +69,16 @@ function buildSitemapXml(origin, categories, products, blogPosts) {
       parts.push('    </image:image>');
     }
     parts.push('  </url>');
-    urlEntries.push(parts.join('\n'));
+    pushUrl(postUrl, parts.join('\n'));
   }
 
   for (const category of categories) {
-    urlEntries.push(
+    const catUrl = `${cleanOrigin}/danh-muc/${category.slug}`;
+    pushUrl(
+      catUrl,
       [
         '  <url>',
-        `    <loc>${escapeXml(`${cleanOrigin}/danh-muc/${category.slug}`)}</loc>`,
+        `    <loc>${escapeXml(catUrl)}</loc>`,
         `    <lastmod>${today}</lastmod>`,
         '    <changefreq>daily</changefreq>',
         '    <priority>0.8</priority>',
@@ -102,7 +111,7 @@ function buildSitemapXml(origin, categories, products, blogPosts) {
     }
 
     parts.push('  </url>');
-    urlEntries.push(parts.join('\n'));
+    pushUrl(productUrl, parts.join('\n'));
   }
 
   return [

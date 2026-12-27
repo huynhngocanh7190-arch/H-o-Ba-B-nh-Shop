@@ -1,71 +1,50 @@
 import {
+  DEFAULT_ORIGIN,
   escapeXml,
   extractCategories,
-  getOriginFromReq,
   loadCatalogProducts,
 } from './_lib/catalog.js';
 import { loadBlogPosts } from './_lib/blogData.js';
 import { resolvePrimaryBlogCoverUrl } from './_lib/blogParser.js';
 
-export default async function handler(req, res) {
-  const origin = getOriginFromReq(req);
+export default async function handler(_req, res) {
+  const origin = DEFAULT_ORIGIN.replace(/\/$/, '');
   const [{ products }, blogPosts] = await Promise.all([
     loadCatalogProducts({ timeoutMs: 8000 }),
     loadBlogPosts({ timeoutMs: 6000 }),
   ]);
   const categories = extractCategories(products);
   const today = new Date().toISOString().slice(0, 10);
+  const seenLocs = new Set();
 
-  const urlEntries = [
-    [
-      '  <url>',
-      `    <loc>${escapeXml(origin)}/</loc>`,
-      `    <lastmod>${today}</lastmod>`,
-      '    <changefreq>daily</changefreq>',
-      '    <priority>1.0</priority>',
-      '  </url>',
-    ].join('\n'),
-    [
-      '  <url>',
-      `    <loc>${escapeXml(origin)}/chinh-sach-tra-hang-hoan-tien</loc>`,
-      `    <lastmod>${today}</lastmod>`,
-      '    <changefreq>monthly</changefreq>',
-      '    <priority>0.7</priority>',
-      '  </url>',
-    ].join('\n'),
-    [
-      '  <url>',
-      `    <loc>${escapeXml(origin)}/lien-he</loc>`,
-      `    <lastmod>${today}</lastmod>`,
-      '    <changefreq>monthly</changefreq>',
-      '    <priority>0.7</priority>',
-      '  </url>',
-    ].join('\n'),
-    [
-      '  <url>',
-      `    <loc>${escapeXml(origin)}/chinh-sach-bao-mat</loc>`,
-      `    <lastmod>${today}</lastmod>`,
-      '    <changefreq>monthly</changefreq>',
-      '    <priority>0.6</priority>',
-      '  </url>',
-    ].join('\n'),
-    [
-      '  <url>',
-      `    <loc>${escapeXml(origin)}/gioi-thieu</loc>`,
-      `    <lastmod>${today}</lastmod>`,
-      '    <changefreq>monthly</changefreq>',
-      '    <priority>0.7</priority>',
-      '  </url>',
-    ].join('\n'),
-    [
-      '  <url>',
-      `    <loc>${escapeXml(origin)}/blog</loc>`,
-      `    <lastmod>${today}</lastmod>`,
-      '    <changefreq>weekly</changefreq>',
-      '    <priority>0.8</priority>',
-      '  </url>',
-    ].join('\n'),
-  ];
+  const urlEntries = [];
+  const pushUrl = (loc, xmlBlock) => {
+    if (!loc || seenLocs.has(loc)) return;
+    seenLocs.add(loc);
+    urlEntries.push(xmlBlock);
+  };
+
+  for (const page of [
+    { path: '/', changefreq: 'daily', priority: '1.0' },
+    { path: '/chinh-sach-tra-hang-hoan-tien', changefreq: 'monthly', priority: '0.7' },
+    { path: '/lien-he', changefreq: 'monthly', priority: '0.7' },
+    { path: '/chinh-sach-bao-mat', changefreq: 'monthly', priority: '0.6' },
+    { path: '/gioi-thieu', changefreq: 'monthly', priority: '0.7' },
+    { path: '/blog', changefreq: 'weekly', priority: '0.8' },
+  ]) {
+    const loc = page.path === '/' ? `${origin}/` : `${origin}${page.path}`;
+    pushUrl(
+      loc,
+      [
+        '  <url>',
+        `    <loc>${escapeXml(loc)}</loc>`,
+        `    <lastmod>${today}</lastmod>`,
+        `    <changefreq>${page.changefreq}</changefreq>`,
+        `    <priority>${page.priority}</priority>`,
+        '  </url>',
+      ].join('\n'),
+    );
+  }
 
   for (const post of blogPosts) {
     const postUrl = `${origin}/blog/${post.slug}`;
@@ -89,14 +68,16 @@ export default async function handler(req, res) {
       parts.push('    </image:image>');
     }
     parts.push('  </url>');
-    urlEntries.push(parts.join('\n'));
+    pushUrl(postUrl, parts.join('\n'));
   }
 
   for (const category of categories) {
-    urlEntries.push(
+    const catUrl = `${origin}/danh-muc/${category.slug}`;
+    pushUrl(
+      catUrl,
       [
         '  <url>',
-        `    <loc>${escapeXml(`${origin}/danh-muc/${category.slug}`)}</loc>`,
+        `    <loc>${escapeXml(catUrl)}</loc>`,
         `    <lastmod>${today}</lastmod>`,
         '    <changefreq>daily</changefreq>',
         '    <priority>0.8</priority>',
@@ -129,7 +110,7 @@ export default async function handler(req, res) {
     }
 
     parts.push('  </url>');
-    urlEntries.push(parts.join('\n'));
+    pushUrl(productUrl, parts.join('\n'));
   }
 
   const xml = [

@@ -164,10 +164,21 @@ export default async function handler(req, res) {
   const product = findProductBySlug(products, decodedSlug);
 
   if (!product) {
-    const notFoundHtml = shellHtml
+    let notFoundHtml = shellHtml
       .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
-      .replace(/<title>[\s\S]*?<\/title>/i, `<title>Không tìm thấy sản phẩm | ${escapeHtml(SITE_NAME)}</title>`)
-      .replace(/<meta\s+name="robots"[^>]*>/i, '<meta name="robots" content="noindex, follow" />');
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>Không tìm thấy sản phẩm | ${escapeHtml(SITE_NAME)}</title>`);
+
+    if (/<meta\s+name="robots"[^>]*>/i.test(notFoundHtml)) {
+      notFoundHtml = notFoundHtml.replace(
+        /<meta\s+name="robots"[^>]*>/i,
+        '<meta name="robots" content="noindex, follow" />',
+      );
+    } else {
+      notFoundHtml = notFoundHtml.replace(
+        /<\/head>/i,
+        '    <meta name="robots" content="noindex, follow" />\n  </head>',
+      );
+    }
 
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -194,7 +205,7 @@ export default async function handler(req, res) {
   const imageUrl = product.image
     ? product.image.startsWith('http')
       ? product.image
-      : `${origin}${product.image}`
+      : `${canonicalOrigin}${product.image}`
     : '';
 
   const productJsonLd = JSON.stringify(buildProductJsonLd(product, canonicalOrigin));
@@ -206,13 +217,13 @@ export default async function handler(req, res) {
         '@type': 'ListItem',
         position: 1,
         name: 'Trang chủ',
-        item: `${origin}/`,
+        item: `${canonicalOrigin}/`,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: product.categoryName,
-        item: `${origin}/danh-muc/${product.categorySlug}`,
+        item: `${canonicalOrigin}/danh-muc/${product.categorySlug}`,
       },
       {
         '@type': 'ListItem',

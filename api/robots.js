@@ -1,7 +1,7 @@
-import { getOriginFromReq } from './_lib/catalog.js';
+import { DEFAULT_ORIGIN } from './_lib/catalog.js';
 
-export default function handler(req, res) {
-  const origin = getOriginFromReq(req);
+export default function handler(_req, res) {
+  const origin = DEFAULT_ORIGIN.replace(/\/$/, '');
 
   const lines = [
     'User-agent: *',

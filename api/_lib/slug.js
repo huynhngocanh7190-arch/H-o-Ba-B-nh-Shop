@@ -120,6 +120,68 @@ export function getProductSlug(product) {
   return product.sku ? `san-pham-${toBasicVietnameseSlug(product.sku)}` : '';
 }
 
+const SKU_MATCH_STOP_WORDS = new Set([
+  'va',
+  'cho',
+  'voi',
+  'cac',
+  'cua',
+  'tai',
+  'hang',
+  'chinh',
+  'gia',
+  'tot',
+  'ban',
+  'mua',
+  'loai',
+  'moi',
+  'sieu',
+  'dep',
+  'nhe',
+  'cao',
+  'cap',
+  'tien',
+  'loi',
+  'khong',
+  'co',
+  'bo',
+  'duoc',
+  'dung',
+  'tu',
+  'den',
+  'trong',
+  'ngoai',
+  'mot',
+  'hai',
+  'ba',
+  'hbb',
+]);
+
+function extractMatchTokens(text) {
+  return toBasicVietnameseSlug(text)
+    .split('-')
+    .filter((token) => token.length >= 2 && !SKU_MATCH_STOP_WORDS.has(token));
+}
+
+function isCompatibleSlugForProduct(baseSlug, product) {
+  const urlTokens = Array.from(new Set(extractMatchTokens(baseSlug)));
+  if (urlTokens.length === 0) return false;
+
+  const productTokenSet = new Set(extractMatchTokens(product?.name || ''));
+  if (productTokenSet.size === 0) return false;
+
+  let overlap = 0;
+  for (const token of urlTokens) {
+    if (productTokenSet.has(token)) overlap += 1;
+  }
+
+  const recall = overlap / urlTokens.length;
+  const precision = overlap / productTokenSet.size;
+  const f1 = recall + precision > 0 ? (2 * recall * precision) / (recall + precision) : 0;
+
+  return urlTokens.length === 1 ? overlap === 1 && precision >= 0.5 : overlap >= 3 && recall >= 0.7 && f1 >= 0.65;
+}
+
 /**
  * Tìm sản phẩm theo slug sử dụng cùng 1 hệ thống chuẩn hóa createSlug / normalizeSlugParam
  * để tuyệt đối không lệch ký tự giữa trang chủ, trang chi tiết và SSR.
@@ -139,63 +201,99 @@ export function findProductBySlug(products, rawSlug) {
 
   const normalized = toBasicVietnameseSlug(trimmed);
   const cleanedSlug = createSlug(trimmed, 65);
+  const strippedSkuBase = normalized.replace(/-hbb-\d+$/i, '').replace(/-+$/, '');
+  const strippedSkuCleaned =
+    strippedSkuBase && strippedSkuBase !== normalized ? createSlug(strippedSkuBase, 65) : '';
 
   if (!normalized && !cleanedSlug) return null;
 
-  // 1. Ưu tiên khớp chính xác slug đại diện (canonical slug)
-  const exactMatch = products.find((p) => {
-    const productSlug = getProductSlug(p);
-    return productSlug === normalized || (cleanedSlug && productSlug === cleanedSlug);
-  });
-  if (exactMatch) return exactMatch;
+  const matchCandidate = (candidateNorm, candidateClean) => {
+    if (!candidateNorm && !candidateClean) return null;
 
-  // 2. Khớp với slug cũ / alias của các mã đã gộp trong cùng nhóm
-  const aliasMatch = products.find(
-    (p) =>
-      Array.isArray(p.aliasSlugs) &&
-      p.aliasSlugs.some((alias) => {
-        const normAlias = normalizeSlugParam(alias);
-        return normAlias === normalized || (cleanedSlug && normAlias === cleanedSlug);
-      }),
-  );
-  if (aliasMatch) return aliasMatch;
+    // 1. Ưu tiên khớp chính xác slug đại diện (canonical slug)
+    const exactMatch = products.find((p) => {
+      const productSlug = getProductSlug(p);
+      return (
+        (candidateNorm && productSlug === candidateNorm) ||
+        (candidateClean && productSlug === candidateClean)
+      );
+    });
+    if (exactMatch) return exactMatch;
 
-  // 3. Khớp trực tiếp theo tên sản phẩm hoặc các phiên bản trong nhóm thông qua cùng hàm createSlug
-  const byGeneratedName = products.find((p) => {
-    const generated = createSlug(p.name || '', 65);
-    if (generated && (generated === normalized || (cleanedSlug && generated === cleanedSlug))) {
-      return true;
-    }
-    if (Array.isArray(p.groupOffers)) {
-      return p.groupOffers.some((offer) => {
-        const offerSlug = normalizeSlugParam(offer.originalSlug);
-        const offerFromName = createSlug(offer.name || '', 65);
-        return (
-          (offerSlug && (offerSlug === normalized || (cleanedSlug && offerSlug === cleanedSlug))) ||
-          (offerFromName &&
-            (offerFromName === normalized || (cleanedSlug && offerFromName === cleanedSlug)))
-        );
-      });
-    }
-    return false;
-  });
-  if (byGeneratedName) return byGeneratedName;
+    // 2. Khớp với slug cũ / alias của các mã đã gộp trong cùng nhóm
+    const aliasMatch = products.find(
+      (p) =>
+        Array.isArray(p.aliasSlugs) &&
+        p.aliasSlugs.some((alias) => {
+          const normAlias = normalizeSlugParam(alias);
+          return (
+            (candidateNorm && normAlias === candidateNorm) ||
+            (candidateClean && normAlias === candidateClean)
+          );
+        }),
+    );
+    if (aliasMatch) return aliasMatch;
 
-  // 4. Khớp với SKU đại diện hoặc bất kỳ SKU nào đã gộp trong nhóm (hỗ trợ redirect link cũ)
-  const lowerTrimmed = trimmed.toLowerCase();
-  return (
-    products.find((p) => {
-      const pSku = String(p.sku || '').toLowerCase();
-      if (pSku && (pSku === lowerTrimmed || pSku === normalized || normalized.endsWith(`-${pSku}`))) {
+    // 3. Khớp trực tiếp theo tên sản phẩm hoặc các phiên bản trong nhóm thông qua cùng hàm createSlug
+    const byGeneratedName = products.find((p) => {
+      const generated = createSlug(p.name || '', 65);
+      if (
+        generated &&
+        ((candidateNorm && generated === candidateNorm) ||
+          (candidateClean && generated === candidateClean))
+      ) {
         return true;
       }
-      if (Array.isArray(p.mergedSkus)) {
-        return p.mergedSkus.some((sku) => {
-          const s = String(sku || '').toLowerCase();
-          return Boolean(
-            s && (s === lowerTrimmed || s === normalized || normalized.endsWith(`-${s}`)),
+      if (Array.isArray(p.groupOffers)) {
+        return p.groupOffers.some((offer) => {
+          const offerSlug = normalizeSlugParam(offer.originalSlug);
+          const offerFromName = createSlug(offer.name || '', 65);
+          return (
+            (offerSlug &&
+              ((candidateNorm && offerSlug === candidateNorm) ||
+                (candidateClean && offerSlug === candidateClean))) ||
+            (offerFromName &&
+              ((candidateNorm && offerFromName === candidateNorm) ||
+                (candidateClean && offerFromName === candidateClean)))
           );
         });
+      }
+      return false;
+    });
+    return byGeneratedName || null;
+  };
+
+  const directMatch = matchCandidate(normalized, cleanedSlug);
+  if (directMatch) return directMatch;
+
+  // 4. Với URL cũ có hậu tố -hbb-XXXX, ưu tiên tìm đúng sản phẩm theo phần tên gốc trước
+  //    (tránh redirect sai sang sản phẩm khác khi số thứ tự dòng trong Google Sheet bị dịch chuyển)
+  if (strippedSkuBase && strippedSkuBase !== normalized) {
+    const baseMatch = matchCandidate(strippedSkuBase, strippedSkuCleaned);
+    if (baseMatch) return baseMatch;
+  }
+
+  // 5. Khớp theo SKU:
+  //    - Cho phép khớp trực tiếp khi tham số CHỈ là mã SKU (vd: "hbb-0017", dùng trong nhúng blog)
+  //    - Với URL dạng "<ten-san-pham>-hbb-XXXX", chỉ khớp nếu tên sản phẩm thực sự tương đồng
+  //      để tránh 301 sai sang sản phẩm khác khi dòng Google Sheet bị chèn/đảo vị trí.
+  const lowerTrimmed = trimmed.toLowerCase();
+  const isBareSku = /^hbb-\d+$/i.test(normalized);
+  const matchesSkuSafely = (skuValue, product) => {
+    const s = String(skuValue || '').toLowerCase();
+    if (!s) return false;
+    if (s === lowerTrimmed || s === normalized) return true;
+    if (!isBareSku && normalized.endsWith(`-${s}`)) {
+      return isCompatibleSlugForProduct(strippedSkuBase, product);
+    }
+    return false;
+  };
+
+  return (
+    products.find((p) => {
+      if (matchesSkuSafely(p.sku, p)) return true;
+      if (Array.isArray(p.mergedSkus)) {
+        return p.mergedSkus.some((sku) => matchesSkuSafely(sku, p));
       }
       return false;
     }) || null

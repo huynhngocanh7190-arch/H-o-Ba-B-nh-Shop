@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
   CONTACT_DETAILS,
   DEFAULT_OG_IMAGE_PATH,
+  DEFAULT_ORIGIN,
   SITE_NAME,
   buildOrganizationJsonLd,
   escapeHtml,
@@ -209,18 +210,34 @@ export default async function handler(req, res) {
     reqUrl.searchParams.get('page') ||
     reqUrl.pathname.replace(/^\/+|\/+$/g, '');
 
-  const pageDef = getPageDefinition(rawPage.trim().toLowerCase(), origin);
+  const canonicalOrigin = DEFAULT_ORIGIN.replace(/\/$/, '');
+  const pageDef = getPageDefinition(rawPage.trim().toLowerCase(), canonicalOrigin);
   const shellHtml = await loadShellHtml(origin);
 
   if (!pageDef) {
+    let notFoundHtml = shellHtml
+      .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>Không tìm thấy trang | ${escapeHtml(SITE_NAME)}</title>`);
+    if (/<meta\s+name="robots"[^>]*>/i.test(notFoundHtml)) {
+      notFoundHtml = notFoundHtml.replace(
+        /<meta\s+name="robots"[^>]*>/i,
+        '<meta name="robots" content="noindex, follow" />',
+      );
+    } else {
+      notFoundHtml = notFoundHtml.replace(
+        /<\/head>/i,
+        '    <meta name="robots" content="noindex, follow" />\n  </head>',
+      );
+    }
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(shellHtml);
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    res.end(notFoundHtml);
     return;
   }
 
-  const canonicalUrl = `${origin.replace(/\/$/, '')}${pageDef.path}`;
-  const ogImageUrl = `${origin.replace(/\/$/, '')}${DEFAULT_OG_IMAGE_PATH}`;
+  const canonicalUrl = `${canonicalOrigin}${pageDef.path}`;
+  const ogImageUrl = `${canonicalOrigin}${DEFAULT_OG_IMAGE_PATH}`;
   const pageJsonLd = JSON.stringify(pageDef.schema);
   const breadcrumbJsonLd = JSON.stringify({
     '@context': 'https://schema.org',
@@ -230,7 +247,7 @@ export default async function handler(req, res) {
         '@type': 'ListItem',
         position: 1,
         name: 'Trang chủ',
-        item: `${origin.replace(/\/$/, '')}/`,
+        item: `${canonicalOrigin}/`,
       },
       {
         '@type': 'ListItem',
