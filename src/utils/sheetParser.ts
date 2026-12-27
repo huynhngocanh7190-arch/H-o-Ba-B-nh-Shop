@@ -272,15 +272,14 @@ export function parsePriceField(raw: string): ParsedPriceField {
   return { salePrice: 0, priceText: 'Xem giá ưu đãi', isPriceRange: false };
 }
 
-export const DEFAULT_PRICE_REFERENCE_NOTE =
-  'Giá tham khảo (giá thực tế tùy phân loại & mã giảm giá)';
+export const DEFAULT_PRICE_REFERENCE_NOTE = '';
 
 export function formatPriceReferenceNote(priceUpdatedAt?: string): string {
   const cleanDate = String(priceUpdatedAt || '').trim();
   if (cleanDate) {
     return `Giá tham khảo • Cập nhật: ${cleanDate}`;
   }
-  return DEFAULT_PRICE_REFERENCE_NOTE;
+  return '';
 }
 
 function parseSoldCount(raw: string): { count: number; label: string } {

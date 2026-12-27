@@ -237,9 +237,11 @@ export function HeroSection({
                         );
                       })()}
                     </div>
-                    <p className="mt-1.5 text-[11px] text-zinc-500 leading-snug">
-                      {formatPriceReferenceNote(primaryDeal.priceUpdatedAt)}
-                    </p>
+                    {formatPriceReferenceNote(primaryDeal.priceUpdatedAt) && (
+                      <p className="mt-1.5 text-[11px] text-zinc-500 leading-snug">
+                        {formatPriceReferenceNote(primaryDeal.priceUpdatedAt)}
+                      </p>
+                    )}
                   </div>
                 </article>
 
@@ -318,9 +320,11 @@ export function HeroSection({
                             );
                           })()}
                         </div>
-                        <p className="mt-1.5 text-[11px] text-zinc-500 leading-snug">
-                          {formatPriceReferenceNote(item.priceUpdatedAt)}
-                        </p>
+                        {formatPriceReferenceNote(item.priceUpdatedAt) && (
+                          <p className="mt-1.5 text-[11px] text-zinc-500 leading-snug">
+                            {formatPriceReferenceNote(item.priceUpdatedAt)}
+                          </p>
+                        )}
                       </div>
                     </article>
                   ))}

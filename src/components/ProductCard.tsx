@@ -129,9 +129,11 @@ export function ProductCard({ product, onSelectProduct }: ProductCardProps) {
               </span>
             </div>
 
-            <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
-              {formatPriceReferenceNote(product.priceUpdatedAt)}
-            </p>
+            {formatPriceReferenceNote(product.priceUpdatedAt) && (
+              <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
+                {formatPriceReferenceNote(product.priceUpdatedAt)}
+              </p>
+            )}
           </div>
 
           {/* High-contrast CTA Button opening affiliate link in new tab */}

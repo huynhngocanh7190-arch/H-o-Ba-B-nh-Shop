@@ -308,9 +308,11 @@ export function ProductDetailPage({
                 )}
               </div>
 
-              <p className="mt-1.5 text-xs text-zinc-500 leading-relaxed">
-                {formatPriceReferenceNote(product.priceUpdatedAt)}
-              </p>
+              {formatPriceReferenceNote(product.priceUpdatedAt) && (
+                <p className="mt-1.5 text-xs text-zinc-500 leading-relaxed">
+                  {formatPriceReferenceNote(product.priceUpdatedAt)}
+                </p>
+              )}
 
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-zinc-600">
                 <span className="font-medium text-zinc-800">{product.soldCountLabel}</span>
@@ -475,9 +477,11 @@ export function ProductDetailPage({
                             {formatVnd(offer.originalPrice)}
                           </div>
                         )}
-                        <p className="mt-1 text-[11px] font-normal text-zinc-500 leading-snug max-w-[230px]">
-                          {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt)}
-                        </p>
+                        {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt) && (
+                          <p className="mt-1 text-[11px] font-normal text-zinc-500 leading-snug max-w-[230px]">
+                            {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt)}
+                          </p>
+                        )}
                       </td>
                       <td className="px-4 py-3.5 align-middle whitespace-nowrap tabular-nums text-zinc-700 font-medium">
                         {offer.soldCountLabel}
@@ -564,9 +568,11 @@ export function ProductDetailPage({
                         {offer.soldCountLabel}
                       </span>
                     </div>
-                    <p className="text-[11px] text-zinc-500 leading-snug">
-                      {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt)}
-                    </p>
+                    {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt) && (
+                      <p className="text-[11px] text-zinc-500 leading-snug">
+                        {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt)}
+                      </p>
+                    )}
                   </div>
 
                   {(() => {
@@ -821,9 +827,11 @@ export function ProductDetailPage({
                   <dt className="text-zinc-500 font-medium">Giá bán</dt>
                   <dd className="col-span-2 tabular-nums">
                     <div className="text-[#EE4D2D] font-bold">{product.priceText}</div>
-                    <p className="mt-0.5 text-[11px] font-normal text-zinc-500 leading-snug">
-                      {formatPriceReferenceNote(product.priceUpdatedAt)}
-                    </p>
+                    {formatPriceReferenceNote(product.priceUpdatedAt) && (
+                      <p className="mt-0.5 text-[11px] font-normal text-zinc-500 leading-snug">
+                        {formatPriceReferenceNote(product.priceUpdatedAt)}
+                      </p>
+                    )}
                   </dd>
                 </div>
                 <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-white">
@@ -872,7 +880,7 @@ export function ProductDetailPage({
             {product.priceText}
           </p>
           <p className="mt-0.5 text-[10px] text-zinc-500 truncate">
-            {formatPriceReferenceNote(product.priceUpdatedAt)}
+            {formatPriceReferenceNote(product.priceUpdatedAt) || product.soldCountLabel}
           </p>
         </div>
         <a

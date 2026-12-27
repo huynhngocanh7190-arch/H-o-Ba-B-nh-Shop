@@ -349,9 +349,11 @@ export function BlogDetailPage({
                                     · {embedded.soldCountLabel}
                                   </span>
                                 </div>
-                                <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
-                                  {formatPriceReferenceNote(embedded.priceUpdatedAt)}
-                                </p>
+                                {formatPriceReferenceNote(embedded.priceUpdatedAt) && (
+                                  <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
+                                    {formatPriceReferenceNote(embedded.priceUpdatedAt)}
+                                  </p>
+                                )}
 
                                 <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
                                   <Link
@@ -656,9 +658,11 @@ export function BlogDetailPage({
                                 · {embedded.soldCountLabel}
                               </span>
                             </div>
-                            <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
-                              {formatPriceReferenceNote(embedded.priceUpdatedAt)}
-                            </p>
+                            {formatPriceReferenceNote(embedded.priceUpdatedAt) && (
+                              <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
+                                {formatPriceReferenceNote(embedded.priceUpdatedAt)}
+                              </p>
+                            )}
 
                             <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
                               <Link
