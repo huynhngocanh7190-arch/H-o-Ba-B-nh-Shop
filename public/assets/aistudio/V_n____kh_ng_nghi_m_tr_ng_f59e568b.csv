@@ -1,0 +1,6 @@
+Sự cố,Xác thực,Mục
+"Trường ""validFrom"" bị thiếu (nằm trong ""offers"")",Chưa bắt đầu,36
+"Trường ""hasMerchantReturnPolicy"" bị thiếu (nằm trong ""offers"")",Chưa bắt đầu,1
+"Trường ""shippingDetails"" bị thiếu (nằm trong ""offers"")",Chưa bắt đầu,1
+"Chưa cung cấp giá trị nhận dạng toàn cầu nào (ví dụ: gtin, thương hiệu)",Không áp dụng,0
+"Trường ""description"" bị thiếu",Không áp dụng,0

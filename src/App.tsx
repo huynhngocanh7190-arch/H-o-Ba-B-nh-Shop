@@ -121,6 +121,34 @@ function upsertJsonLd(id: string, payload: unknown | null) {
   script.textContent = JSON.stringify(payload);
 }
 
+function resolveOfferValidFrom(priceUpdatedAt?: string): string {
+  const today = new Date().toISOString().slice(0, 10);
+  const raw = String(priceUpdatedAt || '').trim();
+  if (!raw) return today;
+
+  const isoMatch = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoMatch) {
+    const y = Number(isoMatch[1]);
+    const m = Number(isoMatch[2]);
+    const d = Number(isoMatch[3]);
+    if (y >= 2020 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+  }
+
+  const vnMatch = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+  if (vnMatch) {
+    const d = Number(vnMatch[1]);
+    const m = Number(vnMatch[2]);
+    const y = Number(vnMatch[3]);
+    if (y >= 2020 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+  }
+
+  return today;
+}
+
 interface CategoryRouteViewProps {
   products: ProductItem[];
   categories: CategorySummary[];
@@ -577,7 +605,7 @@ export default function App() {
         merchantReturnDays: 15,
         returnMethod: 'https://schema.org/ReturnByMail',
         returnFees: 'https://schema.org/FreeReturn',
-        merchantReturnLink: `${origin}${RETURN_POLICY_PATH}`,
+        merchantReturnLink: `${CANONICAL_ORIGIN}${RETURN_POLICY_PATH}`,
       },
     });
 
@@ -641,6 +669,7 @@ export default function App() {
           url: productUrl,
           priceCurrency: 'VND',
           price: String(activeProduct.salePrice > 0 ? activeProduct.salePrice : 0),
+          validFrom: resolveOfferValidFrom(activeProduct.priceUpdatedAt),
           priceValidUntil,
           itemCondition: 'https://schema.org/NewCondition',
           availability: 'https://schema.org/InStock',
@@ -1015,10 +1044,15 @@ export default function App() {
                     url: productUrl,
                     priceCurrency: 'VND',
                     price: String(product.salePrice),
+                    validFrom: resolveOfferValidFrom(product.priceUpdatedAt),
                     priceValidUntil,
                     availability: 'https://schema.org/InStock',
                     itemCondition: 'https://schema.org/NewCondition',
                     ...buildOfferShippingAndReturn(),
+                    seller: {
+                      '@type': 'Organization',
+                      name: 'Hào Ba Bánh Shop',
+                    },
                   }
                 : undefined,
           },

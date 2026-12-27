@@ -1261,6 +1261,34 @@ export function buildOrganizationJsonLd(origin) {
   };
 }
 
+export function resolveOfferValidFrom(priceUpdatedAt) {
+  const today = new Date().toISOString().slice(0, 10);
+  const raw = String(priceUpdatedAt || '').trim();
+  if (!raw) return today;
+
+  const isoMatch = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoMatch) {
+    const y = Number(isoMatch[1]);
+    const m = Number(isoMatch[2]);
+    const d = Number(isoMatch[3]);
+    if (y >= 2020 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+  }
+
+  const vnMatch = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+  if (vnMatch) {
+    const d = Number(vnMatch[1]);
+    const m = Number(vnMatch[2]);
+    const y = Number(vnMatch[3]);
+    if (y >= 2020 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+  }
+
+  return today;
+}
+
 export function buildProductJsonLd(product, origin) {
   const cleanOrigin = String(origin || DEFAULT_ORIGIN).replace(/\/$/, '');
   const productUrl = `${cleanOrigin}/san-pham/${product.slug}`;
@@ -1277,6 +1305,7 @@ export function buildProductJsonLd(product, origin) {
       ),
     ),
   );
+  const validFrom = resolveOfferValidFrom(product.priceUpdatedAt);
   const priceValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
     .toISOString()
     .slice(0, 10);
@@ -1306,6 +1335,7 @@ export function buildProductJsonLd(product, origin) {
     url: productUrl,
     priceCurrency: 'VND',
     price: String(product.salePrice > 0 ? product.salePrice : 0),
+    validFrom,
     priceValidUntil,
     itemCondition: 'https://schema.org/NewCondition',
     availability: 'https://schema.org/InStock',
