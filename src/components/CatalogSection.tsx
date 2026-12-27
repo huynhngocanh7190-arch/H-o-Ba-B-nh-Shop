@@ -40,6 +40,7 @@ interface CatalogSectionProps {
   selectedCategory: string;
   selectedBadge: ProductBadge | 'all';
   isCategoryPage?: boolean;
+  hideBuyButton?: boolean;
   loading: boolean;
   refreshing: boolean;
   error: string | null;
@@ -96,6 +97,7 @@ export function CatalogSection({
   selectedCategory,
   selectedBadge,
   isCategoryPage = false,
+  hideBuyButton = false,
   loading,
   refreshing,
   error,
@@ -503,6 +505,7 @@ export function CatalogSection({
                       key={product.id}
                       product={product}
                       onSelectProduct={onSelectProduct}
+                      hideBuyButton={hideBuyButton}
                     />
                   ))}
                 </div>

@@ -1,14 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUpRight, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { ArrowDown, ShieldCheck, ShoppingBag } from 'lucide-react';
 import {
   ProductItem,
   SITE_CONFIG,
   formatPriceReferenceNote,
   getProductSlug,
-  sanitizeProductText,
 } from '../data/affiliateCatalog';
-import { getBuyLink, handleBuyLinkClick } from '../utils/tracking';
 
 interface HeroSectionProps {
   products: ProductItem[];
@@ -195,47 +193,6 @@ export function HeroSection({
                       <span className="text-lg font-bold text-[#EE4D2D] tabular-nums leading-tight">
                         {primaryDeal.priceText}
                       </span>
-                      {(() => {
-                        const primaryName =
-                          sanitizeProductText(primaryDeal.name, { field: 'title' }) ||
-                          primaryDeal.name;
-                        const primarySlug = getProductSlug(primaryDeal);
-                        const primaryMeta = {
-                          productId: primaryDeal.sku || primarySlug,
-                          productName: primaryName,
-                          category: primaryDeal.categoryName,
-                          price: primaryDeal.salePrice > 0 ? primaryDeal.salePrice : undefined,
-                          clickLocation: 'product_card' as const,
-                        };
-                        const { finalUrl, subId } = getBuyLink(
-                          primaryDeal.affiliateUrl,
-                          primaryMeta,
-                        );
-                        return (
-                          <a
-                            href={finalUrl}
-                            data-affiliate="true"
-                            data-product-id={primarySlug}
-                            data-product-name={primaryName}
-                            data-category={primaryDeal.categoryName}
-                            data-price={
-                              primaryDeal.salePrice > 0 ? String(primaryDeal.salePrice) : undefined
-                            }
-                            data-sku={primaryDeal.sku}
-                            data-click-location="product_card"
-                            data-sub-id={subId}
-                            target="_blank"
-                            rel="nofollow sponsored noopener noreferrer"
-                            onClick={(e) =>
-                              handleBuyLinkClick(e, primaryDeal.affiliateUrl, primaryMeta)
-                            }
-                            className="affiliate-cta inline-flex items-center justify-center gap-1 min-h-[40px] px-4 py-2 bg-zinc-900 hover:bg-[#EE4D2D] text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0"
-                          >
-                            <span>Mua ngay</span>
-                            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          </a>
-                        );
-                      })()}
                     </div>
                     {formatPriceReferenceNote(primaryDeal.priceUpdatedAt) && (
                       <p className="mt-1.5 text-[11px] text-zinc-500 leading-snug">
@@ -286,39 +243,6 @@ export function HeroSection({
                           <span className="text-sm sm:text-base font-bold text-[#EE4D2D] tabular-nums leading-tight">
                             {item.priceText}
                           </span>
-                          {(() => {
-                            const itemName =
-                              sanitizeProductText(item.name, { field: 'title' }) || item.name;
-                            const itemSlug = getProductSlug(item);
-                            const itemMeta = {
-                              productId: item.sku || itemSlug,
-                              productName: itemName,
-                              category: item.categoryName,
-                              price: item.salePrice > 0 ? item.salePrice : undefined,
-                              clickLocation: 'product_card' as const,
-                            };
-                            const { finalUrl, subId } = getBuyLink(item.affiliateUrl, itemMeta);
-                            return (
-                              <a
-                                href={finalUrl}
-                                data-affiliate="true"
-                                data-product-id={itemSlug}
-                                data-product-name={itemName}
-                                data-category={item.categoryName}
-                                data-price={item.salePrice > 0 ? String(item.salePrice) : undefined}
-                                data-sku={item.sku}
-                                data-click-location="product_card"
-                                data-sub-id={subId}
-                                target="_blank"
-                                rel="nofollow sponsored noopener noreferrer"
-                                onClick={(e) => handleBuyLinkClick(e, item.affiliateUrl, itemMeta)}
-                                className="affiliate-cta inline-flex items-center justify-center gap-1 min-h-[36px] px-3.5 py-1.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
-                              >
-                                <span>Mua ngay</span>
-                                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              </a>
-                            );
-                          })()}
                         </div>
                         {formatPriceReferenceNote(item.priceUpdatedAt) && (
                           <p className="mt-1.5 text-[11px] text-zinc-500 leading-snug">

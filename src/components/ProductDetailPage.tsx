@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type TouchEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -60,21 +60,88 @@ export function ProductDetailPage({
   const [failedIndices, setFailedIndices] = useState<Record<number, boolean>>({});
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
+  const sliderRef = useRef<HTMLDivElement | null>(null);
+  const programmaticScrollTimerRef = useRef<number | null>(null);
+  const lightboxTouchStartXRef = useRef<number | null>(null);
+
+  const scrollToImage = useCallback(
+    (index: number, behavior: ScrollBehavior = 'smooth') => {
+      if (galleryImages.length === 0) return;
+      const clamped = Math.max(0, Math.min(index, galleryImages.length - 1));
+      setActiveImageIndex(clamped);
+
+      const el = sliderRef.current;
+      if (el && el.clientWidth > 0) {
+        if (programmaticScrollTimerRef.current !== null) {
+          window.clearTimeout(programmaticScrollTimerRef.current);
+        }
+        programmaticScrollTimerRef.current = window.setTimeout(() => {
+          programmaticScrollTimerRef.current = null;
+        }, behavior === 'smooth' ? 400 : 80);
+
+        el.scrollTo({ left: clamped * el.clientWidth, behavior });
+      }
+    },
+    [galleryImages.length],
+  );
+
+  const handleSliderScroll = useCallback(() => {
+    if (programmaticScrollTimerRef.current !== null) return;
+    const el = sliderRef.current;
+    if (!el || el.clientWidth <= 0) return;
+    const nextIndex = Math.round(el.scrollLeft / el.clientWidth);
+    const clamped = Math.max(0, Math.min(nextIndex, galleryImages.length - 1));
+    if (clamped !== activeImageIndex) {
+      setActiveImageIndex(clamped);
+    }
+  }, [activeImageIndex, galleryImages.length]);
+
+  useEffect(() => {
+    return () => {
+      if (programmaticScrollTimerRef.current !== null) {
+        window.clearTimeout(programmaticScrollTimerRef.current);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     setActiveImageIndex(0);
     setFailedIndices({});
     setLightboxOpen(false);
+    if (sliderRef.current) {
+      sliderRef.current.scrollTo({ left: 0, behavior: 'auto' });
+    }
   }, [product.id]);
 
   const handlePrevImage = useCallback(() => {
     if (galleryImages.length <= 1) return;
-    setActiveImageIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
-  }, [galleryImages.length]);
+    const prevIdx = (activeImageIndex - 1 + galleryImages.length) % galleryImages.length;
+    scrollToImage(prevIdx, lightboxOpen ? 'auto' : 'smooth');
+  }, [activeImageIndex, galleryImages.length, lightboxOpen, scrollToImage]);
 
   const handleNextImage = useCallback(() => {
     if (galleryImages.length <= 1) return;
-    setActiveImageIndex((prev) => (prev + 1) % galleryImages.length);
-  }, [galleryImages.length]);
+    const nextIdx = (activeImageIndex + 1) % galleryImages.length;
+    scrollToImage(nextIdx, lightboxOpen ? 'auto' : 'smooth');
+  }, [activeImageIndex, galleryImages.length, lightboxOpen, scrollToImage]);
+
+  const handleLightboxTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    lightboxTouchStartXRef.current = e.touches[0]?.clientX ?? null;
+  }, []);
+
+  const handleLightboxTouchEnd = useCallback(
+    (e: TouchEvent<HTMLDivElement>) => {
+      if (lightboxTouchStartXRef.current === null || galleryImages.length <= 1) return;
+      const endX = e.changedTouches[0]?.clientX ?? lightboxTouchStartXRef.current;
+      const deltaX = endX - lightboxTouchStartXRef.current;
+      lightboxTouchStartXRef.current = null;
+      if (Math.abs(deltaX) >= 45) {
+        if (deltaX < 0) handleNextImage();
+        else handlePrevImage();
+      }
+    },
+    [galleryImages.length, handleNextImage, handlePrevImage],
+  );
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -163,7 +230,7 @@ export function ProductDetailPage({
           {/* Left: Product Gallery */}
           <div className="lg:col-span-6 lg:sticky lg:top-20">
             <div className="group relative aspect-square w-full bg-white rounded-2xl border border-zinc-200/85 overflow-hidden">
-              {activeImgFailed ? (
+              {galleryImages.length === 0 ? (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
                   <ShoppingBag className="w-12 h-12 text-zinc-400" aria-hidden="true" />
                   <span className="text-sm sm:text-base font-medium text-zinc-600 max-w-sm">
@@ -171,22 +238,53 @@ export function ProductDetailPage({
                   </span>
                 </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setLightboxOpen(true)}
-                  aria-label="Phóng to hình ảnh sản phẩm"
-                  className="w-full h-full block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-[#EE4D2D]"
+                <div
+                  ref={sliderRef}
+                  onScroll={handleSliderScroll}
+                  className="flex w-full h-full overflow-x-auto snap-x snap-mandatory overscroll-x-contain no-scrollbar lg:overflow-hidden"
+                  aria-label="Vuốt ngang để xem thêm ảnh sản phẩm"
                 >
-                  <img
-                    src={activeImageUrl}
-                    alt={`${displayName} - Hình ${activeImageIndex + 1}`}
-                    referrerPolicy="no-referrer"
-                    onError={() =>
-                      setFailedIndices((prev) => ({ ...prev, [activeImageIndex]: true }))
-                    }
-                    className="w-full h-full object-contain p-3 sm:p-4 transition-opacity duration-150"
-                  />
-                </button>
+                  {galleryImages.map((imgUrl, idx) => {
+                    const slideFailed = Boolean(failedIndices[idx]) || !imgUrl;
+                    return (
+                      <div
+                        key={`${product.id}-slide-${idx}`}
+                        className="w-full h-full shrink-0 snap-center snap-always"
+                      >
+                        {slideFailed ? (
+                          <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
+                            <ShoppingBag className="w-12 h-12 text-zinc-400" aria-hidden="true" />
+                            <span className="text-sm sm:text-base font-medium text-zinc-600 max-w-sm">
+                              {displayName}
+                            </span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveImageIndex(idx);
+                              setLightboxOpen(true);
+                            }}
+                            aria-label={`Phóng to hình ảnh ${idx + 1} của sản phẩm`}
+                            className="w-full h-full block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-[#EE4D2D]"
+                          >
+                            <img
+                              src={imgUrl}
+                              alt={`${displayName} - Hình ${idx + 1}`}
+                              loading={idx === 0 ? 'eager' : 'lazy'}
+                              draggable={false}
+                              referrerPolicy="no-referrer"
+                              onError={() =>
+                                setFailedIndices((prev) => ({ ...prev, [idx]: true }))
+                              }
+                              className="w-full h-full object-contain p-3 sm:p-4 select-none"
+                            />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               )}
 
               <span
@@ -212,7 +310,7 @@ export function ProductDetailPage({
                     type="button"
                     onClick={handlePrevImage}
                     aria-label="Ảnh trước"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-zinc-200/85 text-zinc-800 flex items-center justify-center shadow-sm transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+                    className="hidden lg:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-zinc-200/85 text-zinc-800 items-center justify-center shadow-sm transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                   </button>
@@ -220,21 +318,45 @@ export function ProductDetailPage({
                     type="button"
                     onClick={handleNextImage}
                     aria-label="Ảnh tiếp theo"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-zinc-200/85 text-zinc-800 flex items-center justify-center shadow-sm transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+                    className="hidden lg:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-zinc-200/85 text-zinc-800 items-center justify-center shadow-sm transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" aria-hidden="true" />
                   </button>
-                  <span className="absolute bottom-3.5 right-3.5 px-2.5 py-1 rounded-md bg-zinc-900/75 text-white text-xs font-medium tabular-nums pointer-events-none">
-                    {activeImageIndex + 1} / {galleryImages.length}
+                  <span className="absolute bottom-3.5 right-3.5 px-2.5 py-1 rounded-full bg-zinc-900/70 text-white text-xs font-medium tabular-nums pointer-events-none">
+                    {activeImageIndex + 1}/{galleryImages.length}
                   </span>
                 </>
               )}
             </div>
 
-            {/* Thumbnail Strip (4 images) */}
+            {/* Mobile Swipe Pagination Dots */}
             {galleryImages.length > 1 && (
               <div
-                className="mt-3 grid grid-cols-4 gap-2.5 sm:gap-3"
+                className="mt-3 flex lg:hidden items-center justify-center gap-2"
+                aria-label="Chọn nhanh vị trí ảnh"
+              >
+                {galleryImages.map((_, idx) => {
+                  const isActive = idx === activeImageIndex;
+                  return (
+                    <button
+                      key={`${product.id}-dot-${idx}`}
+                      type="button"
+                      aria-label={`Chuyển tới hình ${idx + 1}`}
+                      aria-current={isActive ? 'true' : undefined}
+                      onClick={() => scrollToImage(idx)}
+                      className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
+                        isActive ? 'w-6 bg-[#EE4D2D]' : 'w-2 bg-zinc-300 hover:bg-zinc-400'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Desktop Thumbnail Strip (hidden on mobile in favor of swipe) */}
+            {galleryImages.length > 1 && (
+              <div
+                className="mt-3 hidden lg:grid grid-cols-4 gap-3"
                 role="tablist"
                 aria-label="Thư viện ảnh sản phẩm"
               >
@@ -248,8 +370,8 @@ export function ProductDetailPage({
                       role="tab"
                       aria-selected={isActive}
                       aria-label={`Xem hình ${idx + 1}`}
-                      onClick={() => setActiveImageIndex(idx)}
-                      className={`relative aspect-square rounded-xl bg-white overflow-hidden border transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D] ${
+                      onClick={() => scrollToImage(idx, 'auto')}
+                      className={`relative aspect-square rounded-xl bg-white overflow-hidden border transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D] cursor-pointer ${
                         isActive
                           ? 'border-[#EE4D2D] ring-2 ring-[#EE4D2D]/25'
                           : 'border-zinc-200/85 hover:border-zinc-400 opacity-85 hover:opacity-100'
@@ -921,14 +1043,16 @@ export function ProductDetailPage({
           </button>
 
           <div
-            className="relative w-full max-w-2xl aspect-square bg-white rounded-2xl overflow-hidden flex items-center justify-center"
+            className="relative w-full max-w-2xl aspect-square bg-white rounded-2xl overflow-hidden flex items-center justify-center touch-pan-y"
             onClick={(e) => e.stopPropagation()}
+            onTouchStart={handleLightboxTouchStart}
+            onTouchEnd={handleLightboxTouchEnd}
           >
             <img
               src={activeImageUrl}
               alt={`${displayName} - Phóng to ${activeImageIndex + 1}`}
               referrerPolicy="no-referrer"
-              className="w-full h-full object-contain p-4"
+              className="w-full h-full object-contain p-4 select-none"
             />
             {galleryImages.length > 1 && (
               <>
@@ -936,7 +1060,7 @@ export function ProductDetailPage({
                   type="button"
                   onClick={handlePrevImage}
                   aria-label="Ảnh trước"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white border border-zinc-200 text-zinc-900 flex items-center justify-center shadow-md"
+                  className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white border border-zinc-200 text-zinc-900 items-center justify-center shadow-md cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -944,26 +1068,29 @@ export function ProductDetailPage({
                   type="button"
                   onClick={handleNextImage}
                   aria-label="Ảnh tiếp theo"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white border border-zinc-200 text-zinc-900 flex items-center justify-center shadow-md"
+                  className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white border border-zinc-200 text-zinc-900 items-center justify-center shadow-md cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" aria-hidden="true" />
                 </button>
+                <span className="absolute bottom-3.5 right-3.5 px-2.5 py-1 rounded-full bg-zinc-900/70 text-white text-xs font-medium tabular-nums pointer-events-none">
+                  {activeImageIndex + 1}/{galleryImages.length}
+                </span>
               </>
             )}
           </div>
 
           {galleryImages.length > 1 && (
             <div
-              className="mt-4 flex items-center gap-2.5 overflow-x-auto max-w-full pb-1"
+              className="mt-4 hidden sm:flex items-center gap-2.5 overflow-x-auto max-w-full pb-1 no-scrollbar"
               onClick={(e) => e.stopPropagation()}
             >
               {galleryImages.map((imgUrl, idx) => (
                 <button
                   key={`${product.id}-lb-${idx}`}
                   type="button"
-                  onClick={() => setActiveImageIndex(idx)}
+                  onClick={() => scrollToImage(idx, 'auto')}
                   aria-label={`Chọn ảnh ${idx + 1}`}
-                  className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-white overflow-hidden border-2 shrink-0 transition-all ${
+                  className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-white overflow-hidden border-2 shrink-0 transition-all cursor-pointer ${
                     idx === activeImageIndex
                       ? 'border-[#EE4D2D] scale-105'
                       : 'border-transparent opacity-60 hover:opacity-100'

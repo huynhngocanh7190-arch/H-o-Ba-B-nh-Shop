@@ -1109,6 +1109,7 @@ export default function App() {
                   categories={categories}
                   selectedCategory="all"
                   selectedBadge={selectedBadge}
+                  hideBuyButton
                   loading={loading}
                   refreshing={refreshing}
                   error={error}
