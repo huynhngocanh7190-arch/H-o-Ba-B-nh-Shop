@@ -401,7 +401,7 @@ export function BlogDetailPage({
                                         }
                                         className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                                       >
-                                        <span>Mua ngay</span>
+                                        <span>Mua trên Shopee</span>
                                         <ExternalLink
                                           className="w-3.5 h-3.5 shrink-0"
                                           aria-hidden="true"
@@ -710,7 +710,7 @@ export function BlogDetailPage({
                                     }
                                     className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                                   >
-                                    <span>Mua ngay</span>
+                                    <span>Mua trên Shopee</span>
                                     <ExternalLink
                                       className="w-3.5 h-3.5 shrink-0"
                                       aria-hidden="true"

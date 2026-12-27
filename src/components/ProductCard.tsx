@@ -155,10 +155,10 @@ export function ProductCard({
               target="_blank"
               rel="nofollow sponsored noopener noreferrer"
               onClick={(e) => handleBuyLinkClick(e, product.affiliateUrl, buyMeta)}
-              aria-label={`Mua ngay ${displayName} (mở tab mới)`}
+              aria-label={`Mua trên Shopee ${displayName} (mở tab mới)`}
               className="affiliate-cta mt-3 w-full min-h-[42px] sm:min-h-[44px] px-4 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
             >
-              <span>Mua ngay</span>
+              <span>Mua trên Shopee</span>
               <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
             </a>
           )}
