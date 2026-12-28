@@ -112,11 +112,11 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
           <button
             type="button"
             onClick={() => onNavigateHome('top')}
-            className="hover:text-[#EE4D2D] transition-colors font-medium text-zinc-700 whitespace-nowrap"
+            className="hover:text-[#C63012] transition-colors font-medium text-zinc-700 whitespace-nowrap"
           >
             Trang chủ
           </button>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">Liên hệ</span>
         </div>
       </div>
@@ -125,7 +125,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
         <button
           type="button"
           onClick={() => onNavigateHome('top')}
-          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#EE4D2D] transition-colors whitespace-nowrap"
+          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#C63012] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Quay lại trang chủ</span>
@@ -133,7 +133,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
 
         {/* Page Title Block */}
         <header className="mb-8 max-w-2xl">
-          <p className="text-xs sm:text-sm font-semibold text-[#EE4D2D] mb-2">
+          <p className="text-xs sm:text-sm font-semibold text-[#C63012] mb-2">
             Hỗ trợ khách hàng trực tiếp
           </p>
           <h1 className="font-display text-2xl sm:text-4xl font-bold text-zinc-900 tracking-tight leading-tight [text-wrap:balance]">
@@ -160,7 +160,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
             <dl className="divide-y divide-zinc-100 text-sm">
               <div className="py-4 flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
-                  <Phone className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-1" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-[#C63012] shrink-0 mt-1" aria-hidden="true" />
                   <div className="min-w-0">
                     <dt className="text-xs font-medium text-zinc-500">Số điện thoại</dt>
                     <dd className="mt-0.5 font-semibold text-zinc-900 tabular-nums">
@@ -172,7 +172,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                             label: `Gọi ${CONTACT_INFO.phone}`,
                           })
                         }
-                        className="hover:text-[#EE4D2D] transition-colors"
+                        className="hover:text-[#C63012] transition-colors"
                       >
                         {CONTACT_INFO.phone}
                       </a>
@@ -183,12 +183,12 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                   type="button"
                   onClick={() => handleCopy('phone', CONTACT_INFO.phone)}
                   aria-label="Sao chép số điện thoại"
-                  className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-[#EE4D2D] px-2.5 py-1.5 rounded-lg border border-zinc-200/80 transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-[#C63012] px-2.5 py-1.5 rounded-lg border border-zinc-200/80 transition-colors"
                 >
                   {copiedField === 'phone' ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#EE4D2D]" aria-hidden="true" />
-                      <span className="text-[#EE4D2D]">Đã chép</span>
+                      <Check className="w-3.5 h-3.5 text-[#C63012]" aria-hidden="true" />
+                      <span className="text-[#C63012]">Đã chép</span>
                     </>
                   ) : (
                     <>
@@ -202,7 +202,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
               <div className="py-4 flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
                   <MessageCircle
-                    className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-1"
+                    className="w-4 h-4 text-[#C63012] shrink-0 mt-1"
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
@@ -218,10 +218,10 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                             label: `Zalo ${CONTACT_INFO.zalo}`,
                           })
                         }
-                        className="hover:text-[#EE4D2D] transition-colors inline-flex items-center gap-1"
+                        className="hover:text-[#C63012] transition-colors inline-flex items-center gap-1"
                       >
                         <span>{CONTACT_INFO.zalo}</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+                        <ExternalLink className="w-3.5 h-3.5 text-zinc-500" aria-hidden="true" />
                       </a>
                     </dd>
                   </div>
@@ -230,12 +230,12 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                   type="button"
                   onClick={() => handleCopy('zalo', CONTACT_INFO.zalo)}
                   aria-label="Sao chép số Zalo"
-                  className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-[#EE4D2D] px-2.5 py-1.5 rounded-lg border border-zinc-200/80 transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-[#C63012] px-2.5 py-1.5 rounded-lg border border-zinc-200/80 transition-colors"
                 >
                   {copiedField === 'zalo' ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#EE4D2D]" aria-hidden="true" />
-                      <span className="text-[#EE4D2D]">Đã chép</span>
+                      <Check className="w-3.5 h-3.5 text-[#C63012]" aria-hidden="true" />
+                      <span className="text-[#C63012]">Đã chép</span>
                     </>
                   ) : (
                     <>
@@ -248,13 +248,13 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
 
               <div className="py-4 flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
-                  <Mail className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-1" aria-hidden="true" />
+                  <Mail className="w-4 h-4 text-[#C63012] shrink-0 mt-1" aria-hidden="true" />
                   <div className="min-w-0">
                     <dt className="text-xs font-medium text-zinc-500">Email</dt>
                     <dd className="mt-0.5 font-semibold text-zinc-900 break-all">
                       <a
                         href={CONTACT_INFO.emailHref}
-                        className="hover:text-[#EE4D2D] transition-colors"
+                        className="hover:text-[#C63012] transition-colors"
                       >
                         {CONTACT_INFO.email}
                       </a>
@@ -265,12 +265,12 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                   type="button"
                   onClick={() => handleCopy('email', CONTACT_INFO.email)}
                   aria-label="Sao chép địa chỉ email"
-                  className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-[#EE4D2D] px-2.5 py-1.5 rounded-lg border border-zinc-200/80 transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-[#C63012] px-2.5 py-1.5 rounded-lg border border-zinc-200/80 transition-colors"
                 >
                   {copiedField === 'email' ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#EE4D2D]" aria-hidden="true" />
-                      <span className="text-[#EE4D2D]">Đã chép</span>
+                      <Check className="w-3.5 h-3.5 text-[#C63012]" aria-hidden="true" />
+                      <span className="text-[#C63012]">Đã chép</span>
                     </>
                   ) : (
                     <>
@@ -282,7 +282,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
               </div>
 
               <div className="py-4 flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-1" aria-hidden="true" />
+                <MapPin className="w-4 h-4 text-[#C63012] shrink-0 mt-1" aria-hidden="true" />
                 <div className="min-w-0">
                   <dt className="text-xs font-medium text-zinc-500">Địa chỉ</dt>
                   <dd className="mt-0.5 font-medium text-zinc-900 leading-relaxed">
@@ -292,7 +292,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                     href={CONTACT_INFO.mapsHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#EE4D2D] hover:underline"
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#C63012] hover:underline"
                   >
                     <span>Xem chỉ đường Google Maps</span>
                     <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -319,7 +319,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                     label: 'Nhắn Zalo ngay',
                   })
                 }
-                className="min-h-[44px] px-4 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-4 py-2.5 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Nhắn Zalo ngay</span>
@@ -364,7 +364,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ví dụ: Nguyễn Văn A"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm text-zinc-900 bg-[#F8F8FA] border border-zinc-200 rounded-xl focus:outline-none focus:border-[#EE4D2D] focus:bg-white transition-colors"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm text-zinc-900 bg-[#F8F8FA] border border-zinc-200 rounded-xl focus:outline-none focus:border-[#C93818] focus:bg-white transition-colors"
                   />
                 </div>
                 <div>
@@ -380,7 +380,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                     value={senderContact}
                     onChange={(e) => setSenderContact(e.target.value)}
                     placeholder="Ví dụ: 09xx xxx xxx"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm text-zinc-900 bg-[#F8F8FA] border border-zinc-200 rounded-xl focus:outline-none focus:border-[#EE4D2D] focus:bg-white transition-colors"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm text-zinc-900 bg-[#F8F8FA] border border-zinc-200 rounded-xl focus:outline-none focus:border-[#C93818] focus:bg-white transition-colors"
                   />
                 </div>
               </div>
@@ -396,7 +396,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                   id="contact-topic"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 text-sm text-zinc-900 bg-[#F8F8FA] border border-zinc-200 rounded-xl focus:outline-none focus:border-[#EE4D2D] focus:bg-white transition-colors"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 text-sm text-zinc-900 bg-[#F8F8FA] border border-zinc-200 rounded-xl focus:outline-none focus:border-[#C93818] focus:bg-white transition-colors"
                 >
                   {INQUIRY_TOPICS.map((item) => (
                     <option key={item} value={item}>
@@ -419,7 +419,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Nhập tên sản phẩm bạn quan tâm hoặc câu hỏi cần giải đáp..."
-                  className="w-full px-3.5 py-2.5 text-sm text-zinc-900 bg-[#F8F8FA] border border-zinc-200 rounded-xl focus:outline-none focus:border-[#EE4D2D] focus:bg-white transition-colors resize-y"
+                  className="w-full px-3.5 py-2.5 text-sm text-zinc-900 bg-[#F8F8FA] border border-zinc-200 rounded-xl focus:outline-none focus:border-[#C93818] focus:bg-white transition-colors resize-y"
                 />
               </div>
 
@@ -446,7 +446,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
               <div className="pt-2 flex flex-col sm:flex-row gap-3">
                 <button
                   type="submit"
-                  className="flex-1 min-h-[46px] px-5 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                  className="flex-1 min-h-[46px] px-5 py-2.5 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
                 >
                   <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Gửi qua Email</span>
@@ -464,7 +464,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
 
             <div className="mt-7 pt-5 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-zinc-600">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-[#C63012] shrink-0" aria-hidden="true" />
                 <span>Đơn đặt hàng qua liên kết chính hãng được bảo vệ trả hàng &amp; hoàn tiền 15 ngày.</span>
               </div>
               <a
@@ -474,7 +474,7 @@ export function ContactPage({ onNavigateHome, onOpenReturnPolicy }: ContactPageP
                   e.preventDefault();
                   onOpenReturnPolicy();
                 }}
-                className="font-semibold text-[#EE4D2D] hover:underline whitespace-nowrap shrink-0"
+                className="font-semibold text-[#C63012] hover:underline whitespace-nowrap shrink-0"
               >
                 Xem chính sách hoàn tiền
               </a>

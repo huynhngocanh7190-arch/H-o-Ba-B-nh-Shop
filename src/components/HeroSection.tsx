@@ -88,14 +88,20 @@ export function HeroSection({
     }
   };
 
-  const renderThumb = (item: ProductItem, sizesClass: string) => {
+  const renderThumb = (
+    item: ProductItem,
+    sizesClass: string,
+    width: number,
+    height: number,
+    isLcp = false,
+  ) => {
     const failed = Boolean(imageErrors[item.id]) || !item.image;
     if (failed) {
       return (
         <div
           className={`${sizesClass} bg-zinc-100 flex items-center justify-center p-3 text-center`}
         >
-          <ShoppingBag className="w-7 h-7 text-zinc-400" aria-hidden="true" />
+          <ShoppingBag className="w-7 h-7 text-zinc-500" aria-hidden="true" />
         </div>
       );
     }
@@ -103,6 +109,11 @@ export function HeroSection({
       <img
         src={item.image}
         alt={item.name}
+        width={width}
+        height={height}
+        loading="eager"
+        decoding="async"
+        fetchPriority={isLcp ? 'high' : undefined}
         referrerPolicy="no-referrer"
         onError={() => setImageErrors((prev) => ({ ...prev, [item.id]: true }))}
         className={`${sizesClass} object-contain bg-white p-1`}
@@ -120,7 +131,7 @@ export function HeroSection({
           {/* Left Column: Storefront Brand Proposition */}
           <div className="lg:col-span-5 flex flex-col justify-center">
             <div className="inline-flex items-center gap-2 self-start bg-white border border-zinc-200/90 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-800">
-              <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-[#C63012] shrink-0" aria-hidden="true" />
               <span>{SITE_CONFIG.heroBadge}</span>
             </div>
 
@@ -136,7 +147,7 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={() => scrollToSection('catalog')}
-                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-sm sm:text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.5)] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 bg-[#C93818] hover:bg-[#A82D12] active:scale-[0.99] text-white font-semibold text-sm sm:text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(201,56,24,0.45)] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C93818] cursor-pointer"
               >
                 <span>{SITE_CONFIG.heroCtaText}</span>
                 <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -156,10 +167,41 @@ export function HeroSection({
           <div className="lg:col-span-7 flex">
             {loading && featuredProducts.length === 0 ? (
               <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-4 animate-pulse">
-                <div className="sm:col-span-7 bg-white rounded-2xl border border-zinc-200/80 p-4 h-[340px]" />
-                <div className="sm:col-span-5 grid grid-rows-2 gap-4 h-[340px]">
-                  <div className="bg-white rounded-2xl border border-zinc-200/80 p-4" />
-                  <div className="bg-white rounded-2xl border border-zinc-200/80 p-4" />
+                <div className="sm:col-span-7 bg-white rounded-2xl border border-zinc-200/85 p-4 flex flex-col justify-between min-h-[420px]">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <div className="h-4 w-32 bg-zinc-200 rounded" />
+                      <div className="h-4 w-16 bg-zinc-200 rounded" />
+                    </div>
+                    <div className="aspect-square max-h-[250px] mx-auto w-full rounded-xl bg-zinc-200/80" />
+                  </div>
+                  <div className="mt-3 pt-3 border-t border-zinc-100 space-y-2">
+                    <div className="h-3.5 w-2/5 bg-zinc-200 rounded" />
+                    <div className="h-4 w-full bg-zinc-200 rounded" />
+                    <div className="h-4 w-3/4 bg-zinc-200 rounded" />
+                    <div className="h-6 w-28 bg-zinc-200 rounded mt-1" />
+                  </div>
+                </div>
+                <div className="sm:col-span-5 grid grid-cols-1 gap-4">
+                  {[0, 1].map((idx) => (
+                    <div
+                      key={idx}
+                      className="bg-white rounded-2xl border border-zinc-200/85 p-3.5 flex flex-col justify-between min-h-[196px]"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="w-20 h-20 rounded-xl bg-zinc-200/80 shrink-0" />
+                        <div className="min-w-0 flex-1 space-y-2 pt-1">
+                          <div className="h-3 w-2/3 bg-zinc-200 rounded" />
+                          <div className="h-3.5 w-full bg-zinc-200 rounded" />
+                          <div className="h-3.5 w-4/5 bg-zinc-200 rounded" />
+                          <div className="h-3 w-1/2 bg-zinc-200 rounded" />
+                        </div>
+                      </div>
+                      <div className="mt-3 pt-2.5 border-t border-zinc-100">
+                        <div className="h-5 w-24 bg-zinc-200 rounded" />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             ) : primaryDeal ? (
@@ -168,11 +210,11 @@ export function HeroSection({
                 <article className="sm:col-span-7 bg-white rounded-2xl border border-zinc-200/85 p-4 flex flex-col justify-between transition-shadow duration-200 hover:shadow-[0_12px_28px_-14px_rgba(17,24,39,0.14)]">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-zinc-600">
                         Tiêu điểm hôm nay
                       </span>
                       {primaryDeal.badge && (
-                        <span className="text-xs font-semibold text-[#EE4D2D]">
+                        <span className="text-xs font-semibold text-[#C63012]">
                           {primaryDeal.badge}
                         </span>
                       )}
@@ -184,31 +226,31 @@ export function HeroSection({
                       onClick={() => onSelectProduct?.(primaryDeal)}
                       className="block relative aspect-square max-h-[250px] mx-auto w-full rounded-xl overflow-hidden bg-white border border-zinc-100"
                     >
-                      {renderThumb(primaryDeal, 'w-full h-full')}
+                      {renderThumb(primaryDeal, 'w-full h-full', 400, 400, true)}
                     </Link>
                   </div>
 
                   <div className="mt-3 pt-3 border-t border-zinc-100">
-                    <p className="text-xs text-zinc-500 truncate">
+                    <p className="text-xs text-zinc-600 truncate">
                       {primaryDeal.categoryName} · {primaryDeal.soldCountLabel}
                     </p>
-                    <h2 className="mt-1 font-display text-sm sm:text-base font-semibold text-zinc-900 line-clamp-2">
+                    <h2 className="mt-1 font-display text-sm sm:text-base font-semibold text-zinc-900 line-clamp-2 min-h-[2.5rem]">
                       <Link
                         to={`/san-pham/${getProductSlug(primaryDeal)}`}
                         state={{ product: primaryDeal }}
                         onClick={() => onSelectProduct?.(primaryDeal)}
-                        className="hover:text-[#EE4D2D] transition-colors"
+                        className="hover:text-[#C63012] transition-colors"
                       >
                         {primaryDeal.name}
                       </Link>
                     </h2>
                     <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2.5">
-                      <span className="text-lg font-bold text-[#EE4D2D] tabular-nums leading-tight">
+                      <span className="text-lg font-bold text-[#C63012] tabular-nums leading-tight">
                         {primaryDeal.priceText}
                       </span>
                     </div>
                     {formatPriceReferenceNote(primaryDeal.priceUpdatedAt) && (
-                      <p className="mt-1.5 text-[11px] text-zinc-500 leading-snug">
+                      <p className="mt-1.5 text-[11px] text-zinc-600 leading-snug">
                         {formatPriceReferenceNote(primaryDeal.priceUpdatedAt)}
                       </p>
                     )}
@@ -229,10 +271,10 @@ export function HeroSection({
                           onClick={() => onSelectProduct?.(item)}
                           className="w-20 h-20 rounded-xl overflow-hidden border border-zinc-100 bg-white shrink-0 block"
                         >
-                          {renderThumb(item, 'w-full h-full')}
+                          {renderThumb(item, 'w-full h-full', 80, 80, false)}
                         </Link>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[11px] font-medium text-zinc-500 truncate">
+                          <p className="text-[11px] font-medium text-zinc-600 truncate">
                             {item.categoryName}
                           </p>
                           <h3 className="mt-0.5 text-xs sm:text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
@@ -240,12 +282,12 @@ export function HeroSection({
                               to={`/san-pham/${getProductSlug(item)}`}
                               state={{ product: item }}
                               onClick={() => onSelectProduct?.(item)}
-                              className="hover:text-[#EE4D2D] transition-colors"
+                              className="hover:text-[#C63012] transition-colors"
                             >
                               {item.name}
                             </Link>
                           </h3>
-                          <p className="mt-1 text-[11px] text-zinc-500 tabular-nums">
+                          <p className="mt-1 text-[11px] text-zinc-600 tabular-nums">
                             {item.soldCountLabel}
                           </p>
                         </div>
@@ -253,12 +295,12 @@ export function HeroSection({
 
                       <div className="mt-3 pt-2.5 border-t border-zinc-100">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-sm sm:text-base font-bold text-[#EE4D2D] tabular-nums leading-tight">
+                          <span className="text-sm sm:text-base font-bold text-[#C63012] tabular-nums leading-tight">
                             {item.priceText}
                           </span>
                         </div>
                         {formatPriceReferenceNote(item.priceUpdatedAt) && (
-                          <p className="mt-1.5 text-[11px] text-zinc-500 leading-snug">
+                          <p className="mt-1.5 text-[11px] text-zinc-600 leading-snug">
                             {formatPriceReferenceNote(item.priceUpdatedAt)}
                           </p>
                         )}
@@ -268,8 +310,8 @@ export function HeroSection({
                 </div>
               </div>
             ) : (
-              <div className="w-full bg-white rounded-2xl border border-zinc-200/85 min-h-[300px] flex flex-col items-center justify-center text-center p-6 text-zinc-500">
-                <ShoppingBag className="w-8 h-8 text-zinc-400 mb-2" aria-hidden="true" />
+              <div className="w-full bg-white rounded-2xl border border-zinc-200/85 min-h-[300px] flex flex-col items-center justify-center text-center p-6 text-zinc-600">
+                <ShoppingBag className="w-8 h-8 text-zinc-500 mb-2" aria-hidden="true" />
                 <p className="text-sm font-medium">Hiện chưa có sản phẩm nổi bật.</p>
               </div>
             )}

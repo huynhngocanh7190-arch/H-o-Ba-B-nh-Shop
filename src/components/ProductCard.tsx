@@ -19,7 +19,7 @@ interface ProductCardProps {
 }
 
 const BADGE_STYLES: Record<ProductBadge, string> = {
-  'Deal hot': 'bg-[#EE4D2D] text-white',
+  'Deal hot': 'bg-[#C93818] text-white',
   'Bán chạy': 'bg-zinc-900 text-white',
   'Giảm sâu': 'bg-[#B91C1C] text-white',
 };
@@ -59,7 +59,7 @@ export function ProductCard({
       >
         {imgFailed || !product.image ? (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
-            <ShoppingBag className="w-8 h-8 text-zinc-400" aria-hidden="true" />
+            <ShoppingBag className="w-8 h-8 text-zinc-500" aria-hidden="true" />
             <span className="text-xs sm:text-sm font-medium text-zinc-600 line-clamp-2">
               {displayName}
             </span>
@@ -68,7 +68,10 @@ export function ProductCard({
           <img
             src={product.image}
             alt={displayName}
+            width={400}
+            height={400}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
             className="w-full h-full object-contain p-1.5 transition-transform duration-200 group-hover:scale-[1.02]"
@@ -88,10 +91,10 @@ export function ProductCard({
       {/* Card Body */}
       <div className="p-3.5 sm:p-4 flex flex-col flex-1">
         {/* Clean unboxed metadata */}
-        <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-zinc-500">
+        <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-zinc-600">
           <Link
             to={`/danh-muc/${product.categorySlug}`}
-            className="truncate hover:text-[#EE4D2D] transition-colors"
+            className="truncate hover:text-[#C63012] transition-colors"
           >
             {product.categoryName}
           </Link>
@@ -105,7 +108,7 @@ export function ProductCard({
             to={detailHref}
             state={{ product }}
             onClick={handleOpenDetail}
-            className="hover:text-[#EE4D2D] transition-colors"
+            className="hover:text-[#C63012] transition-colors"
           >
             {displayName}
           </Link>
@@ -115,11 +118,11 @@ export function ProductCard({
         <div className="mt-auto pt-3">
           <div className="pt-2.5 border-t border-zinc-100 flex flex-col gap-0.5 tabular-nums">
             <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-              <span className="text-base sm:text-lg font-bold text-[#EE4D2D] leading-tight">
+              <span className="text-base sm:text-lg font-bold text-[#C63012] leading-tight">
                 {product.priceText}
               </span>
               {discountPercent > 0 && (
-                <span className="text-[11px] sm:text-xs font-semibold text-[#EE4D2D]">
+                <span className="text-[11px] sm:text-xs font-semibold text-[#C63012]">
                   -{discountPercent}%
                 </span>
               )}
@@ -127,7 +130,7 @@ export function ProductCard({
 
             <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
               {product.originalPrice && (
-                <span className="text-zinc-400 line-through">
+                <span className="text-zinc-500 line-through">
                   {formatVnd(product.originalPrice)}
                 </span>
               )}
@@ -137,7 +140,7 @@ export function ProductCard({
             </div>
 
             {formatPriceReferenceNote(product.priceUpdatedAt) && (
-              <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
+              <p className="mt-1 text-[11px] text-zinc-600 leading-snug">
                 {formatPriceReferenceNote(product.priceUpdatedAt)}
               </p>
             )}
@@ -158,7 +161,7 @@ export function ProductCard({
               rel="nofollow sponsored noopener noreferrer"
               onClick={(e) => handleBuyLinkClick(e, product.affiliateUrl, buyMeta)}
               aria-label={`Mua trên Shopee ${displayName} (mở tab mới)`}
-              className="affiliate-cta mt-3 w-full min-h-[42px] sm:min-h-[44px] px-4 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
+              className="affiliate-cta mt-3 w-full min-h-[42px] sm:min-h-[44px] px-4 py-2.5 bg-[#C93818] hover:bg-[#A82D12] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C93818]"
             >
               <span>Mua trên Shopee</span>
               <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />

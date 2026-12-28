@@ -141,18 +141,18 @@ export function BlogDetailPage({
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 overflow-x-auto">
           <Link
             to="/"
-            className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
+            className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
           >
             Trang chủ
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
           <Link
             to="/blog"
-            className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0"
+            className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0"
           >
             Kinh nghiệm mua hàng
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">{post.title}</span>
         </div>
       </div>
@@ -160,7 +160,7 @@ export function BlogDetailPage({
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
         <Link
           to="/blog"
-          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#EE4D2D] transition-colors whitespace-nowrap"
+          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#C63012] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Quay lại Kinh nghiệm mua hàng</span>
@@ -171,7 +171,7 @@ export function BlogDetailPage({
           <article className="lg:col-span-8 bg-white rounded-2xl border border-zinc-200/85 overflow-hidden">
             <div className="p-6 sm:p-8 lg:p-10">
               <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-500">
-                <span className="font-semibold text-[#EE4D2D]">{post.category}</span>
+                <span className="font-semibold text-[#C63012]">{post.category}</span>
                 <span aria-hidden="true">·</span>
                 <time dateTime={post.publishedDate} className="tabular-nums">
                   {post.publishedDateLabel}
@@ -195,7 +195,7 @@ export function BlogDetailPage({
                 }`}
               >
                 {!activeCover ? (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-400">
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-500">
                     <BookOpen className="w-10 h-10" aria-hidden="true" />
                     <span className="text-xs font-medium text-zinc-500">{post.category}</span>
                   </div>
@@ -204,6 +204,11 @@ export function BlogDetailPage({
                     key={activeCover.src}
                     src={activeCover.src}
                     alt={post.coverAlt}
+                    width={960}
+                    height={540}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
                     referrerPolicy="no-referrer"
                     onError={() => handleCoverError(activeCover.src)}
                     className={
@@ -230,7 +235,7 @@ export function BlogDetailPage({
                         <button
                           type="button"
                           onClick={() => scrollToHeading(h.id)}
-                          className="text-left text-zinc-700 hover:text-[#EE4D2D] transition-colors font-medium"
+                          className="text-left text-zinc-700 hover:text-[#C63012] transition-colors font-medium"
                         >
                           {h.text}
                         </button>
@@ -298,12 +303,15 @@ export function BlogDetailPage({
                                 className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-white border border-zinc-200/80 overflow-hidden shrink-0 flex items-center justify-center"
                               >
                                 {imgFailed ? (
-                                  <ShoppingBag className="w-7 h-7 text-zinc-400" aria-hidden="true" />
+                                  <ShoppingBag className="w-7 h-7 text-zinc-500" aria-hidden="true" />
                                 ) : (
                                   <img
                                     src={embedded.image}
                                     alt={embedded.name}
+                                    width={112}
+                                    height={112}
                                     loading="lazy"
+                                    decoding="async"
                                     referrerPolicy="no-referrer"
                                     onError={() =>
                                       setFailedProductIds((prev) => ({
@@ -318,7 +326,7 @@ export function BlogDetailPage({
 
                               <div className="flex-1 min-w-0">
                                 {block.label && (
-                                  <p className="text-xs font-semibold text-[#EE4D2D]">
+                                  <p className="text-xs font-semibold text-[#C63012]">
                                     {block.label}
                                   </p>
                                 )}
@@ -326,7 +334,7 @@ export function BlogDetailPage({
                                   <Link
                                     to={`/san-pham/${getProductSlug(embedded)}`}
                                     state={{ product: embedded }}
-                                    className="hover:text-[#EE4D2D] transition-colors"
+                                    className="hover:text-[#C63012] transition-colors"
                                   >
                                     {sanitizeProductText(embedded.name, { field: 'title' }) ||
                                       embedded.name}
@@ -337,11 +345,11 @@ export function BlogDetailPage({
                                 </p>
 
                                 <div className="mt-3 flex flex-wrap items-baseline gap-2.5 tabular-nums">
-                                  <span className="text-lg font-bold text-[#EE4D2D] leading-tight">
+                                  <span className="text-lg font-bold text-[#C63012] leading-tight">
                                     {embedded.priceText}
                                   </span>
                                   {embedded.originalPrice && (
-                                    <span className="text-xs text-zinc-400 line-through">
+                                    <span className="text-xs text-zinc-500 line-through">
                                       {formatVnd(embedded.originalPrice)}
                                     </span>
                                   )}
@@ -399,7 +407,7 @@ export function BlogDetailPage({
                                         onClick={(e) =>
                                           handleBuyLinkClick(e, embedded.affiliateUrl, buyMeta)
                                         }
-                                        className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                                        className="affiliate-cta px-4 py-2 rounded-lg bg-[#C93818] hover:bg-[#A82D12] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                                       >
                                         <span>Mua trên Shopee</span>
                                         <ExternalLink
@@ -459,7 +467,7 @@ export function BlogDetailPage({
                         {block.items.map((item, itemIdx) => (
                           <li key={itemIdx} className="flex items-start gap-2.5">
                             <CheckCircle2
-                              className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-1"
+                              className="w-4 h-4 text-[#C63012] shrink-0 mt-1"
                               aria-hidden="true"
                             />
                             <span>{renderInlineMarkdown(item)}</span>
@@ -476,7 +484,7 @@ export function BlogDetailPage({
                           <li key={itemIdx} className="space-y-1.5">
                             <div className="flex items-start gap-2.5">
                               <CheckCircle2
-                                className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-1"
+                                className="w-4 h-4 text-[#C63012] shrink-0 mt-1"
                                 aria-hidden="true"
                               />
                               <span>{renderInlineMarkdown(item.text)}</span>
@@ -519,7 +527,7 @@ export function BlogDetailPage({
                             {block.items.map((item, itemIdx) => (
                               <li key={itemIdx} className="flex items-start gap-2">
                                 <CheckCircle2
-                                  className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-0.5"
+                                  className="w-4 h-4 text-[#C63012] shrink-0 mt-0.5"
                                   aria-hidden="true"
                                 />
                                 <span>{renderInlineMarkdown(item)}</span>
@@ -609,12 +617,15 @@ export function BlogDetailPage({
                             className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-white border border-zinc-200/80 overflow-hidden shrink-0 flex items-center justify-center"
                           >
                             {imgFailed ? (
-                              <ShoppingBag className="w-7 h-7 text-zinc-400" aria-hidden="true" />
+                              <ShoppingBag className="w-7 h-7 text-zinc-500" aria-hidden="true" />
                             ) : (
                               <img
                                 src={embedded.image}
                                 alt={embedded.name}
+                                width={112}
+                                height={112}
                                 loading="lazy"
+                                decoding="async"
                                 referrerPolicy="no-referrer"
                                 onError={() =>
                                   setFailedProductIds((prev) => ({
@@ -629,13 +640,13 @@ export function BlogDetailPage({
 
                           <div className="flex-1 min-w-0">
                             {block.label && (
-                              <p className="text-xs font-semibold text-[#EE4D2D]">{block.label}</p>
+                              <p className="text-xs font-semibold text-[#C63012]">{block.label}</p>
                             )}
                             <h3 className="mt-0.5 font-display text-sm sm:text-base font-bold text-zinc-900 leading-snug line-clamp-2">
                               <Link
                                 to={`/san-pham/${getProductSlug(embedded)}`}
                                 state={{ product: embedded }}
-                                className="hover:text-[#EE4D2D] transition-colors"
+                                className="hover:text-[#C63012] transition-colors"
                               >
                                 {sanitizeProductText(embedded.name, { field: 'title' }) ||
                                   embedded.name}
@@ -646,11 +657,11 @@ export function BlogDetailPage({
                             </p>
 
                             <div className="mt-3 flex flex-wrap items-baseline gap-2.5 tabular-nums">
-                              <span className="text-lg font-bold text-[#EE4D2D] leading-tight">
+                              <span className="text-lg font-bold text-[#C63012] leading-tight">
                                 {embedded.priceText}
                               </span>
                               {embedded.originalPrice && (
-                                <span className="text-xs text-zinc-400 line-through">
+                                <span className="text-xs text-zinc-500 line-through">
                                   {formatVnd(embedded.originalPrice)}
                                 </span>
                               )}
@@ -708,7 +719,7 @@ export function BlogDetailPage({
                                     onClick={(e) =>
                                       handleBuyLinkClick(e, embedded.affiliateUrl, buyMeta)
                                     }
-                                    className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                                    className="affiliate-cta px-4 py-2 rounded-lg bg-[#C93818] hover:bg-[#A82D12] text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                                   >
                                     <span>Mua trên Shopee</span>
                                     <ExternalLink
@@ -739,7 +750,7 @@ export function BlogDetailPage({
                 aria-label="Mục lục bài viết"
                 className="hidden lg:block bg-white rounded-2xl border border-zinc-200/85 p-5"
               >
-                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
                   Mục lục bài viết
                 </p>
                 <ol className="mt-3 space-y-2.5 text-sm">
@@ -748,7 +759,7 @@ export function BlogDetailPage({
                       <button
                         type="button"
                         onClick={() => scrollToHeading(h.id)}
-                        className="text-left text-zinc-700 hover:text-[#EE4D2D] transition-colors font-medium leading-snug"
+                        className="text-left text-zinc-700 hover:text-[#C63012] transition-colors font-medium leading-snug"
                       >
                         {h.text}
                       </button>
@@ -759,7 +770,7 @@ export function BlogDetailPage({
             )}
 
             <div className="bg-white rounded-2xl border border-zinc-200/85 p-5 sm:p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#EE4D2D]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#C63012]">
                 Danh mục liên quan
               </p>
               <h2 className="mt-1.5 font-display text-base font-bold text-zinc-900 leading-snug">
@@ -771,7 +782,7 @@ export function BlogDetailPage({
               </p>
               <Link
                 to={`/danh-muc/${relatedProducts[0]?.categorySlug || post.relatedCategorySlug}`}
-                className="mt-4 w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="mt-4 w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <span>Xem toàn bộ danh mục</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -795,7 +806,7 @@ export function BlogDetailPage({
               </h2>
               <Link
                 to={`/danh-muc/${post.relatedCategorySlug}`}
-                className="text-xs sm:text-sm font-semibold text-[#EE4D2D] hover:underline whitespace-nowrap"
+                className="text-xs sm:text-sm font-semibold text-[#C63012] hover:underline whitespace-nowrap"
               >
                 Xem tất cả
               </Link>

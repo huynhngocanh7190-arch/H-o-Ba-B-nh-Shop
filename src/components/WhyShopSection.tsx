@@ -23,7 +23,7 @@ export function WhyShopSection() {
               className="bg-white border border-zinc-200/85 rounded-2xl p-6 flex flex-col justify-between"
             >
               <div>
-                <span className="font-display text-sm font-bold text-[#EE4D2D] tabular-nums">
+                <span className="font-display text-sm font-bold text-[#C63012] tabular-nums">
                   {reason.number}.
                 </span>
                 <h3 className="mt-2.5 font-display text-base sm:text-lg font-semibold text-zinc-900">

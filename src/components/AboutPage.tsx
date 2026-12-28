@@ -23,11 +23,11 @@ export function AboutPage({
           <button
             type="button"
             onClick={() => onNavigateHome('top')}
-            className="hover:text-[#EE4D2D] transition-colors font-medium text-zinc-700 whitespace-nowrap"
+            className="hover:text-[#C63012] transition-colors font-medium text-zinc-700 whitespace-nowrap"
           >
             Trang chủ
           </button>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">Giới thiệu Shop</span>
         </div>
       </div>
@@ -36,7 +36,7 @@ export function AboutPage({
         <button
           type="button"
           onClick={() => onNavigateHome('top')}
-          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#EE4D2D] transition-colors whitespace-nowrap"
+          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#C63012] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Quay lại trang chủ</span>
@@ -44,7 +44,7 @@ export function AboutPage({
 
         <article className="bg-white rounded-2xl border border-zinc-200/85 p-6 sm:p-10 text-zinc-700 leading-relaxed">
           <header className="pb-6 border-b border-zinc-200/80">
-            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#EE4D2D] mb-2.5">
+            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#C63012] mb-2.5">
               <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Minh bạch thông tin &amp; Điều khoản hoạt động</span>
             </div>
@@ -121,7 +121,7 @@ export function AboutPage({
                     e.preventDefault();
                     onOpenReturnPolicy();
                   }}
-                  className="font-semibold text-[#EE4D2D] hover:underline"
+                  className="font-semibold text-[#C63012] hover:underline"
                 >
                   Chính sách Trả hàng &amp; Hoàn tiền 15 ngày
                 </a>{' '}
@@ -135,7 +135,7 @@ export function AboutPage({
               </h2>
               <div className="p-5 rounded-xl bg-[#F8F8FA] border border-zinc-200/80 space-y-2 text-sm">
                 <div className="flex items-center gap-2 text-zinc-900 font-semibold">
-                  <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
+                  <ShieldCheck className="w-4 h-4 text-[#C63012] shrink-0" aria-hidden="true" />
                   <span>{SITE_CONFIG.brandName} – Hỗ trợ khách hàng trực tiếp</span>
                 </div>
                 <p>
@@ -148,7 +148,7 @@ export function AboutPage({
                         label: `Gọi ${CONTACT_INFO.phone}`,
                       })
                     }
-                    className="font-semibold text-zinc-900 hover:text-[#EE4D2D] tabular-nums"
+                    className="font-semibold text-zinc-900 hover:text-[#C63012] tabular-nums"
                   >
                     {CONTACT_INFO.phone}
                   </a>
@@ -157,7 +157,7 @@ export function AboutPage({
                   <span className="text-zinc-500">Email:</span>{' '}
                   <a
                     href={CONTACT_INFO.emailHref}
-                    className="font-semibold text-zinc-900 hover:text-[#EE4D2D] break-all"
+                    className="font-semibold text-zinc-900 hover:text-[#C63012] break-all"
                   >
                     {CONTACT_INFO.email}
                   </a>
@@ -183,7 +183,7 @@ export function AboutPage({
                   e.preventDefault();
                   onOpenContact();
                 }}
-                className="text-zinc-800 hover:text-[#EE4D2D] transition-colors"
+                className="text-zinc-800 hover:text-[#C63012] transition-colors"
               >
                 Liên hệ trực tiếp
               </a>
@@ -197,7 +197,7 @@ export function AboutPage({
                   e.preventDefault();
                   onOpenPrivacyPolicy();
                 }}
-                className="text-zinc-800 hover:text-[#EE4D2D] transition-colors"
+                className="text-zinc-800 hover:text-[#C63012] transition-colors"
               >
                 Chính sách bảo mật
               </a>
@@ -206,7 +206,7 @@ export function AboutPage({
             <button
               type="button"
               onClick={() => onNavigateHome('catalog')}
-              className="min-h-[44px] px-6 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+              className="min-h-[44px] px-6 py-2.5 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
             >
               Khám phá danh mục sản phẩm
             </button>

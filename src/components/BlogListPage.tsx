@@ -38,11 +38,11 @@ export function BlogListPage({
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 overflow-x-auto">
           <Link
             to="/"
-            className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
+            className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
           >
             Trang chủ
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
           <span className="text-zinc-900 font-medium whitespace-nowrap">Kinh nghiệm mua hàng</span>
         </div>
       </div>
@@ -50,7 +50,7 @@ export function BlogListPage({
       {/* Editorial Header */}
       <section className="bg-white border-b border-zinc-200/80">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-9 sm:py-12">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#EE4D2D]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#C63012]">
             Cẩm nang chọn mua
           </p>
           <h1 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-zinc-900 tracking-tight max-w-3xl [text-wrap:balance]">
@@ -87,7 +87,7 @@ export function BlogListPage({
               }`}
             >
               {!featuredCover ? (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-zinc-400 bg-zinc-100">
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-zinc-500 bg-zinc-100">
                   <BookOpen className="w-10 h-10" aria-hidden="true" />
                   <span className="text-xs font-medium text-zinc-500">Kinh nghiệm mua hàng</span>
                 </div>
@@ -96,6 +96,11 @@ export function BlogListPage({
                   key={featuredCover.src}
                   src={featuredCover.src}
                   alt={featuredPost.coverAlt}
+                  width={800}
+                  height={500}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                   referrerPolicy="no-referrer"
                   onError={() => handleImageError(featuredCover.src)}
                   className={
@@ -110,7 +115,7 @@ export function BlogListPage({
             <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-500">
-                  <span className="font-semibold text-[#EE4D2D]">{featuredPost.category}</span>
+                  <span className="font-semibold text-[#C63012]">{featuredPost.category}</span>
                   <span aria-hidden="true">·</span>
                   <time dateTime={featuredPost.publishedDate} className="tabular-nums">
                     {featuredPost.publishedDateLabel}
@@ -122,7 +127,7 @@ export function BlogListPage({
                 <h2 className="mt-3 font-display text-xl sm:text-2xl font-bold text-zinc-900 leading-snug">
                   <Link
                     to={`/blog/${featuredPost.slug}`}
-                    className="hover:text-[#EE4D2D] transition-colors"
+                    className="hover:text-[#C63012] transition-colors"
                   >
                     {featuredPost.title}
                   </Link>
@@ -139,7 +144,7 @@ export function BlogListPage({
                 </span>
                 <Link
                   to={`/blog/${featuredPost.slug}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EE4D2D] hover:text-[#D73211] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C63012] hover:text-[#D73211] transition-colors whitespace-nowrap"
                 >
                   <span>Đọc chi tiết</span>
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -166,7 +171,7 @@ export function BlogListPage({
                     }`}
                   >
                     {!activeCover ? (
-                      <div className="w-full h-full flex items-center justify-center text-zinc-400">
+                      <div className="w-full h-full flex items-center justify-center text-zinc-500">
                         <BookOpen className="w-8 h-8" aria-hidden="true" />
                       </div>
                     ) : (
@@ -174,7 +179,10 @@ export function BlogListPage({
                         key={activeCover.src}
                         src={activeCover.src}
                         alt={post.coverAlt}
+                        width={640}
+                        height={400}
                         loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() => handleImageError(activeCover.src)}
                         className={
@@ -189,7 +197,7 @@ export function BlogListPage({
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
-                        <span className="font-semibold text-[#EE4D2D]">{post.category}</span>
+                        <span className="font-semibold text-[#C63012]">{post.category}</span>
                         <span aria-hidden="true">·</span>
                         <time dateTime={post.publishedDate} className="tabular-nums">
                           {post.publishedDateLabel}
@@ -200,7 +208,7 @@ export function BlogListPage({
                       <h2 className="mt-2 font-display text-lg font-bold text-zinc-900 leading-snug">
                         <Link
                           to={`/blog/${post.slug}`}
-                          className="hover:text-[#EE4D2D] transition-colors"
+                          className="hover:text-[#C63012] transition-colors"
                         >
                           {post.title}
                         </Link>
@@ -213,7 +221,7 @@ export function BlogListPage({
                     <div className="mt-4 pt-3 border-t border-zinc-100">
                       <Link
                         to={`/blog/${post.slug}`}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EE4D2D] hover:text-[#D73211] transition-colors"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C63012] hover:text-[#D73211] transition-colors"
                       >
                         <span>Đọc bài viết</span>
                         <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -240,7 +248,7 @@ export function BlogListPage({
               </div>
               <Link
                 to="/"
-                className="text-sm font-semibold text-[#EE4D2D] hover:underline whitespace-nowrap"
+                className="text-sm font-semibold text-[#C63012] hover:underline whitespace-nowrap"
               >
                 Về trang chủ
               </Link>

@@ -67,7 +67,7 @@ const PRICE_RANGES: Array<{ id: PriceRangeId; label: string }> = [
   { id: 'over-5m', label: 'Trên 5.000.000₫' },
 ];
 
-const PAGE_SIZE = 18;
+const PAGE_SIZE = 12;
 
 function getCategoryIcon(slug: string) {
   if (slug === 'all') return LayoutGrid;
@@ -157,20 +157,21 @@ export function CatalogSection({
   const filteredProducts = useMemo(() => {
     const matched = categoryScopedProducts.filter((product) => {
       const matchBadge = selectedBadge === 'all' || product.badge === selectedBadge;
+      if (!matchBadge) return false;
       const matchPrice = matchesPriceRange(product.salePrice, priceRange);
+      if (!matchPrice) return false;
+      if (!normalizedQuery) return true;
+
+      if (product.categoryName.toLowerCase().includes(normalizedQuery)) return true;
       const cleanName = sanitizeProductText(product.name, { field: 'title' }).toLowerCase();
+      if (cleanName.includes(normalizedQuery)) return true;
       const cleanDesc = product.description
         ? sanitizeProductText(product.description, {
             field: 'description',
             useFallbackIfEmpty: false,
           }).toLowerCase()
         : '';
-      const matchQuery =
-        !normalizedQuery ||
-        cleanName.includes(normalizedQuery) ||
-        product.categoryName.toLowerCase().includes(normalizedQuery) ||
-        cleanDesc.includes(normalizedQuery);
-      return matchBadge && matchPrice && matchQuery;
+      return cleanDesc.includes(normalizedQuery);
     });
 
     if (sortBy === 'newest') {
@@ -246,7 +247,7 @@ export function CatalogSection({
             aria-current={selectedCategory === 'all' ? 'page' : undefined}
             className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition-colors ${
               selectedCategory === 'all'
-                ? 'bg-[#EE4D2D]/10 text-[#EE4D2D] font-semibold'
+                ? 'bg-[#C93818]/10 text-[#C63012] font-semibold'
                 : 'text-zinc-700 hover:bg-zinc-100 font-medium'
             }`}
           >
@@ -254,36 +255,43 @@ export function CatalogSection({
               <LayoutGrid className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Tất cả danh mục</span>
             </span>
-            <span className="text-xs tabular-nums shrink-0 opacity-80">
+            <span className="text-xs tabular-nums shrink-0 opacity-85">
               {products.length}
             </span>
           </Link>
 
-          {categories.map((category) => {
-            const Icon = getCategoryIcon(category.slug);
-            const active = selectedCategory === category.slug;
-            return (
-              <Link
-                key={category.slug}
-                to={`/danh-muc/${category.slug}`}
-                onClick={() => setMobileFiltersOpen(false)}
-                aria-current={active ? 'page' : undefined}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition-colors ${
-                  active
-                    ? 'bg-[#EE4D2D]/10 text-[#EE4D2D] font-semibold'
-                    : 'text-zinc-700 hover:bg-zinc-100 font-medium'
-                }`}
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{category.name}</span>
-                </span>
-                <span className="text-xs tabular-nums shrink-0 opacity-80">
-                  {category.count}
-                </span>
-              </Link>
-            );
-          })}
+          {loading && categories.length === 0
+            ? Array.from({ length: 10 }).map((_, idx) => (
+                <div
+                  key={`cat-skel-${idx}`}
+                  className="h-9 w-full rounded-xl bg-zinc-200/70 animate-pulse"
+                />
+              ))
+            : categories.map((category) => {
+                const Icon = getCategoryIcon(category.slug);
+                const active = selectedCategory === category.slug;
+                return (
+                  <Link
+                    key={category.slug}
+                    to={`/danh-muc/${category.slug}`}
+                    onClick={() => setMobileFiltersOpen(false)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition-colors ${
+                      active
+                        ? 'bg-[#C93818]/10 text-[#C63012] font-semibold'
+                        : 'text-zinc-700 hover:bg-zinc-100 font-medium'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{category.name}</span>
+                    </span>
+                    <span className="text-xs tabular-nums shrink-0 opacity-85">
+                      {category.count}
+                    </span>
+                  </Link>
+                );
+              })}
         </div>
       </div>
 
@@ -337,7 +345,7 @@ export function CatalogSection({
                 aria-pressed={active}
                 className={`px-3 py-2 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap tabular-nums ${
                   active
-                    ? 'bg-[#EE4D2D] border-[#EE4D2D] text-white font-semibold'
+                    ? 'bg-[#C93818] border-[#C93818] text-white font-semibold'
                     : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-300'
                 }`}
               >
@@ -372,7 +380,7 @@ export function CatalogSection({
               <span className="text-zinc-300" aria-hidden="true">
                 |
               </span>
-              <span className="text-xs text-zinc-500">
+              <span className="text-xs text-zinc-600">
                 {isLiveExternalSheet && !isFallback
                   ? 'Giá cập nhật mới nhất'
                   : 'Giá ưu đãi chọn lọc'}
@@ -381,7 +389,7 @@ export function CatalogSection({
                 type="button"
                 onClick={() => void onRefresh()}
                 disabled={refreshing || loading}
-                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600 hover:text-[#EE4D2D] disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600 hover:text-[#C63012] disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
@@ -397,7 +405,7 @@ export function CatalogSection({
             onClick={() => setMobileFiltersOpen((prev) => !prev)}
             className="lg:hidden inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 bg-[#F8F8FA] border border-zinc-200 rounded-xl text-xs sm:text-sm font-semibold text-zinc-800 self-start sm:self-auto whitespace-nowrap"
           >
-            <SlidersHorizontal className="w-4 h-4 text-[#EE4D2D]" aria-hidden="true" />
+            <SlidersHorizontal className="w-4 h-4 text-[#C63012]" aria-hidden="true" />
             <span>{mobileFiltersOpen ? 'Ẩn bộ lọc' : 'Bộ lọc & Danh mục'}</span>
           </button>
         </div>
@@ -408,7 +416,7 @@ export function CatalogSection({
             to="/"
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
               selectedCategory === 'all'
-                ? 'bg-[#EE4D2D] border-[#EE4D2D] text-white'
+                ? 'bg-[#C93818] border-[#C93818] text-white'
                 : 'bg-[#F8F8FA] border-zinc-200 text-zinc-700'
             }`}
           >
@@ -422,7 +430,7 @@ export function CatalogSection({
                 to={`/danh-muc/${category.slug}`}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[#EE4D2D] border-[#EE4D2D] text-white'
+                    ? 'bg-[#C93818] border-[#C93818] text-white'
                     : 'bg-[#F8F8FA] border-zinc-200 text-zinc-700'
                 }`}
               >
@@ -455,7 +463,7 @@ export function CatalogSection({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
               <div className="relative flex-1">
                 <Search
-                  className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -464,14 +472,14 @@ export function CatalogSection({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm sản phẩm theo tên hoặc ngành hàng..."
                   aria-label="Tìm kiếm sản phẩm"
-                  className="w-full min-h-[42px] pl-10 pr-9 py-2 text-sm bg-[#F8F8FA] border border-zinc-200/90 rounded-xl text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:border-[#EE4D2D] focus:outline-none transition-colors"
+                  className="w-full min-h-[42px] pl-10 pr-9 py-2 text-sm bg-[#F8F8FA] border border-zinc-200/90 rounded-xl text-zinc-900 placeholder:text-zinc-500 focus:bg-white focus:border-[#C93818] focus:outline-none transition-colors"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Xóa từ khóa tìm kiếm"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-700 rounded-md"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-500 hover:text-zinc-800 rounded-md"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -518,21 +526,23 @@ export function CatalogSection({
               </div>
             )}
 
-            {/* Loading Skeleton */}
+            {/* Loading Skeleton matching PAGE_SIZE (12) cards to prevent CLS */}
             {loading && products.length === 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
-                {Array.from({ length: 6 }).map((_, idx) => (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5 min-h-[760px]">
+                {Array.from({ length: PAGE_SIZE }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden animate-pulse"
+                    className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden animate-pulse flex flex-col"
                   >
-                    <div className="aspect-square w-full bg-zinc-200" />
-                    <div className="p-4 space-y-2.5">
+                    <div className="aspect-square w-full bg-zinc-200/80" />
+                    <div className="p-3.5 sm:p-4 space-y-2.5 flex-1 flex flex-col">
                       <div className="h-3 w-1/2 bg-zinc-200 rounded" />
                       <div className="h-4 w-full bg-zinc-200 rounded" />
                       <div className="h-4 w-3/4 bg-zinc-200 rounded" />
-                      <div className="pt-2 border-t border-zinc-100 h-7 w-1/2 bg-zinc-200 rounded" />
-                      <div className="h-10 w-full bg-zinc-200 rounded-xl" />
+                      <div className="mt-auto pt-2.5 border-t border-zinc-100 space-y-1.5">
+                        <div className="h-6 w-1/2 bg-zinc-200 rounded" />
+                        <div className="h-3.5 w-2/3 bg-zinc-200 rounded" />
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -555,7 +565,7 @@ export function CatalogSection({
                     <button
                       type="button"
                       onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                      className="min-h-[46px] px-7 py-3 bg-zinc-900 hover:bg-[#EE4D2D] text-white text-sm sm:text-base font-semibold rounded-xl transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+                      className="min-h-[46px] px-7 py-3 bg-zinc-900 hover:bg-[#C93818] text-white text-sm sm:text-base font-semibold rounded-xl transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 cursor-pointer"
                     >
                       Xem thêm {Math.min(PAGE_SIZE, remainingCount)} sản phẩm (còn {remainingCount})
                     </button>
@@ -570,7 +580,7 @@ export function CatalogSection({
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="mt-4 px-5 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors"
+                  className="mt-4 px-5 py-2.5 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
                 >
                   Xem tất cả sản phẩm
                 </button>

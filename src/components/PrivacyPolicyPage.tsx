@@ -21,11 +21,11 @@ export function PrivacyPolicyPage({
           <button
             type="button"
             onClick={() => onNavigateHome('top')}
-            className="hover:text-[#EE4D2D] transition-colors font-medium text-zinc-700 whitespace-nowrap"
+            className="hover:text-[#C63012] transition-colors font-medium text-zinc-700 whitespace-nowrap"
           >
             Trang chủ
           </button>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">Chính sách bảo mật</span>
         </div>
       </div>
@@ -34,7 +34,7 @@ export function PrivacyPolicyPage({
         <button
           type="button"
           onClick={() => onNavigateHome('top')}
-          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#EE4D2D] transition-colors whitespace-nowrap"
+          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#C63012] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Quay lại trang chủ</span>
@@ -42,7 +42,7 @@ export function PrivacyPolicyPage({
 
         <article className="bg-white rounded-2xl border border-zinc-200/85 p-6 sm:p-10 text-zinc-700 leading-relaxed">
           <header className="pb-6 border-b border-zinc-200/80">
-            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#EE4D2D] mb-2.5">
+            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#C63012] mb-2.5">
               <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Cam kết bảo vệ quyền riêng tư</span>
             </div>
@@ -140,7 +140,7 @@ export function PrivacyPolicyPage({
                           label: `Gọi ${CONTACT_INFO.phone}`,
                         })
                       }
-                      className="hover:text-[#EE4D2D]"
+                      className="hover:text-[#C63012]"
                     >
                       {CONTACT_INFO.phone}
                     </a>
@@ -149,7 +149,7 @@ export function PrivacyPolicyPage({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-3 px-4 py-3 bg-[#F8F8FA]">
                   <dt className="text-zinc-500 font-medium">Email</dt>
                   <dd className="sm:col-span-2 font-semibold text-zinc-900 break-all">
-                    <a href={CONTACT_INFO.emailHref} className="hover:text-[#EE4D2D]">
+                    <a href={CONTACT_INFO.emailHref} className="hover:text-[#C63012]">
                       {CONTACT_INFO.email}
                     </a>
                   </dd>
@@ -171,7 +171,7 @@ export function PrivacyPolicyPage({
                   e.preventDefault();
                   onOpenReturnPolicy();
                 }}
-                className="text-zinc-800 hover:text-[#EE4D2D] transition-colors"
+                className="text-zinc-800 hover:text-[#C63012] transition-colors"
               >
                 Chính sách trả hàng &amp; hoàn tiền
               </a>
@@ -185,7 +185,7 @@ export function PrivacyPolicyPage({
                   e.preventDefault();
                   onOpenContact();
                 }}
-                className="text-zinc-800 hover:text-[#EE4D2D] transition-colors"
+                className="text-zinc-800 hover:text-[#C63012] transition-colors"
               >
                 Trang liên hệ
               </a>
@@ -194,7 +194,7 @@ export function PrivacyPolicyPage({
             <button
               type="button"
               onClick={() => onNavigateHome('catalog')}
-              className="min-h-[44px] px-6 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+              className="min-h-[44px] px-6 py-2.5 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
             >
               Xem sản phẩm ưu đãi
             </button>

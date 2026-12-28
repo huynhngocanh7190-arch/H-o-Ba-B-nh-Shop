@@ -14,6 +14,63 @@ import {
 } from '../utils/sheetParser';
 
 const STORAGE_KEY = 'haobabanh_custom_sheet_url';
+const CATALOG_CACHE_KEY = 'haobabanh_catalog_cache_v2';
+const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000; // 15 phút
+
+interface CachedCatalogPayload {
+  sheetUrl: string;
+  timestamp: number;
+  isLiveExternalSheet: boolean;
+  products: ProductItem[];
+}
+
+function readCachedCatalog(sheetUrl: string): CachedCatalogPayload | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(CATALOG_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CachedCatalogPayload>;
+    if (
+      !parsed ||
+      parsed.sheetUrl !== sheetUrl ||
+      typeof parsed.timestamp !== 'number' ||
+      !Array.isArray(parsed.products) ||
+      parsed.products.length === 0
+    ) {
+      return null;
+    }
+    if (Date.now() - parsed.timestamp > CATALOG_CACHE_TTL_MS) {
+      return null;
+    }
+    return {
+      sheetUrl: parsed.sheetUrl,
+      timestamp: parsed.timestamp,
+      isLiveExternalSheet: Boolean(parsed.isLiveExternalSheet),
+      products: parsed.products,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedCatalog(
+  sheetUrl: string,
+  products: ProductItem[],
+  isLiveExternalSheet: boolean,
+): void {
+  if (typeof window === 'undefined' || products.length === 0) return;
+  try {
+    const payload: CachedCatalogPayload = {
+      sheetUrl,
+      timestamp: Date.now(),
+      isLiveExternalSheet,
+      products,
+    };
+    window.localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore QuotaExceededError or restricted storage gracefully
+  }
+}
 
 function isDebugDataEnabled(): boolean {
   if (typeof window === 'undefined') return false;
@@ -154,17 +211,28 @@ export interface UseSheetCatalogResult {
 
 export function useSheetCatalog(): UseSheetCatalogResult {
   const [customSheetUrl, setCustomSheetUrl] = useState<string>(readInitialCustomSheetUrl);
-  const [products, setProducts] = useState<ProductItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const configuredSheetUrl = customSheetUrl || PUBLISHED_SHEET_CSV_URL.trim();
+
+  const initialCacheRef = useRef<CachedCatalogPayload | null | undefined>(undefined);
+  if (initialCacheRef.current === undefined) {
+    initialCacheRef.current = readCachedCatalog(configuredSheetUrl);
+  }
+  const initialCache = initialCacheRef.current;
+
+  const [products, setProducts] = useState<ProductItem[]>(() => initialCache?.products ?? []);
+  const [loading, setLoading] = useState<boolean>(() => !initialCache);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [isFallback, setIsFallback] = useState<boolean>(false);
-  const [hasServerSheet, setHasServerSheet] = useState<boolean>(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
+  const [hasServerSheet, setHasServerSheet] = useState<boolean>(
+    () => Boolean(initialCache?.isLiveExternalSheet),
+  );
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(
+    () => (initialCache ? new Date(initialCache.timestamp) : null),
+  );
 
-  const configuredSheetUrl = customSheetUrl || PUBLISHED_SHEET_CSV_URL.trim();
   const isLiveExternalSheet = Boolean(configuredSheetUrl) || hasServerSheet;
-  const lastFetchTimeRef = useRef<number>(0);
+  const lastFetchTimeRef = useRef<number>(initialCache?.timestamp ?? 0);
 
   const fetchCsvText = useCallback(
     async (
@@ -268,6 +336,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
           setIsFallback(false);
           setLastSyncedAt(new Date());
           lastFetchTimeRef.current = Date.now();
+          writeCachedCatalog(configuredSheetUrl, liveProducts, true);
           return;
         }
 
@@ -279,6 +348,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
         setIsFallback(false);
         setLastSyncedAt(new Date());
         lastFetchTimeRef.current = Date.now();
+        writeCachedCatalog(configuredSheetUrl, localParsed, false);
       } catch (err) {
         if (signal?.aborted) return;
 
@@ -315,10 +385,21 @@ export function useSheetCatalog(): UseSheetCatalogResult {
   );
 
   useEffect(() => {
+    // Nếu đã có cache hợp lệ (< 15 phút) trong localStorage thì dùng ngay, không chặn main thread
+    const cached = readCachedCatalog(configuredSheetUrl);
+    if (cached && cached.products.length > 0) {
+      setProducts(cached.products);
+      setHasServerSheet(cached.isLiveExternalSheet);
+      setLastSyncedAt(new Date(cached.timestamp));
+      setLoading(false);
+      lastFetchTimeRef.current = cached.timestamp;
+      return;
+    }
+
     const controller = new AbortController();
     void loadCatalog(false, controller.signal);
     return () => controller.abort();
-  }, [loadCatalog]);
+  }, [configuredSheetUrl, loadCatalog]);
 
   useEffect(() => {
     if (!isLiveExternalSheet) return;

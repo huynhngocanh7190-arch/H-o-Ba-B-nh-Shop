@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Link,
   Navigate,
@@ -40,16 +40,42 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { CatalogSection } from './components/CatalogSection';
 import { WhyShopSection } from './components/WhyShopSection';
-import { ProductDetailPage } from './components/ProductDetailPage';
-import { ReturnPolicyPage } from './components/ReturnPolicyPage';
-import { ContactPage } from './components/ContactPage';
-import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
-import { AboutPage } from './components/AboutPage';
-import { BlogListPage } from './components/BlogListPage';
-import { BlogDetailPage } from './components/BlogDetailPage';
 import { Footer } from './components/Footer';
 import { BlogPost, findBlogPostBySlug, resolvePrimaryBlogCoverUrl } from './data/blogPosts';
 import { useBlogPosts } from './hooks/useBlogPosts';
+
+const ProductDetailPage = lazy(() =>
+  import('./components/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })),
+);
+const ReturnPolicyPage = lazy(() =>
+  import('./components/ReturnPolicyPage').then((m) => ({ default: m.ReturnPolicyPage })),
+);
+const ContactPage = lazy(() =>
+  import('./components/ContactPage').then((m) => ({ default: m.ContactPage })),
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./components/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })),
+);
+const AboutPage = lazy(() =>
+  import('./components/AboutPage').then((m) => ({ default: m.AboutPage })),
+);
+const BlogListPage = lazy(() =>
+  import('./components/BlogListPage').then((m) => ({ default: m.BlogListPage })),
+);
+const BlogDetailPage = lazy(() =>
+  import('./components/BlogDetailPage').then((m) => ({ default: m.BlogDetailPage })),
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="bg-[#F8F8FA] min-h-[60vh] py-12 px-4">
+      <div className="max-w-[1200px] mx-auto flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-6 h-6 text-[#C63012] animate-spin" aria-hidden="true" />
+        <p className="text-sm font-medium text-zinc-700">Đang tải trang...</p>
+      </div>
+    </div>
+  );
+}
 
 const CANONICAL_ORIGIN = 'https://www.haobabanh.com';
 const DEFAULT_TITLE = 'Hào Ba Bánh Shop – Deal Hot Chính Hãng Mỗi Ngày';
@@ -194,7 +220,7 @@ function CategoryRouteView({
         </p>
         <Link
           to="/"
-          className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors"
+          className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl transition-colors"
         >
           Quay lại trang chủ
         </Link>
@@ -207,14 +233,14 @@ function CategoryRouteView({
   return (
     <>
       <div className="bg-white border-b border-zinc-200/80">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 overflow-x-auto">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-600 overflow-x-auto">
           <Link
             to="/"
-            className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
+            className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
           >
             Trang chủ
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">
             {matchedCategory?.name || 'Danh mục sản phẩm'}
           </span>
@@ -287,7 +313,7 @@ function ProductRouteView({
             aria-live="polite"
             className="mb-8 flex items-center justify-center gap-3 rounded-2xl bg-white border border-zinc-200/85 px-6 py-5 text-zinc-700 shadow-xs"
           >
-            <Loader2 className="w-5 h-5 text-[#EE4D2D] animate-spin shrink-0" aria-hidden="true" />
+            <Loader2 className="w-5 h-5 text-[#C63012] animate-spin shrink-0" aria-hidden="true" />
             <span className="font-display text-base sm:text-lg font-semibold text-zinc-900">
               Đang tải sản phẩm...
             </span>
@@ -316,7 +342,7 @@ function ProductRouteView({
           <button
             type="button"
             onClick={() => void onRefresh()}
-            className="inline-flex items-center justify-center px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center px-6 py-3 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
           >
             Thử tải lại
           </button>
@@ -343,7 +369,7 @@ function ProductRouteView({
         </p>
         <Link
           to="/"
-          className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors"
+          className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl transition-colors"
         >
           Quay lại trang chủ
         </Link>
@@ -385,7 +411,7 @@ function BlogDetailRouteView({
             aria-live="polite"
             className="mb-8 flex items-center justify-center gap-3 rounded-2xl bg-white border border-zinc-200/85 px-6 py-5 text-zinc-700 shadow-xs"
           >
-            <Loader2 className="w-5 h-5 text-[#EE4D2D] animate-spin shrink-0" aria-hidden="true" />
+            <Loader2 className="w-5 h-5 text-[#C63012] animate-spin shrink-0" aria-hidden="true" />
             <span className="font-display text-base sm:text-lg font-semibold text-zinc-900">
               Đang tải bài viết...
             </span>
@@ -413,7 +439,7 @@ function BlogDetailRouteView({
         </p>
         <Link
           to="/blog"
-          className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl transition-colors"
+          className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl transition-colors"
         >
           Xem mục Kinh nghiệm mua hàng
         </Link>
@@ -437,16 +463,18 @@ export default function App() {
     isLiveExternalSheet,
     refresh,
   } = useSheetCatalog();
-  const { posts: blogPosts, loading: blogLoading } = useBlogPosts();
+  const location = useLocation();
+  const cleanPathname = location.pathname.replace(/\/+$/, '') || '/';
+  const isBlogRoute = cleanPathname === BLOG_PATH || cleanPathname.startsWith(`${BLOG_PATH}/`);
+
+  const { posts: blogPosts, loading: blogLoading } = useBlogPosts(isBlogRoute);
 
   const [selectedBadge, setSelectedBadge] = useState<ProductBadge | 'all'>('all');
   const navigate = useNavigate();
-  const location = useLocation();
 
   const productMatch = useMatch('/san-pham/:slug');
   const categoryMatch = useMatch('/danh-muc/:slug');
   const blogMatch = useMatch('/blog/:slug');
-  const cleanPathname = location.pathname.replace(/\/+$/, '') || '/';
 
   const activeProduct = useMemo(
     () => findProductBySlug(products, productMatch?.params.slug),
@@ -1098,18 +1126,39 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-white text-zinc-900">
       <Navbar onNavigateHome={handleNavigateHome} />
       <main className="flex-1">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <>
-                <HeroSection products={products} loading={loading} />
-                <CatalogSection
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <>
+                  <HeroSection products={products} loading={loading} />
+                  <CatalogSection
+                    products={products}
+                    categories={categories}
+                    selectedCategory="all"
+                    selectedBadge={selectedBadge}
+                    hideBuyButton
+                    loading={loading}
+                    refreshing={refreshing}
+                    error={error}
+                    isLiveExternalSheet={isLiveExternalSheet}
+                    isFallback={isFallback}
+                    onSelectCategory={handleSelectCategory}
+                    onSelectBadge={setSelectedBadge}
+                    onRefresh={refresh}
+                  />
+                  <WhyShopSection />
+                </>
+              }
+            />
+            <Route
+              path="/danh-muc/:slug"
+              element={
+                <CategoryRouteView
                   products={products}
                   categories={categories}
-                  selectedCategory="all"
                   selectedBadge={selectedBadge}
-                  hideBuyButton
                   loading={loading}
                   refreshing={refreshing}
                   error={error}
@@ -1119,97 +1168,78 @@ export default function App() {
                   onSelectBadge={setSelectedBadge}
                   onRefresh={refresh}
                 />
-                <WhyShopSection />
-              </>
-            }
-          />
-          <Route
-            path="/danh-muc/:slug"
-            element={
-              <CategoryRouteView
-                products={products}
-                categories={categories}
-                selectedBadge={selectedBadge}
-                loading={loading}
-                refreshing={refreshing}
-                error={error}
-                isLiveExternalSheet={isLiveExternalSheet}
-                isFallback={isFallback}
-                onSelectCategory={handleSelectCategory}
-                onSelectBadge={setSelectedBadge}
-                onRefresh={refresh}
-              />
-            }
-          />
-          <Route
-            path="/san-pham/:slug"
-            element={
-              <ProductRouteView
-                products={products}
-                loading={loading}
-                refreshing={refreshing}
-                error={error}
-                onRefresh={refresh}
-              />
-            }
-          />
-          <Route
-            path={BLOG_PATH}
-            element={
-              <BlogListPage
-                posts={blogPosts}
-                categories={categories}
-                loading={blogLoading}
-              />
-            }
-          />
-          <Route
-            path="/blog/:slug"
-            element={
-              <BlogDetailRouteView
-                posts={blogPosts}
-                blogLoading={blogLoading}
-                products={products}
-                loading={loading}
-              />
-            }
-          />
-          <Route
-            path={RETURN_POLICY_PATH}
-            element={<ReturnPolicyPage onNavigateHome={handleNavigateHome} />}
-          />
-          <Route
-            path={CONTACT_PATH}
-            element={
-              <ContactPage
-                onNavigateHome={handleNavigateHome}
-                onOpenReturnPolicy={handleOpenReturnPolicy}
-              />
-            }
-          />
-          <Route
-            path={PRIVACY_PATH}
-            element={
-              <PrivacyPolicyPage
-                onNavigateHome={handleNavigateHome}
-                onOpenContact={handleOpenContact}
-                onOpenReturnPolicy={handleOpenReturnPolicy}
-              />
-            }
-          />
-          <Route
-            path={ABOUT_PATH}
-            element={
-              <AboutPage
-                onNavigateHome={handleNavigateHome}
-                onOpenContact={handleOpenContact}
-                onOpenReturnPolicy={handleOpenReturnPolicy}
-                onOpenPrivacyPolicy={handleOpenPrivacyPolicy}
-              />
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+              }
+            />
+            <Route
+              path="/san-pham/:slug"
+              element={
+                <ProductRouteView
+                  products={products}
+                  loading={loading}
+                  refreshing={refreshing}
+                  error={error}
+                  onRefresh={refresh}
+                />
+              }
+            />
+            <Route
+              path={BLOG_PATH}
+              element={
+                <BlogListPage
+                  posts={blogPosts}
+                  categories={categories}
+                  loading={blogLoading}
+                />
+              }
+            />
+            <Route
+              path="/blog/:slug"
+              element={
+                <BlogDetailRouteView
+                  posts={blogPosts}
+                  blogLoading={blogLoading}
+                  products={products}
+                  loading={loading}
+                />
+              }
+            />
+            <Route
+              path={RETURN_POLICY_PATH}
+              element={<ReturnPolicyPage onNavigateHome={handleNavigateHome} />}
+            />
+            <Route
+              path={CONTACT_PATH}
+              element={
+                <ContactPage
+                  onNavigateHome={handleNavigateHome}
+                  onOpenReturnPolicy={handleOpenReturnPolicy}
+                />
+              }
+            />
+            <Route
+              path={PRIVACY_PATH}
+              element={
+                <PrivacyPolicyPage
+                  onNavigateHome={handleNavigateHome}
+                  onOpenContact={handleOpenContact}
+                  onOpenReturnPolicy={handleOpenReturnPolicy}
+                />
+              }
+            />
+            <Route
+              path={ABOUT_PATH}
+              element={
+                <AboutPage
+                  onNavigateHome={handleNavigateHome}
+                  onOpenContact={handleOpenContact}
+                  onOpenReturnPolicy={handleOpenReturnPolicy}
+                  onOpenPrivacyPolicy={handleOpenPrivacyPolicy}
+                />
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer categories={categories} onNavigateHome={handleNavigateHome} />
     </div>

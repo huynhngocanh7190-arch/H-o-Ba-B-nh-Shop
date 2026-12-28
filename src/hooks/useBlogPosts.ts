@@ -62,9 +62,9 @@ export interface UseBlogPostsResult {
   refresh: () => Promise<void>;
 }
 
-export function useBlogPosts(): UseBlogPostsResult {
+export function useBlogPosts(enabled = true): UseBlogPostsResult {
   const [posts, setPosts] = useState<BlogPost[]>(BLOG_POSTS);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(enabled);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const lastFetchTimeRef = useRef<number>(0);
 
@@ -139,13 +139,19 @@ export function useBlogPosts(): UseBlogPostsResult {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
+    if (lastFetchTimeRef.current > 0 && Date.now() - lastFetchTimeRef.current < 300_000) {
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     void loadPosts(false, controller.signal);
     return () => controller.abort();
-  }, [loadPosts]);
+  }, [enabled, loadPosts]);
 
   // Tự động đồng bộ lại khi người dùng quay lại tab trình duyệt (giãn cách tối thiểu 30 giây)
   useEffect(() => {
+    if (!enabled) return;
     const handleVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible' && Date.now() - lastFetchTimeRef.current > 30_000) {
         void loadPosts(true);
@@ -157,7 +163,7 @@ export function useBlogPosts(): UseBlogPostsResult {
       window.removeEventListener('focus', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
-  }, [loadPosts]);
+  }, [enabled, loadPosts]);
 
   const refresh = useCallback(async () => {
     await loadPosts(true);

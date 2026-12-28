@@ -65,7 +65,7 @@ interface ProductDetailPageProps {
 }
 
 const BADGE_STYLES: Record<ProductBadge, string> = {
-  'Deal hot': 'bg-[#EE4D2D] text-white',
+  'Deal hot': 'bg-[#C93818] text-white',
   'Bán chạy': 'bg-zinc-900 text-white',
   'Giảm sâu': 'bg-[#B91C1C] text-white',
 };
@@ -233,18 +233,18 @@ export function ProductDetailPage({
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 overflow-x-auto">
           <Link
             to="/"
-            className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
+            className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
           >
             Trang chủ
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
           <Link
             to={`/danh-muc/${product.categorySlug}`}
-            className="hover:text-[#EE4D2D] transition-colors whitespace-nowrap shrink-0"
+            className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0"
           >
             {product.categoryName}
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">{displayName}</span>
         </div>
       </div>
@@ -253,7 +253,7 @@ export function ProductDetailPage({
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
         <Link
           to={`/danh-muc/${product.categorySlug}`}
-          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#EE4D2D] transition-colors whitespace-nowrap"
+          className="mb-5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 hover:text-[#C63012] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Quay lại danh sách sản phẩm</span>
@@ -266,7 +266,7 @@ export function ProductDetailPage({
             <div className="group relative aspect-square w-full bg-white rounded-2xl border border-zinc-200/85 overflow-hidden">
               {galleryImages.length === 0 ? (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
-                  <ShoppingBag className="w-12 h-12 text-zinc-400" aria-hidden="true" />
+                  <ShoppingBag className="w-12 h-12 text-zinc-500" aria-hidden="true" />
                   <span className="text-sm sm:text-base font-medium text-zinc-600 max-w-sm">
                     {displayName}
                   </span>
@@ -287,7 +287,7 @@ export function ProductDetailPage({
                       >
                         {slideFailed ? (
                           <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
-                            <ShoppingBag className="w-12 h-12 text-zinc-400" aria-hidden="true" />
+                            <ShoppingBag className="w-12 h-12 text-zinc-500" aria-hidden="true" />
                             <span className="text-sm sm:text-base font-medium text-zinc-600 max-w-sm">
                               {displayName}
                             </span>
@@ -305,7 +305,11 @@ export function ProductDetailPage({
                             <img
                               src={imgUrl}
                               alt={`${displayName} - Hình ${idx + 1}`}
+                              width={600}
+                              height={600}
                               loading={idx === 0 ? 'eager' : 'lazy'}
+                              decoding="async"
+                              fetchPriority={idx === 0 ? 'high' : undefined}
                               draggable={false}
                               referrerPolicy="no-referrer"
                               onError={() =>
@@ -381,7 +385,7 @@ export function ProductDetailPage({
                       aria-current={isActive ? 'true' : undefined}
                       onClick={() => scrollToImage(idx)}
                       className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
-                        isActive ? 'w-6 bg-[#EE4D2D]' : 'w-2 bg-zinc-300 hover:bg-zinc-400'
+                        isActive ? 'w-6 bg-[#C93818]' : 'w-2 bg-zinc-300 hover:bg-zinc-400'
                       }`}
                     />
                   );
@@ -409,19 +413,22 @@ export function ProductDetailPage({
                       onClick={() => scrollToImage(idx, 'auto')}
                       className={`relative aspect-square rounded-xl bg-white overflow-hidden border transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D] cursor-pointer ${
                         isActive
-                          ? 'border-[#EE4D2D] ring-2 ring-[#EE4D2D]/25'
+                          ? 'border-[#C93818] ring-2 ring-[#EE4D2D]/25'
                           : 'border-zinc-200/85 hover:border-zinc-400 opacity-85 hover:opacity-100'
                       }`}
                     >
                       {thumbFailed ? (
-                        <div className="w-full h-full flex items-center justify-center bg-zinc-100 text-zinc-400">
+                        <div className="w-full h-full flex items-center justify-center bg-zinc-100 text-zinc-500">
                           <ShoppingBag className="w-5 h-5" aria-hidden="true" />
                         </div>
                       ) : (
                         <img
                           src={imgUrl}
                           alt={`${displayName} - Ảnh nhỏ ${idx + 1}`}
+                          width={100}
+                          height={100}
                           loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           onError={() =>
                             setFailedIndices((prev) => ({ ...prev, [idx]: true }))
@@ -451,16 +458,16 @@ export function ProductDetailPage({
             {/* Price & Sold Count Box */}
             <div className="mt-5 p-4 sm:p-5 rounded-xl bg-[#F8F8FA] border border-zinc-200/70 tabular-nums">
               <div className="flex flex-wrap items-baseline gap-3">
-                <span className="text-2xl sm:text-3xl font-bold text-[#EE4D2D] leading-tight">
+                <span className="text-2xl sm:text-3xl font-bold text-[#C63012] leading-tight">
                   {product.priceText}
                 </span>
                 {product.originalPrice && (
-                  <span className="text-sm sm:text-base text-zinc-400 line-through">
+                  <span className="text-sm sm:text-base text-zinc-500 line-through">
                     {formatVnd(product.originalPrice)}
                   </span>
                 )}
                 {discountPercent > 0 && (
-                  <span className="text-xs sm:text-sm font-semibold text-[#EE4D2D]">
+                  <span className="text-xs sm:text-sm font-semibold text-[#C63012]">
                     Giảm {discountPercent}%
                   </span>
                 )}
@@ -501,7 +508,7 @@ export function ProductDetailPage({
                   {titleHighlights.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <CheckCircle2
-                        className="w-4 h-4 text-[#EE4D2D] shrink-0 mt-0.5"
+                        className="w-4 h-4 text-[#C63012] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                       <span>{item}</span>
@@ -514,20 +521,20 @@ export function ProductDetailPage({
             {/* Trust Assurances */}
             <div className="mt-6 pt-5 border-t border-zinc-100 space-y-2.5 text-xs sm:text-sm text-zinc-600">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-[#C63012] shrink-0" aria-hidden="true" />
                 <span>Link Sản Phẩm Chính Hãng – Chuyển thẳng tới trang đặt hàng của nhà bán</span>
               </div>
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-[#C63012] shrink-0" aria-hidden="true" />
                 <span>Không tăng giá, áp dụng đầy đủ mã giảm giá &amp; miễn phí vận chuyển</span>
               </div>
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#EE4D2D] shrink-0" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-[#C63012] shrink-0" aria-hidden="true" />
                 <span>
                   Hỗ trợ trả hàng/hoàn tiền 15 ngày minh bạch{' '}
                   <Link
                     to="/chinh-sach-tra-hang-hoan-tien"
-                    className="font-semibold text-[#EE4D2D] hover:underline"
+                    className="font-semibold text-[#C63012] hover:underline"
                   >
                     (Xem chi tiết)
                   </Link>
@@ -550,7 +557,7 @@ export function ProductDetailPage({
                 target="_blank"
                 rel="nofollow sponsored noopener noreferrer"
                 onClick={(e) => handleBuyLinkClick(e, product.affiliateUrl, primaryBuyMeta)}
-                className="affiliate-cta flex-1 min-h-[50px] px-6 py-3.5 bg-[#EE4D2D] hover:bg-[#D73211] active:scale-[0.99] text-white font-semibold text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.5)] flex items-center justify-center gap-2 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
+                className="affiliate-cta flex-1 min-h-[50px] px-6 py-3.5 bg-[#C93818] hover:bg-[#A82D12] active:scale-[0.99] text-white font-semibold text-base rounded-xl shadow-[0_6px_20px_-6px_rgba(238,77,45,0.5)] flex items-center justify-center gap-2 transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
               >
                 <span>Mua trên Shopee</span>
                 <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -621,7 +628,7 @@ export function ProductDetailPage({
                         <div className="mt-0.5 text-xs text-zinc-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                           {offer.isRepresentative && (
                             <>
-                              <span className="font-semibold text-[#EE4D2D]">
+                              <span className="font-semibold text-[#C63012]">
                                 Lựa chọn nổi bật
                               </span>
                               <span aria-hidden="true">·</span>
@@ -631,11 +638,11 @@ export function ProductDetailPage({
                         </div>
                       </td>
                       <td className="px-4 py-3.5 align-middle tabular-nums">
-                        <div className="font-bold text-[#EE4D2D] text-base leading-tight">
+                        <div className="font-bold text-[#C63012] text-base leading-tight">
                           {offer.priceText}
                         </div>
                         {offer.originalPrice && (
-                          <div className="text-xs text-zinc-400 line-through">
+                          <div className="text-xs text-zinc-500 line-through">
                             {formatVnd(offer.originalPrice)}
                           </div>
                         )}
@@ -677,8 +684,8 @@ export function ProductDetailPage({
                               onClick={(e) => handleBuyLinkClick(e, offer.affiliateUrl, offerMeta)}
                               className={`affiliate-cta inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
                                 offer.isRepresentative
-                                  ? 'bg-[#EE4D2D] hover:bg-[#D73211] text-white'
-                                  : 'bg-white hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-[#EE4D2D]/70'
+                                  ? 'bg-[#C93818] hover:bg-[#A82D12] text-white'
+                                  : 'bg-white hover:bg-[#C93818] text-[#C63012] hover:text-white border border-[#C93818]/70'
                               }`}
                             >
                               <span>Xem sản phẩm</span>
@@ -707,7 +714,7 @@ export function ProductDetailPage({
                       {offer.differenceLabel}
                     </div>
                     {offer.isRepresentative && (
-                      <div className="mt-1 text-xs font-semibold text-[#EE4D2D]">
+                      <div className="mt-1 text-xs font-semibold text-[#C63012]">
                         Lựa chọn nổi bật
                       </div>
                     )}
@@ -717,11 +724,11 @@ export function ProductDetailPage({
                   <div className="pt-1 space-y-1 tabular-nums">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="text-base font-bold text-[#EE4D2D] leading-tight">
+                        <span className="text-base font-bold text-[#C63012] leading-tight">
                           {offer.priceText}
                         </span>
                         {offer.originalPrice && (
-                          <span className="ml-2 text-xs text-zinc-400 line-through">
+                          <span className="ml-2 text-xs text-zinc-500 line-through">
                             {formatVnd(offer.originalPrice)}
                           </span>
                         )}
@@ -765,8 +772,8 @@ export function ProductDetailPage({
                         onClick={(e) => handleBuyLinkClick(e, offer.affiliateUrl, offerMeta)}
                         className={`affiliate-cta w-full min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                           offer.isRepresentative
-                            ? 'bg-[#EE4D2D] hover:bg-[#D73211] text-white'
-                            : 'bg-white hover:bg-[#EE4D2D] text-[#EE4D2D] hover:text-white border border-[#EE4D2D]/70'
+                            ? 'bg-[#C93818] hover:bg-[#A82D12] text-white'
+                            : 'bg-white hover:bg-[#C93818] text-[#C63012] hover:text-white border border-[#C93818]/70'
                         }`}
                       >
                         <span>Xem sản phẩm</span>
@@ -907,7 +914,7 @@ export function ProductDetailPage({
             <div className="mt-6 pt-5 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3">
               <Link
                 to="/blog/kinh-nghiem-chon-mua-xe-dien-3-banh-cho-nguoi-gia"
-                className="text-sm font-semibold text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+                className="text-sm font-semibold text-zinc-700 hover:text-[#C63012] transition-colors"
               >
                 Xem thêm: Kinh nghiệm chọn mua xe điện 3 bánh cho người già →
               </Link>
@@ -924,7 +931,7 @@ export function ProductDetailPage({
                 target="_blank"
                 rel="nofollow sponsored noopener noreferrer"
                 onClick={(e) => handleBuyLinkClick(e, product.affiliateUrl, primaryBuyMeta)}
-                className="affiliate-cta px-4 py-2 rounded-lg bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                className="affiliate-cta px-4 py-2 rounded-lg bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <span>Mua trên Shopee</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -959,7 +966,7 @@ export function ProductDetailPage({
                   </p>
                   <p>
                     Sản phẩm hiện có mức giá tham khảo{' '}
-                    <strong className="font-semibold text-[#EE4D2D]">
+                    <strong className="font-semibold text-[#C63012]">
                       {product.priceText}
                     </strong>{' '}
                     ({product.soldCountLabel}). Khi bấm vào nút{' '}
@@ -989,7 +996,7 @@ export function ProductDetailPage({
                 <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-[#F8F8FA]">
                   <dt className="text-zinc-500 font-medium">Giá bán</dt>
                   <dd className="col-span-2 tabular-nums">
-                    <div className="text-[#EE4D2D] font-bold">{product.priceText}</div>
+                    <div className="text-[#C63012] font-bold">{product.priceText}</div>
                     {formatPriceReferenceNote(product.priceUpdatedAt) && (
                       <p className="mt-0.5 text-[11px] font-normal text-zinc-500 leading-snug">
                         {formatPriceReferenceNote(product.priceUpdatedAt)}
@@ -1017,7 +1024,7 @@ export function ProductDetailPage({
               </h2>
               <Link
                 to={`/danh-muc/${product.categorySlug}`}
-                className="text-xs sm:text-sm font-semibold text-[#EE4D2D] hover:underline whitespace-nowrap"
+                className="text-xs sm:text-sm font-semibold text-[#C63012] hover:underline whitespace-nowrap"
               >
                 Xem tất cả
               </Link>
@@ -1039,7 +1046,7 @@ export function ProductDetailPage({
       {/* Mobile Sticky Bottom Buy Bar */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-zinc-200 px-4 py-2.5 flex items-center justify-between gap-3">
         <div className="min-w-0 tabular-nums">
-          <p className="text-base font-bold text-[#EE4D2D] truncate leading-tight">
+          <p className="text-base font-bold text-[#C63012] truncate leading-tight">
             {product.priceText}
           </p>
           <p className="mt-0.5 text-[10px] text-zinc-500 truncate">
@@ -1059,7 +1066,7 @@ export function ProductDetailPage({
           target="_blank"
           rel="nofollow sponsored noopener noreferrer"
           onClick={(e) => handleBuyLinkClick(e, product.affiliateUrl, stickyBuyMeta)}
-          className="affiliate-cta min-h-[42px] px-5 py-2.5 bg-[#EE4D2D] hover:bg-[#D73211] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+          className="affiliate-cta min-h-[42px] px-5 py-2.5 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <span>Mua trên Shopee</span>
           <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1092,6 +1099,9 @@ export function ProductDetailPage({
             <img
               src={activeImageUrl}
               alt={`${displayName} - Phóng to ${activeImageIndex + 1}`}
+              width={800}
+              height={800}
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-full h-full object-contain p-4 select-none"
             />
@@ -1133,13 +1143,17 @@ export function ProductDetailPage({
                   aria-label={`Chọn ảnh ${idx + 1}`}
                   className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-white overflow-hidden border-2 shrink-0 transition-all cursor-pointer ${
                     idx === activeImageIndex
-                      ? 'border-[#EE4D2D] scale-105'
+                      ? 'border-[#C93818] scale-105'
                       : 'border-transparent opacity-60 hover:opacity-100'
                   }`}
                 >
                   <img
                     src={imgUrl}
                     alt={`${displayName} - ${idx + 1}`}
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-contain p-1"
                   />

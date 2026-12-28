@@ -30,7 +30,7 @@ export function Navbar({ onNavigateHome }: NavbarProps) {
           className="font-display text-lg font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EE4D2D] rounded-sm"
         >
           {SITE_CONFIG.brandPrefix}{' '}
-          <span className="text-[#EE4D2D]">{SITE_CONFIG.brandAccent}</span>
+          <span className="text-[#C63012]">{SITE_CONFIG.brandAccent}</span>
         </Link>
 
         {/* Zone 2: 5 concise single-line text nav links */}
@@ -62,7 +62,7 @@ export function Navbar({ onNavigateHome }: NavbarProps) {
           <Link
             to="/blog"
             className={`hover:text-zinc-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-              isBlogActive ? 'text-[#EE4D2D] font-semibold' : ''
+              isBlogActive ? 'text-[#C63012] font-semibold' : ''
             }`}
           >
             Kinh nghiệm
@@ -70,7 +70,7 @@ export function Navbar({ onNavigateHome }: NavbarProps) {
           <Link
             to="/lien-he"
             className={`hover:text-zinc-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-              isContactActive ? 'text-[#EE4D2D] font-semibold' : ''
+              isContactActive ? 'text-[#C63012] font-semibold' : ''
             }`}
           >
             Liên hệ
@@ -82,7 +82,7 @@ export function Navbar({ onNavigateHome }: NavbarProps) {
           <Link
             to="/blog"
             className={`md:hidden text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              isBlogActive ? 'text-[#EE4D2D]' : 'text-zinc-700 hover:text-[#EE4D2D]'
+              isBlogActive ? 'text-[#C63012]' : 'text-zinc-700 hover:text-[#C63012]'
             }`}
           >
             Kinh nghiệm
@@ -90,7 +90,7 @@ export function Navbar({ onNavigateHome }: NavbarProps) {
           <Link
             to="/"
             onClick={(e) => handleSectionClick(e, 'catalog')}
-            className="px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#EE4D2D] hover:bg-[#D73211] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D]"
+            className="px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#C93818] hover:bg-[#A82D12] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C93818]"
           >
             Xem deal hot
           </Link>

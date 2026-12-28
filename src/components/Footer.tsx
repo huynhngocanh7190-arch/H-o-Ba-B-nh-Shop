@@ -32,19 +32,19 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
               className="font-display text-lg font-bold tracking-tight text-zinc-900"
             >
               {SITE_CONFIG.brandPrefix}{' '}
-              <span className="text-[#EE4D2D]">{SITE_CONFIG.brandAccent}</span>
+              <span className="text-[#C63012]">{SITE_CONFIG.brandAccent}</span>
             </Link>
             <p className="mt-2.5 text-sm text-zinc-700 font-medium">
               {SITE_CONFIG.footerDisclaimer}
             </p>
-            <p className="mt-1 text-xs sm:text-sm text-zinc-500">
+            <p className="mt-1 text-xs sm:text-sm text-zinc-600">
               {SITE_CONFIG.footerPrivacyNote}
             </p>
           </div>
 
           {topCategories.length > 0 && (
             <div className="md:col-span-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
                 Ngành hàng
               </span>
               <div className="mt-3 flex flex-col gap-2">
@@ -62,12 +62,12 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
           )}
 
           <div className={topCategories.length > 0 ? 'md:col-span-4' : 'md:col-span-6'}>
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
               Liên hệ
             </span>
             <dl className="mt-3 space-y-2 text-sm text-zinc-600">
               <div className="flex flex-wrap gap-x-1.5">
-                <dt className="text-zinc-500 shrink-0">SĐT:</dt>
+                <dt className="text-zinc-600 shrink-0">SĐT:</dt>
                 <dd className="font-medium text-zinc-800 tabular-nums">
                   <a
                     href={CONTACT_INFO.phoneHref}
@@ -84,7 +84,7 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
                 </dd>
               </div>
               <div className="flex flex-wrap gap-x-1.5">
-                <dt className="text-zinc-500 shrink-0">Zalo:</dt>
+                <dt className="text-zinc-600 shrink-0">Zalo:</dt>
                 <dd className="font-medium text-zinc-800 tabular-nums">
                   <a
                     href={CONTACT_INFO.zaloHref}
@@ -96,31 +96,31 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
                         label: `Zalo ${CONTACT_INFO.zalo}`,
                       })
                     }
-                    className="hover:text-[#EE4D2D] transition-colors"
+                    className="hover:text-[#C63012] transition-colors"
                   >
                     {CONTACT_INFO.zalo}
                   </a>
                 </dd>
               </div>
               <div className="flex flex-wrap gap-x-1.5">
-                <dt className="text-zinc-500 shrink-0">Email:</dt>
+                <dt className="text-zinc-600 shrink-0">Email:</dt>
                 <dd className="font-medium text-zinc-800 break-all">
                   <a
                     href={CONTACT_INFO.emailHref}
-                    className="hover:text-[#EE4D2D] transition-colors"
+                    className="hover:text-[#C63012] transition-colors"
                   >
                     {CONTACT_INFO.email}
                   </a>
                 </dd>
               </div>
               <div className="flex flex-col gap-0.5">
-                <dt className="text-zinc-500">Địa chỉ:</dt>
+                <dt className="text-zinc-600">Địa chỉ:</dt>
                 <dd className="text-zinc-700 leading-relaxed">
                   <a
                     href={CONTACT_INFO.mapsHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#EE4D2D] transition-colors"
+                    className="hover:text-[#C63012] transition-colors"
                   >
                     {CONTACT_INFO.address}
                   </a>
@@ -130,7 +130,7 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
           </div>
 
           <div className="md:col-span-3 md:text-right">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
               Hỗ trợ &amp; Kết nối
             </span>
             <div className="mt-3 flex flex-col md:items-end gap-2">
@@ -182,7 +182,7 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-500">
+        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-600">
           <span>
             © {currentYear} {SITE_CONFIG.brandName}. Tất cả liên kết mua hàng chuyển trực tiếp tới gian hàng chính hãng.
           </span>
