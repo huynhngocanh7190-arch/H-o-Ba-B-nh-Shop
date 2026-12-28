@@ -1,4 +1,4 @@
-import { type TouchEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, type TouchEvent, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -19,11 +19,15 @@ import {
   formatPriceReferenceNote,
   formatVnd,
   getProductSlug,
+  getShopeeThumbnailUrl,
   sanitizeProductText,
 } from '../data/affiliateCatalog';
 import { getBuyLink, handleBuyLinkClick } from '../utils/tracking';
 import { ProductCard } from './ProductCard';
-import { BlogMarkdownContent } from './BlogMarkdownContent';
+
+const BlogMarkdownContent = lazy(() =>
+  import('./BlogMarkdownContent').then((m) => ({ default: m.BlogMarkdownContent })),
+);
 
 function formatProductMarkdown(raw: string): string {
   const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n');
@@ -92,6 +96,7 @@ export function ProductDetailPage({
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [failedIndices, setFailedIndices] = useState<Record<number, boolean>>({});
+  const [thumbUseOrig, setThumbUseOrig] = useState<Record<number, boolean>>({});
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const sliderRef = useRef<HTMLDivElement | null>(null);
@@ -141,6 +146,7 @@ export function ProductDetailPage({
   useEffect(() => {
     setActiveImageIndex(0);
     setFailedIndices({});
+    setThumbUseOrig({});
     setLightboxOpen(false);
     if (sliderRef.current) {
       sliderRef.current.scrollTo({ left: 0, behavior: 'auto' });
@@ -403,6 +409,9 @@ export function ProductDetailPage({
                 {galleryImages.map((imgUrl, idx) => {
                   const isActive = idx === activeImageIndex;
                   const thumbFailed = Boolean(failedIndices[idx]);
+                  const thumbUrl = imgUrl ? getShopeeThumbnailUrl(imgUrl) : '';
+                  const activeThumbSrc =
+                    !thumbUseOrig[idx] && thumbUrl ? thumbUrl : imgUrl;
                   return (
                     <button
                       key={`${product.id}-thumb-${idx}`}
@@ -411,9 +420,9 @@ export function ProductDetailPage({
                       aria-selected={isActive}
                       aria-label={`Xem hình ${idx + 1}`}
                       onClick={() => scrollToImage(idx, 'auto')}
-                      className={`relative aspect-square rounded-xl bg-white overflow-hidden border transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE4D2D] cursor-pointer ${
+                      className={`relative aspect-square rounded-xl bg-white overflow-hidden border transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C93818] cursor-pointer ${
                         isActive
-                          ? 'border-[#C93818] ring-2 ring-[#EE4D2D]/25'
+                          ? 'border-[#C93818] ring-2 ring-[#C93818]/25'
                           : 'border-zinc-200/85 hover:border-zinc-400 opacity-85 hover:opacity-100'
                       }`}
                     >
@@ -423,16 +432,20 @@ export function ProductDetailPage({
                         </div>
                       ) : (
                         <img
-                          src={imgUrl}
+                          src={activeThumbSrc}
                           alt={`${displayName} - Ảnh nhỏ ${idx + 1}`}
                           width={100}
                           height={100}
                           loading="lazy"
                           decoding="async"
                           referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedIndices((prev) => ({ ...prev, [idx]: true }))
-                          }
+                          onError={() => {
+                            if (!thumbUseOrig[idx] && thumbUrl && thumbUrl !== imgUrl) {
+                              setThumbUseOrig((prev) => ({ ...prev, [idx]: true }));
+                            } else {
+                              setFailedIndices((prev) => ({ ...prev, [idx]: true }));
+                            }
+                          }}
                           className="w-full h-full object-contain p-1.5"
                         />
                       )}
@@ -949,10 +962,20 @@ export function ProductDetailPage({
           <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-7 space-y-4 text-sm sm:text-base text-zinc-700 leading-relaxed">
               {displayDescription ? (
-                <BlogMarkdownContent
-                  markdown={formatProductMarkdown(displayDescription)}
-                  variant="product"
-                />
+                <Suspense
+                  fallback={
+                    <div className="space-y-3 animate-pulse" aria-busy="true">
+                      <div className="h-4 w-full bg-zinc-200 rounded" />
+                      <div className="h-4 w-11/12 bg-zinc-200 rounded" />
+                      <div className="h-4 w-3/4 bg-zinc-200 rounded" />
+                    </div>
+                  }
+                >
+                  <BlogMarkdownContent
+                    markdown={formatProductMarkdown(displayDescription)}
+                    variant="product"
+                  />
+                </Suspense>
               ) : (
                 <>
                   <p>

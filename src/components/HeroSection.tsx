@@ -6,6 +6,7 @@ import {
   SITE_CONFIG,
   formatPriceReferenceNote,
   getProductSlug,
+  getShopeeThumbnailUrl,
 } from '../data/affiliateCatalog';
 
 interface HeroSectionProps {
@@ -19,7 +20,9 @@ export function HeroSection({
   loading,
   onSelectProduct,
 }: HeroSectionProps) {
-  const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
+  const [imageStages, setImageStages] = useState<
+    Record<string, 'thumb' | 'orig' | 'failed'>
+  >({});
 
   const featuredProducts = useMemo(() => {
     if (products.length === 0) return [];
@@ -95,7 +98,10 @@ export function HeroSection({
     height: number,
     isLcp = false,
   ) => {
-    const failed = Boolean(imageErrors[item.id]) || !item.image;
+    const stage = imageStages[item.id] ?? 'thumb';
+    const thumbUrl = item.image ? getShopeeThumbnailUrl(item.image) : '';
+    const activeSrc = stage === 'thumb' && thumbUrl ? thumbUrl : item.image;
+    const failed = stage === 'failed' || !item.image;
     if (failed) {
       return (
         <div
@@ -107,7 +113,7 @@ export function HeroSection({
     }
     return (
       <img
-        src={item.image}
+        src={activeSrc}
         alt={item.name}
         width={width}
         height={height}
@@ -115,7 +121,15 @@ export function HeroSection({
         decoding="async"
         fetchPriority={isLcp ? 'high' : undefined}
         referrerPolicy="no-referrer"
-        onError={() => setImageErrors((prev) => ({ ...prev, [item.id]: true }))}
+        onError={() =>
+          setImageStages((prev) => {
+            const current = prev[item.id] ?? 'thumb';
+            if (current === 'thumb' && thumbUrl && thumbUrl !== item.image) {
+              return { ...prev, [item.id]: 'orig' };
+            }
+            return { ...prev, [item.id]: 'failed' };
+          })
+        }
         className={`${sizesClass} object-contain bg-white p-1`}
       />
     );
@@ -226,7 +240,7 @@ export function HeroSection({
                       onClick={() => onSelectProduct?.(primaryDeal)}
                       className="block relative aspect-square max-h-[250px] mx-auto w-full rounded-xl overflow-hidden bg-white border border-zinc-100"
                     >
-                      {renderThumb(primaryDeal, 'w-full h-full', 400, 400, true)}
+                      {renderThumb(primaryDeal, 'w-full h-full', 320, 320, true)}
                     </Link>
                   </div>
 

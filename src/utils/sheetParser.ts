@@ -697,6 +697,43 @@ export function normalizeProductImageUrl(rawImage: string): string {
   }
 }
 
+/**
+ * Chuyển URL ảnh CDN Shopee (cf.shopee.vn/file/... hoặc *.susercontent.com/file/...)
+ * sang bản thumbnail gọn nhẹ (_tn, ~320x320px, ~30–40KB thay vì ảnh gốc 300–400KB+).
+ * Lưu ý: CDN Shopee trả 404 nếu nối thành ".jpg_tn", nên phải bỏ đuôi ảnh trước khi thêm "_tn".
+ */
+export function getShopeeThumbnailUrl(rawImage: string): string {
+  const trimmed = String(rawImage || '').trim();
+  if (!trimmed || !trimmed.startsWith('http')) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    const isShopeeCdn =
+      host === 'cf.shopee.vn' ||
+      host === 'down-vn.img.susercontent.com' ||
+      host.endsWith('.susercontent.com');
+
+    if (!isShopeeCdn || !parsed.pathname.startsWith('/file/')) {
+      return trimmed;
+    }
+
+    parsed.protocol = 'https:';
+    const cleanPath = parsed.pathname.replace(/\.(?:jpe?g|png|webp|gif|bmp|tiff)$/i, '');
+    if (cleanPath.endsWith('_tn')) {
+      parsed.pathname = cleanPath;
+      return parsed.toString();
+    }
+
+    parsed.pathname = `${cleanPath}_tn`;
+    return parsed.toString();
+  } catch {
+    return trimmed;
+  }
+}
+
 function extractShopeeIdsFromUrl(rawUrl: string): { shopId?: string; itemId?: string } {
   const trimmed = String(rawUrl || '').trim();
   if (!trimmed) return {};

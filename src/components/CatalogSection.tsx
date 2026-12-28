@@ -504,7 +504,7 @@ export function CatalogSection({
                   id="catalog-sort"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="min-h-[42px] px-3.5 py-2 text-xs sm:text-sm bg-[#F8F8FA] border border-zinc-200/90 rounded-xl text-zinc-800 font-medium focus:bg-white focus:border-[#EE4D2D] focus:outline-none transition-colors"
+                  className="min-h-[42px] px-3.5 py-2 text-xs sm:text-sm bg-[#F8F8FA] border border-zinc-200/90 rounded-xl text-zinc-800 font-medium focus:bg-white focus:border-[#C93818] focus:outline-none transition-colors"
                 >
                   <option value="default">Sắp xếp: Đề xuất nổi bật</option>
                   <option value="newest">Mới thêm gần đây</option>

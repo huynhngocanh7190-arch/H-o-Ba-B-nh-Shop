@@ -1,4 +1,4 @@
-import { Fragment, ReactNode, useMemo, useState } from 'react';
+import { Fragment, ReactNode, Suspense, lazy, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -16,11 +16,15 @@ import {
   formatPriceReferenceNote,
   formatVnd,
   getProductSlug,
+  getShopeeThumbnailUrl,
   sanitizeProductText,
 } from '../data/affiliateCatalog';
 import { getBuyLink, handleBuyLinkClick } from '../utils/tracking';
 import { ProductCard } from './ProductCard';
-import { BlogMarkdownContent } from './BlogMarkdownContent';
+
+const BlogMarkdownContent = lazy(() =>
+  import('./BlogMarkdownContent').then((m) => ({ default: m.BlogMarkdownContent })),
+);
 
 interface BlogDetailPageProps {
   post: BlogPost;
@@ -76,7 +80,9 @@ export function BlogDetailPage({
   loadingProducts,
 }: BlogDetailPageProps) {
   const [failedCoverUrls, setFailedCoverUrls] = useState<Record<string, boolean>>({});
-  const [failedProductIds, setFailedProductIds] = useState<Record<string, boolean>>({});
+  const [embeddedImgStages, setEmbeddedImgStages] = useState<
+    Record<string, 'thumb' | 'orig' | 'failed'>
+  >({});
 
   const coverCandidates = useMemo(() => resolveBlogCoverCandidates(post), [post]);
 
@@ -249,12 +255,22 @@ export function BlogDetailPage({
               <div className="mt-7 space-y-5 text-zinc-700 leading-relaxed">
                 {post.rawMarkdown ? (
                   <>
-                    <BlogMarkdownContent
-                      markdown={post.rawMarkdown}
-                      headings={headings}
-                      postSlug={post.slug}
-                      postCategory={post.category}
-                    />
+                    <Suspense
+                      fallback={
+                        <div className="space-y-3 animate-pulse" aria-busy="true">
+                          <div className="h-4 w-full bg-zinc-200 rounded" />
+                          <div className="h-4 w-11/12 bg-zinc-200 rounded" />
+                          <div className="h-4 w-4/5 bg-zinc-200 rounded" />
+                        </div>
+                      }
+                    >
+                      <BlogMarkdownContent
+                        markdown={post.rawMarkdown}
+                        headings={headings}
+                        postSlug={post.slug}
+                        postCategory={post.category}
+                      />
+                    </Suspense>
                     {post.blocks
                       .filter(
                         (
@@ -289,7 +305,11 @@ export function BlogDetailPage({
 
                         if (!embedded) return null;
 
-                        const imgFailed = Boolean(failedProductIds[embedded.id]) || !embedded.image;
+                        const imgStage = embeddedImgStages[embedded.id] ?? 'thumb';
+                        const thumbUrl = embedded.image ? getShopeeThumbnailUrl(embedded.image) : '';
+                        const activeSrc =
+                          imgStage === 'thumb' && thumbUrl ? thumbUrl : embedded.image;
+                        const imgFailed = imgStage === 'failed' || !embedded.image;
 
                         return (
                           <div
@@ -306,7 +326,7 @@ export function BlogDetailPage({
                                   <ShoppingBag className="w-7 h-7 text-zinc-500" aria-hidden="true" />
                                 ) : (
                                   <img
-                                    src={embedded.image}
+                                    src={activeSrc}
                                     alt={embedded.name}
                                     width={112}
                                     height={112}
@@ -314,10 +334,17 @@ export function BlogDetailPage({
                                     decoding="async"
                                     referrerPolicy="no-referrer"
                                     onError={() =>
-                                      setFailedProductIds((prev) => ({
-                                        ...prev,
-                                        [embedded.id]: true,
-                                      }))
+                                      setEmbeddedImgStages((prev) => {
+                                        const current = prev[embedded.id] ?? 'thumb';
+                                        if (
+                                          current === 'thumb' &&
+                                          thumbUrl &&
+                                          thumbUrl !== embedded.image
+                                        ) {
+                                          return { ...prev, [embedded.id]: 'orig' };
+                                        }
+                                        return { ...prev, [embedded.id]: 'failed' };
+                                      })
                                     }
                                     className="w-full h-full object-contain p-1.5"
                                   />
@@ -603,7 +630,11 @@ export function BlogDetailPage({
 
                     if (!embedded) return null;
 
-                    const imgFailed = Boolean(failedProductIds[embedded.id]) || !embedded.image;
+                    const imgStage = embeddedImgStages[embedded.id] ?? 'thumb';
+                    const thumbUrl = embedded.image ? getShopeeThumbnailUrl(embedded.image) : '';
+                    const activeSrc =
+                      imgStage === 'thumb' && thumbUrl ? thumbUrl : embedded.image;
+                    const imgFailed = imgStage === 'failed' || !embedded.image;
 
                     return (
                       <div
@@ -620,7 +651,7 @@ export function BlogDetailPage({
                               <ShoppingBag className="w-7 h-7 text-zinc-500" aria-hidden="true" />
                             ) : (
                               <img
-                                src={embedded.image}
+                                src={activeSrc}
                                 alt={embedded.name}
                                 width={112}
                                 height={112}
@@ -628,10 +659,17 @@ export function BlogDetailPage({
                                 decoding="async"
                                 referrerPolicy="no-referrer"
                                 onError={() =>
-                                  setFailedProductIds((prev) => ({
-                                    ...prev,
-                                    [embedded.id]: true,
-                                  }))
+                                  setEmbeddedImgStages((prev) => {
+                                    const current = prev[embedded.id] ?? 'thumb';
+                                    if (
+                                      current === 'thumb' &&
+                                      thumbUrl &&
+                                      thumbUrl !== embedded.image
+                                    ) {
+                                      return { ...prev, [embedded.id]: 'orig' };
+                                    }
+                                    return { ...prev, [embedded.id]: 'failed' };
+                                  })
                                 }
                                 className="w-full h-full object-contain p-1.5"
                               />

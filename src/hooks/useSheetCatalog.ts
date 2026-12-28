@@ -17,6 +17,69 @@ const STORAGE_KEY = 'haobabanh_custom_sheet_url';
 const CATALOG_CACHE_KEY = 'haobabanh_catalog_cache_v2';
 const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000; // 15 phút
 
+function runWhenIdle<T>(task: () => T, signal?: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+
+    let cancelled = false;
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+
+    const cleanup = () => {
+      if (signal) {
+        signal.removeEventListener('abort', handleAbort);
+      }
+    };
+
+    const handleAbort = () => {
+      cancelled = true;
+      const win = window as Window & {
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+      cleanup();
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+
+    const execute = () => {
+      if (cancelled) return;
+      cleanup();
+      try {
+        resolve(task());
+      } catch (err) {
+        reject(err);
+      }
+    };
+
+    if (signal) {
+      signal.addEventListener('abort', handleAbort, { once: true });
+    }
+
+    if (typeof window === 'undefined') {
+      execute();
+      return;
+    }
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, options?: { timeout?: number }) => number;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(execute, { timeout: 200 });
+    } else {
+      timeoutId = window.setTimeout(execute, 0);
+    }
+  });
+}
+
 interface CachedCatalogPayload {
   sheetUrl: string;
   timestamp: number;
@@ -277,7 +340,10 @@ export function useSheetCatalog(): UseSheetCatalogResult {
 
       try {
         const { text: proxyCsv, fetchedUrl } = await fetchCsvText(proxyUrl, signal, forceFresh);
-        const { products: parsed, diagnostics } = parseSheetCsvWithDiagnostics(proxyCsv);
+        const { products: parsed, diagnostics } = await runWhenIdle(
+          () => parseSheetCsvWithDiagnostics(proxyCsv),
+          signal,
+        );
         if (parsed.length > 0) {
           setHasServerSheet(true);
           recordCatalogDiagnostics('api_sheet_proxy', fetchedUrl, diagnostics);
@@ -303,7 +369,10 @@ export function useSheetCatalog(): UseSheetCatalogResult {
       for (const candidate of candidates) {
         try {
           const { text: csvText, fetchedUrl } = await fetchCsvText(candidate, signal, forceFresh);
-          const { products: parsed, diagnostics } = parseSheetCsvWithDiagnostics(csvText);
+          const { products: parsed, diagnostics } = await runWhenIdle(
+            () => parseSheetCsvWithDiagnostics(csvText),
+            signal,
+          );
           if (parsed.length > 0) {
             recordCatalogDiagnostics('google_sheets_direct', fetchedUrl, diagnostics);
             return parsed;
@@ -342,7 +411,10 @@ export function useSheetCatalog(): UseSheetCatalogResult {
 
         // Không cấu hình Google Sheets trực tuyến -> tải file CSV đính kèm sẵn
         const { text: localCsv, fetchedUrl } = await fetchCsvText(FALLBACK_LOCAL_CSV_URL, signal);
-        const { products: localParsed, diagnostics } = parseSheetCsvWithDiagnostics(localCsv);
+        const { products: localParsed, diagnostics } = await runWhenIdle(
+          () => parseSheetCsvWithDiagnostics(localCsv),
+          signal,
+        );
         recordCatalogDiagnostics('local_csv', fetchedUrl, diagnostics);
         setProducts(localParsed);
         setIsFallback(false);
@@ -364,8 +436,10 @@ export function useSheetCatalog(): UseSheetCatalogResult {
             FALLBACK_LOCAL_CSV_URL,
             signal,
           );
-          const { products: fallbackParsed, diagnostics } =
-            parseSheetCsvWithDiagnostics(fallbackText);
+          const { products: fallbackParsed, diagnostics } = await runWhenIdle(
+            () => parseSheetCsvWithDiagnostics(fallbackText),
+            signal,
+          );
           recordCatalogDiagnostics('fallback_local_csv', fetchedUrl, diagnostics);
           setProducts(fallbackParsed);
           setIsFallback(true);

@@ -8,6 +8,7 @@ import {
   formatPriceReferenceNote,
   formatVnd,
   getProductSlug,
+  getShopeeThumbnailUrl,
   sanitizeProductText,
 } from '../data/affiliateCatalog';
 import { getBuyLink, handleBuyLinkClick } from '../utils/tracking';
@@ -29,7 +30,11 @@ export function ProductCard({
   onSelectProduct,
   hideBuyButton = false,
 }: ProductCardProps) {
-  const [imgFailed, setImgFailed] = useState(false);
+  const [imgStage, setImgStage] = useState<'thumb' | 'orig' | 'failed'>('thumb');
+  const thumbUrl = product.image ? getShopeeThumbnailUrl(product.image) : '';
+  const activeImgSrc =
+    imgStage === 'thumb' && thumbUrl ? thumbUrl : product.image;
+  const imgFailed = imgStage === 'failed' || !product.image;
   const discountPercent = calcDiscountPercent(product.originalPrice, product.salePrice);
   const productSlug = getProductSlug(product);
   const detailHref = `/san-pham/${productSlug}`;
@@ -57,7 +62,7 @@ export function ProductCard({
         aria-label={`Xem chi tiết sản phẩm ${displayName}`}
         className="relative aspect-square w-full bg-white border-b border-zinc-100 overflow-hidden block"
       >
-        {imgFailed || !product.image ? (
+        {imgFailed ? (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
             <ShoppingBag className="w-8 h-8 text-zinc-500" aria-hidden="true" />
             <span className="text-xs sm:text-sm font-medium text-zinc-600 line-clamp-2">
@@ -66,14 +71,20 @@ export function ProductCard({
           </div>
         ) : (
           <img
-            src={product.image}
+            src={activeImgSrc}
             alt={displayName}
-            width={400}
-            height={400}
+            width={320}
+            height={320}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
+            onError={() => {
+              if (imgStage === 'thumb' && thumbUrl && thumbUrl !== product.image) {
+                setImgStage('orig');
+              } else {
+                setImgStage('failed');
+              }
+            }}
             className="w-full h-full object-contain p-1.5 transition-transform duration-200 group-hover:scale-[1.02]"
           />
         )}

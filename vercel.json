@@ -104,11 +104,24 @@
       "destination": "/api/page?page=gioi-thieu"
     },
     {
-      "source": "/((?!api/|assets/|src/assets/|favicon\\.svg|robots\\.txt|llms\\.txt|sitemap\\.xml|merchant-feed\\.xml|_redirects).*)",
+      "source": "/((?!api/|assets/|src/assets/|\\.well-known/|favicon\\.svg|robots\\.txt|llms\\.txt|sitemap\\.xml|merchant-feed\\.xml|_redirects).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/.well-known/agent-resources.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
+      ]
+    },
     {
       "source": "/llms.txt",
       "headers": [

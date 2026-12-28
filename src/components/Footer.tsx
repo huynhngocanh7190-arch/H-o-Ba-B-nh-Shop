@@ -52,7 +52,7 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
                   <Link
                     key={cat.slug}
                     to={`/danh-muc/${cat.slug}`}
-                    className="text-left text-sm text-zinc-600 hover:text-[#EE4D2D] transition-colors truncate"
+                    className="text-left text-sm text-zinc-600 hover:text-[#C63012] transition-colors truncate"
                   >
                     {cat.name}
                   </Link>
@@ -77,7 +77,7 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
                         label: `Gọi ${CONTACT_INFO.phone}`,
                       })
                     }
-                    className="hover:text-[#EE4D2D] transition-colors"
+                    className="hover:text-[#C63012] transition-colors"
                   >
                     {CONTACT_INFO.phone}
                   </a>
@@ -136,31 +136,31 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
             <div className="mt-3 flex flex-col md:items-end gap-2">
               <Link
                 to="/blog"
-                className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+                className="text-sm font-medium text-zinc-700 hover:text-[#C63012] transition-colors"
               >
                 Kinh nghiệm mua hàng
               </Link>
               <Link
                 to="/gioi-thieu"
-                className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+                className="text-sm font-medium text-zinc-700 hover:text-[#C63012] transition-colors"
               >
                 Giới thiệu Shop
               </Link>
               <Link
                 to="/lien-he"
-                className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+                className="text-sm font-medium text-zinc-700 hover:text-[#C63012] transition-colors"
               >
                 Trang liên hệ
               </Link>
               <Link
                 to="/chinh-sach-tra-hang-hoan-tien"
-                className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+                className="text-sm font-medium text-zinc-700 hover:text-[#C63012] transition-colors"
               >
                 Chính sách trả hàng &amp; hoàn tiền
               </Link>
               <Link
                 to="/chinh-sach-bao-mat"
-                className="text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors"
+                className="text-sm font-medium text-zinc-700 hover:text-[#C63012] transition-colors"
               >
                 Chính sách bảo mật
               </Link>
@@ -171,7 +171,7 @@ export function Footer({ categories, onNavigateHome }: FooterProps) {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm font-medium text-zinc-700 hover:text-[#EE4D2D] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-zinc-700 hover:text-[#C63012] transition-colors whitespace-nowrap"
                   >
                     <span>{social.label}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

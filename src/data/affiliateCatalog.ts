@@ -33,6 +33,7 @@ export {
   formatPriceReferenceNote,
   formatVnd,
   getProductSlug,
+  getShopeeThumbnailUrl,
   normalizeSlugParam,
   parsePriceField,
   parseSheetCsv,

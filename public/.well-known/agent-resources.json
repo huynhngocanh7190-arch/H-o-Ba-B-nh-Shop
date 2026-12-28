@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "name": "Hào Ba Bánh Shop",
+  "description": "Kênh tổng hợp sản phẩm chính hãng giá ưu đãi mỗi ngày tại Việt Nam: xe điện 3 bánh, xe đạp trợ lực gấp gọn, phụ kiện an toàn, điện tử công nghệ và thiết bị gia dụng.",
+  "url": "https://www.haobabanh.com/",
+  "language": "vi",
+  "resources": [
+    {
+      "name": "llms.txt",
+      "type": "llms-txt",
+      "url": "https://www.haobabanh.com/llms.txt",
+      "media_type": "text/plain",
+      "description": "Tóm tắt cấu trúc website, danh mục sản phẩm chính và thông tin liên hệ dành cho tác nhân AI."
+    },
+    {
+      "name": "sitemap.xml",
+      "type": "sitemap",
+      "url": "https://www.haobabanh.com/sitemap.xml",
+      "media_type": "application/xml",
+      "description": "Sơ đồ đầy đủ các URL sản phẩm, danh mục và bài viết kinh nghiệm mua hàng."
+    },
+    {
+      "name": "Kinh nghiệm mua hàng (Blog)",
+      "type": "documentation",
+      "url": "https://www.haobabanh.com/blog",
+      "media_type": "text/html",
+      "description": "Cẩm nang chọn mua xe điện 3 bánh, phụ kiện an toàn và đánh giá sản phẩm thực tế."
+    }
+  ],
+  "llms_txt": "https://www.haobabanh.com/llms.txt",
+  "sitemap": "https://www.haobabanh.com/sitemap.xml",
+  "contact": {
+    "email": "doxuanhao@gmail.com",
+    "telephone": "+84932574379",
+    "url": "https://www.haobabanh.com/lien-he"
+  }
+}
