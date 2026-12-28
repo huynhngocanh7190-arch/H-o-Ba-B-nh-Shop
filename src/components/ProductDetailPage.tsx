@@ -23,6 +23,40 @@ import {
 } from '../data/affiliateCatalog';
 import { getBuyLink, handleBuyLinkClick } from '../utils/tracking';
 import { ProductCard } from './ProductCard';
+import { BlogMarkdownContent } from './BlogMarkdownContent';
+
+function formatProductMarkdown(raw: string): string {
+  const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n');
+  const out: string[] = [];
+  const isStructuredLine = (line: string): boolean =>
+    /^(?:#{1,6}\s|[-*+]\s|\d+\.\s|>\s|\|)/.test(line.trim());
+
+  for (let i = 0; i < lines.length; i++) {
+    const current = lines[i].trim();
+    if (!current) {
+      if (out.length > 0 && out[out.length - 1] !== '') {
+        out.push('');
+      }
+      continue;
+    }
+
+    const prev = out.length > 0 ? out[out.length - 1] : '';
+    const prevIsStructured = Boolean(prev) && isStructuredLine(prev);
+    const currIsStructured = isStructuredLine(current);
+    const isImageLine = /^!\[[^\]]*\]\(https?:\/\/[^)]+\)$/i.test(current);
+    const prevIsImageLine = /^!\[[^\]]*\]\(https?:\/\/[^)]+\)$/i.test(prev);
+
+    if (
+      prev !== '' &&
+      (isImageLine || prevIsImageLine || !(prevIsStructured && currIsStructured))
+    ) {
+      out.push('');
+    }
+    out.push(current);
+  }
+
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 
 interface ProductDetailPageProps {
   product: ProductItem;
@@ -908,9 +942,10 @@ export function ProductDetailPage({
           <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-7 space-y-4 text-sm sm:text-base text-zinc-700 leading-relaxed">
               {displayDescription ? (
-                displayDescription.split(/\n+/).map((para, index) => (
-                  <p key={index}>{para}</p>
-                ))
+                <BlogMarkdownContent
+                  markdown={formatProductMarkdown(displayDescription)}
+                  variant="product"
+                />
               ) : (
                 <>
                   <p>

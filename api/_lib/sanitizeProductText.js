@@ -137,6 +137,50 @@ function cleanMojibake(text) {
  * Bảo vệ tạm thời các URL hợp lệ (vd: https://checkcoverage.apple.com/vn/en/)
  * để không bị cắt câu hay xóa nhầm dấu chấm/dấu hai chấm trong quá trình làm sạch.
  */
+function protectMarkdownImages(text) {
+  const images = [];
+  const protectedText = text.replace(
+    /!\[([^\]\r\n]*)\]\(\s*(https?:\/\/[^\s)<>"]+)\s*\)/gi,
+    (_, rawAlt, rawUrl) => {
+      const alt = String(rawAlt || '').trim();
+      const url = String(rawUrl || '').trim();
+      const token = `__MD_IMG_TOKEN_${images.length}__`;
+      images.push(`![${alt}](${url})`);
+      return `\n\n${token}\n\n`;
+    },
+  );
+  return { protectedText, images };
+}
+
+function restoreMarkdownImages(text, images) {
+  if (!images.length) return text;
+  return text.replace(/__MD_IMG_TOKEN_(\d+)__/g, (_, indexStr) => {
+    const idx = Number(indexStr);
+    return Number.isInteger(idx) && images[idx] ? images[idx] : '';
+  });
+}
+
+function protectMarkdownLinks(text) {
+  const links = [];
+  const protectedText = text.replace(
+    /(?<!!)\[([^\]\r\n]+)\]\(\s*(https?:\/\/[^\s)<>"]+)\s*\)/gi,
+    (_, label, rawUrl) => {
+      const token = `__MD_LINK_TOKEN_${links.length}__`;
+      links.push(`[${String(label).trim()}](${String(rawUrl).trim()})`);
+      return token;
+    },
+  );
+  return { protectedText, links };
+}
+
+function restoreMarkdownLinks(text, links) {
+  if (!links.length) return text;
+  return text.replace(/__MD_LINK_TOKEN_(\d+)__/g, (_, indexStr) => {
+    const idx = Number(indexStr);
+    return Number.isInteger(idx) && links[idx] ? links[idx] : '';
+  });
+}
+
 function protectUrls(text) {
   const urls = [];
   const protectedText = text.replace(/https?:\/\/[^\s<>"{}|\\^`[\]]+/gi, (match) => {
@@ -153,6 +197,17 @@ function restoreUrls(text, urls) {
     const idx = Number(indexStr);
     return Number.isInteger(idx) && urls[idx] ? urls[idx] : '';
   });
+}
+
+function stripOuterWrappingQuotes(text) {
+  const trimmed = String(text || '').trim();
+  if (trimmed.length >= 2 && trimmed.startsWith('"') && trimmed.endsWith('"')) {
+    const inner = trimmed.slice(1, -1);
+    if (!inner.includes('"')) {
+      return inner.trim();
+    }
+  }
+  return trimmed;
 }
 
 function isOfficialEntityPhrase(capturedPhrase) {
@@ -348,19 +403,31 @@ function sanitizeTitleText(rawText) {
 }
 
 function sanitizeDescriptionText(rawText, { useFallbackIfEmpty = true, minDescriptionLength = 20 } = {}) {
-  const input = String(rawText || '');
+  const input = stripOuterWrappingQuotes(String(rawText || ''));
   if (!input.trim()) {
     return useFallbackIfEmpty ? DEFAULT_PRODUCT_DESCRIPTION_FALLBACK : '';
   }
 
-  const { protectedText, urls } = protectUrls(input.replace(/\r\n?/g, '\n'));
+  const normalizedInput = input.replace(/\r\n?/g, '\n');
+  const { protectedText: imgProtected, images } = protectMarkdownImages(normalizedInput);
+  const { protectedText: linkProtected, links } = protectMarkdownLinks(imgProtected);
+  const { protectedText, urls } = protectUrls(linkProtected);
   const rawLines = cleanMojibake(protectedText).split('\n');
   const cleanedLines = [];
+  let preservedImageCount = 0;
 
   for (const rawLine of rawLines) {
     // Giữ ranh giới đoạn văn (dòng trống sẽ được gom tối đa 1 dòng trống ở bước cuối)
     if (!rawLine.trim()) {
       cleanedLines.push('');
+      continue;
+    }
+
+    const trimmedRawLine = rawLine.trim();
+    // Giữ nguyên tuyệt đối token hình ảnh Markdown theo đúng thứ tự gốc
+    if (/^__MD_IMG_TOKEN_\d+__$/.test(trimmedRawLine)) {
+      cleanedLines.push(restoreMarkdownImages(trimmedRawLine, images));
+      preservedImageCount += 1;
       continue;
     }
 
@@ -400,7 +467,9 @@ function sanitizeDescriptionText(rawText, { useFallbackIfEmpty = true, minDescri
     }
 
     const polished = cleanLinePunctuationAndSpaces(keptSentences.join(' '), false);
-    const restored = restoreUrls(polished, urls);
+    const restoredUrls = restoreUrls(polished, urls);
+    const restoredLinks = restoreMarkdownLinks(restoredUrls, links);
+    const restored = restoreMarkdownImages(restoredLinks, images);
 
     // Chỉ giữ dòng có ít nhất 1 chữ cái hoặc chữ số
     if (restored && /[\p{L}\p{N}]/u.test(restored)) {
@@ -414,9 +483,9 @@ function sanitizeDescriptionText(rawText, { useFallbackIfEmpty = true, minDescri
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
-  // Kiểm tra độ dài có nghĩa sau khi làm sạch
+  // Kiểm tra độ dài có nghĩa sau khi làm sạch (tính cả ảnh Markdown đã bảo toàn)
   const meaningfulChars = collapsed.replace(/[^\p{L}\p{N}]/gu, '').length;
-  if (!collapsed || meaningfulChars < minDescriptionLength) {
+  if ((!collapsed || meaningfulChars < minDescriptionLength) && preservedImageCount === 0) {
     return useFallbackIfEmpty ? DEFAULT_PRODUCT_DESCRIPTION_FALLBACK : '';
   }
 

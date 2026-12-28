@@ -18,6 +18,7 @@ interface BlogMarkdownContentProps {
   headings?: HeadingEntry[];
   postSlug?: string;
   postCategory?: string;
+  variant?: 'blog' | 'product';
 }
 
 const BLOG_SANITIZE_SCHEMA = {
@@ -107,6 +108,7 @@ export function BlogMarkdownContent({
   headings = [],
   postSlug,
   postCategory,
+  variant = 'blog',
 }: BlogMarkdownContentProps) {
   let h2Index = 0;
   const usedIds = new Set<string>();
@@ -271,7 +273,11 @@ export function BlogMarkdownContent({
           title={title}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="my-4 rounded-xl border border-zinc-200/80 max-w-full h-auto"
+          className={
+            variant === 'product'
+              ? 'my-2 rounded-xl border border-zinc-200/80 w-full h-auto block'
+              : 'my-4 rounded-xl border border-zinc-200/80 max-w-full h-auto'
+          }
         />
       );
     },
@@ -288,7 +294,13 @@ export function BlogMarkdownContent({
   };
 
   return (
-    <div className="space-y-5 text-zinc-700 leading-relaxed">
+    <div
+      className={
+        variant === 'product'
+          ? 'space-y-4 text-zinc-700 leading-relaxed'
+          : 'space-y-5 text-zinc-700 leading-relaxed'
+      }
+    >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, [rehypeSanitize, BLOG_SANITIZE_SCHEMA]]}

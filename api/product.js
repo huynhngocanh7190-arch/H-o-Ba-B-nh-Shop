@@ -68,8 +68,50 @@ async function loadShellHtml(origin) {
 </html>`;
 }
 
+function buildSsrDescriptionHtml(rawDesc, fallbackDesc, productName) {
+  const source = String(rawDesc || '').trim();
+  if (!source) {
+    return `<p>${escapeHtml(fallbackDesc)}</p>`;
+  }
+
+  const imageRegex = /!\[([^\]\r\n]*)\]\(\s*(https?:\/\/[^\s)<>"]+)\s*\)/gi;
+  const parts = [];
+  let lastIndex = 0;
+  let match;
+
+  while ((match = imageRegex.exec(source)) !== null) {
+    const textChunk = source.slice(lastIndex, match.index);
+    for (const para of textChunk.split(/\n+/)) {
+      const trimmed = para.trim();
+      if (trimmed) {
+        parts.push(`<p>${escapeHtml(trimmed)}</p>`);
+      }
+    }
+
+    const altText = String(match[1] || '').trim() || productName;
+    const imgUrl = String(match[2] || '').trim();
+    if (/^https?:\/\//i.test(imgUrl)) {
+      parts.push(
+        `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(altText)}" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;margin:12px 0" />`,
+      );
+    }
+    lastIndex = match.index + match[0].length;
+  }
+
+  const trailingText = source.slice(lastIndex);
+  for (const para of trailingText.split(/\n+/)) {
+    const trimmed = para.trim();
+    if (trimmed) {
+      parts.push(`<p>${escapeHtml(trimmed)}</p>`);
+    }
+  }
+
+  return parts.length > 0 ? parts.join('\n        ') : `<p>${escapeHtml(fallbackDesc)}</p>`;
+}
+
 function buildSsrProductBody(product, relatedProducts, origin) {
   const desc = buildProductDescription(product);
+  const descriptionHtml = buildSsrDescriptionHtml(product.description, desc, product.name);
   const rawImages =
     Array.isArray(product.images) && product.images.length > 0
       ? product.images
@@ -132,7 +174,7 @@ function buildSsrProductBody(product, relatedProducts, origin) {
             : ''
         }
         <p><strong>Tình trạng:</strong> Còn hàng (${escapeHtml(product.soldCountLabel)})</p>
-        <p>${escapeHtml(desc)}</p>
+        ${descriptionHtml}
         <p><a href="${escapeHtml(product.affiliateUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer">Mua trên Shopee</a></p>
         ${comparisonHtml}
         <p><a href="/chinh-sach-tra-hang-hoan-tien">Chính sách trả hàng &amp; hoàn tiền (15 ngày)</a> · <a href="/lien-he">Liên hệ</a> · <a href="/gioi-thieu">Giới thiệu</a> · <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a></p>

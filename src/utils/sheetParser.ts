@@ -492,7 +492,10 @@ export function buildProductDescription(product: ProductItem): string {
       field: 'description',
       useFallbackIfEmpty: false,
     });
-    const cleaned = stripEmojisAndSymbols(sanitized)
+    const plainTextOnly = sanitized
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/^\s*\[[^\]]+\]:\s*https?:\/\/\S+.*$/gm, ' ');
+    const cleaned = stripEmojisAndSymbols(plainTextOnly)
       .replace(/^mô\s*tả\s*sản\s*phẩm\s*[:–-]?\s*/i, '')
       .replace(/[-=_*~#]{4,}/g, ' ')
       .replace(/\s{2,}/g, ' ')
@@ -545,7 +548,10 @@ export function buildProductMetaDescription(product: ProductItem): string {
       field: 'description',
       useFallbackIfEmpty: false,
     });
-    const cleanedDesc = stripEmojisAndSymbols(sanitizedDesc)
+    const plainTextOnly = sanitizedDesc
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/^\s*\[[^\]]+\]:\s*https?:\/\/\S+.*$/gm, ' ');
+    const cleanedDesc = stripEmojisAndSymbols(plainTextOnly)
       .replace(/^mô\s*tả\s*sản\s*phẩm\s*[:–-]?\s*/i, '')
       .replace(/[-=_*~#]{3,}/g, ' ')
       .replace(/\s{2,}/g, ' ')
