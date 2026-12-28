@@ -178,9 +178,11 @@ export function HeroSection({
                       <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                         Tiêu điểm hôm nay
                       </span>
-                      <span className="text-xs font-semibold text-[#EE4D2D]">
-                        {primaryDeal.badge}
-                      </span>
+                      {primaryDeal.badge && (
+                        <span className="text-xs font-semibold text-[#EE4D2D]">
+                          {primaryDeal.badge}
+                        </span>
+                      )}
                     </div>
 
                     <Link

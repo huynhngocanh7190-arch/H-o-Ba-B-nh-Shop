@@ -332,22 +332,13 @@ function normalizeHeaderKey(header) {
     .toLowerCase();
 }
 
-function inferBadge(explicitBadge, soldCount, salePrice, originalPrice, rowIndex) {
-  const normalized = explicitBadge?.trim().toLowerCase();
+function parseExplicitBadge(explicitBadge) {
+  if (!explicitBadge) return undefined;
+  const normalized = normalizeHeaderKey(explicitBadge);
   if (normalized === 'deal hot') return 'Deal hot';
-  if (normalized === 'bán chạy' || normalized === 'ban chay') return 'Bán chạy';
-  if (normalized === 'giảm sâu' || normalized === 'giam sau') return 'Giảm sâu';
-
-  if (originalPrice && salePrice > 0 && originalPrice > salePrice * 1.25) {
-    return 'Giảm sâu';
-  }
-  if (soldCount >= 1000) {
-    return 'Bán chạy';
-  }
-  if (soldCount >= 200 || rowIndex % 3 === 0) {
-    return 'Deal hot';
-  }
-  return rowIndex % 2 === 0 ? 'Bán chạy' : 'Giảm sâu';
+  if (normalized === 'ban chay') return 'Bán chạy';
+  if (normalized === 'giam sau') return 'Giảm sâu';
+  return undefined;
 }
 
 export function inferBrand(name) {
@@ -1011,7 +1002,7 @@ export function parseSheetCsvWithDiagnostics(csvText) {
       featuredOrder,
       soldCountNumber,
       soldCountLabel,
-      badge: inferBadge(explicitBadge, soldCountNumber, salePrice, originalPrice, rowIndex),
+      badge: parseExplicitBadge(explicitBadge),
       shopLabel: isOfficial ? 'Chính hãng' : 'Gian hàng uy tín',
       affiliateUrl,
       image,
@@ -1172,6 +1163,7 @@ export function parseSheetCsvWithDiagnostics(csvText) {
         shop_id: headerShopId,
         item_id: headerItemId,
         nhom_uu_tien: headerPriorityGroup,
+        nhan: headerBadge,
         tieu_diem: headerFeatured,
         ngay_cap_nhat: headerPriceUpdatedAt,
         group_id: headerGroupId,

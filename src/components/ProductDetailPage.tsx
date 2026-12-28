@@ -287,11 +287,13 @@ export function ProductDetailPage({
                 </div>
               )}
 
-              <span
-                className={`absolute top-4 left-4 text-xs font-semibold px-3 py-1 rounded-md shadow-xs pointer-events-none ${BADGE_STYLES[product.badge]}`}
-              >
-                {product.badge}
-              </span>
+              {product.badge && (
+                <span
+                  className={`absolute top-4 left-4 text-xs font-semibold px-3 py-1 rounded-md shadow-xs pointer-events-none ${BADGE_STYLES[product.badge]}`}
+                >
+                  {product.badge}
+                </span>
+              )}
 
               {!activeImgFailed && (
                 <button
@@ -438,8 +440,12 @@ export function ProductDetailPage({
 
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-zinc-600">
                 <span className="font-medium text-zinc-800">{product.soldCountLabel}</span>
-                <span aria-hidden="true">·</span>
-                <span>Phân loại: {product.badge}</span>
+                {product.badge && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>Phân loại: {product.badge}</span>
+                  </>
+                )}
                 {product.groupOffers && product.groupOffers.length > 1 && (
                   <>
                     <span aria-hidden="true">·</span>

@@ -75,12 +75,14 @@ export function ProductCard({
           />
         )}
 
-        {/* Single crisp corner tag */}
-        <span
-          className={`absolute top-2.5 left-2.5 text-[11px] sm:text-xs font-semibold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md shadow-xs ${BADGE_STYLES[product.badge]}`}
-        >
-          {product.badge}
-        </span>
+        {/* Single crisp corner tag (only when Nhãn is explicitly set in Sheet) */}
+        {product.badge && (
+          <span
+            className={`absolute top-2.5 left-2.5 text-[11px] sm:text-xs font-semibold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md shadow-xs ${BADGE_STYLES[product.badge]}`}
+          >
+            {product.badge}
+          </span>
+        )}
       </Link>
 
       {/* Card Body */}

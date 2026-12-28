@@ -120,10 +120,42 @@ export function CatalogSection({
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
+  const categoryScopedProducts = useMemo(
+    () =>
+      products.filter(
+        (product) => selectedCategory === 'all' || product.categorySlug === selectedCategory,
+      ),
+    [products, selectedCategory],
+  );
+
+  const badgeCounts = useMemo(() => {
+    const counts: Record<ProductBadge | 'all', number> = {
+      all: categoryScopedProducts.length,
+      'Deal hot': 0,
+      'Bán chạy': 0,
+      'Giảm sâu': 0,
+    };
+    for (const product of categoryScopedProducts) {
+      if (product.badge) {
+        counts[product.badge] += 1;
+      }
+    }
+    return counts;
+  }, [categoryScopedProducts]);
+
+  const visibleBadgeFilters = useMemo(
+    () =>
+      BADGE_FILTERS.filter(
+        (badge) =>
+          badge.id !== 'Giảm sâu' ||
+          badgeCounts['Giảm sâu'] > 0 ||
+          selectedBadge === 'Giảm sâu',
+      ),
+    [badgeCounts, selectedBadge],
+  );
+
   const filteredProducts = useMemo(() => {
-    const matched = products.filter((product) => {
-      const matchCategory =
-        selectedCategory === 'all' || product.categorySlug === selectedCategory;
+    const matched = categoryScopedProducts.filter((product) => {
       const matchBadge = selectedBadge === 'all' || product.badge === selectedBadge;
       const matchPrice = matchesPriceRange(product.salePrice, priceRange);
       const cleanName = sanitizeProductText(product.name, { field: 'title' }).toLowerCase();
@@ -138,7 +170,7 @@ export function CatalogSection({
         cleanName.includes(normalizedQuery) ||
         product.categoryName.toLowerCase().includes(normalizedQuery) ||
         cleanDesc.includes(normalizedQuery);
-      return matchCategory && matchBadge && matchPrice && matchQuery;
+      return matchBadge && matchPrice && matchQuery;
     });
 
     if (sortBy === 'newest') {
@@ -160,10 +192,17 @@ export function CatalogSection({
     if (sortBy === 'name-asc') {
       return [...matched].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
     }
-    return matched;
+
+    const badgeRank = (badge?: ProductBadge): number => {
+      if (badge === 'Deal hot') return 0;
+      if (badge === 'Bán chạy') return 1;
+      if (badge === 'Giảm sâu') return 2;
+      return 3;
+    };
+
+    return [...matched].sort((a, b) => badgeRank(a.badge) - badgeRank(b.badge));
   }, [
-    products,
-    selectedCategory,
+    categoryScopedProducts,
     selectedBadge,
     priceRange,
     normalizedQuery,
@@ -284,8 +323,9 @@ export function CatalogSection({
           Nhóm ưu đãi
         </h3>
         <div className="grid grid-cols-2 gap-2">
-          {BADGE_FILTERS.map((badge) => {
+          {visibleBadgeFilters.map((badge) => {
             const active = selectedBadge === badge.id;
+            const count = badgeCounts[badge.id];
             return (
               <button
                 key={badge.id}
@@ -295,13 +335,13 @@ export function CatalogSection({
                   setMobileFiltersOpen(false);
                 }}
                 aria-pressed={active}
-                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap ${
+                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap tabular-nums ${
                   active
                     ? 'bg-[#EE4D2D] border-[#EE4D2D] text-white font-semibold'
                     : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-300'
                 }`}
               >
-                {badge.label}
+                {badge.label} ({count})
               </button>
             );
           })}
