@@ -38,8 +38,6 @@ import {
 import { useSheetCatalog } from './hooks/useSheetCatalog';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { BlogPost, findBlogPostBySlug, resolvePrimaryBlogCoverUrl } from './data/blogPosts';
-import { useBlogPosts } from './hooks/useBlogPosts';
 
 const CatalogSection = lazy(() =>
   import('./components/CatalogSection').then((m) => ({ default: m.CatalogSection })),
@@ -91,11 +89,8 @@ const PrivacyPolicyPage = lazy(() =>
 const AboutPage = lazy(() =>
   import('./components/AboutPage').then((m) => ({ default: m.AboutPage })),
 );
-const BlogListPage = lazy(() =>
-  import('./components/BlogListPage').then((m) => ({ default: m.BlogListPage })),
-);
-const BlogDetailPage = lazy(() =>
-  import('./components/BlogDetailPage').then((m) => ({ default: m.BlogDetailPage })),
+const BlogRouteContainer = lazy(() =>
+  import('./components/BlogRouteContainer').then((m) => ({ default: m.BlogRouteContainer })),
 );
 
 function RouteLoadingFallback() {
@@ -115,9 +110,6 @@ const DEFAULT_DESCRIPTION =
   'Tổng hợp deal hot chính hãng mỗi ngày tại Hào Ba Bánh Shop. Giá ưu đãi chọn lọc, không tăng giá, đặt mua trực tiếp tại gian hàng uy tín.';
 const DEFAULT_OG_IMAGE_PATH = '/src/assets/images/og_haobabanh_shop_1796956395217.jpg';
 const BLOG_PATH = '/blog';
-const BLOG_TITLE = 'Kinh nghiệm mua hàng & Đánh giá thực tế | Hào Ba Bánh Shop';
-const BLOG_DESCRIPTION =
-  'Chuyên mục kinh nghiệm chọn mua xe điện 3 bánh cho người già, phụ kiện an toàn và đánh giá sản phẩm chính hãng thực tế tại Hào Ba Bánh Shop.';
 const RETURN_POLICY_PATH = '/chinh-sach-tra-hang-hoan-tien';
 const RETURN_POLICY_TITLE = 'Chính sách Trả hàng & Hoàn tiền | Hào Ba Bánh Shop';
 const RETURN_POLICY_DESCRIPTION =
@@ -420,72 +412,6 @@ function ProductRouteView({
   return <ProductDetailPage product={activeProduct} allProducts={products} />;
 }
 
-interface BlogDetailRouteViewProps {
-  posts: BlogPost[];
-  blogLoading: boolean;
-  products: ProductItem[];
-  loading: boolean;
-}
-
-function BlogDetailRouteView({
-  posts,
-  blogLoading,
-  products,
-  loading,
-}: BlogDetailRouteViewProps) {
-  const { slug } = useParams<{ slug: string }>();
-  const post = useMemo(() => findBlogPostBySlug(slug, posts), [posts, slug]);
-
-  if (!post && blogLoading) {
-    return (
-      <div className="bg-[#F8F8FA] min-h-[70vh] py-10 sm:py-14">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-          <div
-            role="status"
-            aria-live="polite"
-            className="mb-8 flex items-center justify-center gap-3 rounded-2xl bg-white border border-zinc-200/85 px-6 py-5 text-zinc-700 shadow-xs"
-          >
-            <Loader2 className="w-5 h-5 text-[#C63012] animate-spin shrink-0" aria-hidden="true" />
-            <span className="font-display text-base sm:text-lg font-semibold text-zinc-900">
-              Đang tải bài viết...
-            </span>
-          </div>
-
-          <div className="animate-pulse max-w-3xl mx-auto space-y-4">
-            <div className="h-8 w-3/4 bg-zinc-200 rounded" />
-            <div className="h-4 w-full bg-zinc-200 rounded" />
-            <div className="aspect-[16/9] w-full bg-zinc-200 rounded-2xl" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!post) {
-    return (
-      <section className="py-16 px-4 text-center max-w-lg mx-auto">
-        <h1 className="font-display text-2xl font-bold text-zinc-900">
-          Không tìm thấy bài viết này
-        </h1>
-        <p className="mt-2 text-sm text-zinc-600">
-          Bài viết có thể đã được di chuyển hoặc cập nhật đường dẫn mới. Bạn hãy xem danh sách bài
-          viết kinh nghiệm mua hàng mới nhất nhé.
-        </p>
-        <Link
-          to="/blog"
-          className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl transition-colors"
-        >
-          Xem mục Kinh nghiệm mua hàng
-        </Link>
-      </section>
-    );
-  }
-
-  return (
-    <BlogDetailPage key={post.slug} post={post} allProducts={products} loadingProducts={loading} />
-  );
-}
-
 export default function App() {
   const {
     products,
@@ -501,14 +427,11 @@ export default function App() {
   const cleanPathname = location.pathname.replace(/\/+$/, '') || '/';
   const isBlogRoute = cleanPathname === BLOG_PATH || cleanPathname.startsWith(`${BLOG_PATH}/`);
 
-  const { posts: blogPosts, loading: blogLoading } = useBlogPosts(isBlogRoute);
-
   const [selectedBadge, setSelectedBadge] = useState<ProductBadge | 'all'>('all');
   const navigate = useNavigate();
 
   const productMatch = useMatch('/san-pham/:slug');
   const categoryMatch = useMatch('/danh-muc/:slug');
-  const blogMatch = useMatch('/blog/:slug');
 
   const activeProduct = useMemo(
     () => findProductBySlug(products, productMatch?.params.slug),
@@ -518,11 +441,6 @@ export default function App() {
   const activeCategory = useMemo(
     () => findCategoryBySlug(categories, categoryMatch?.params.slug),
     [categories, categoryMatch?.params.slug],
-  );
-
-  const activeBlogPost = useMemo(
-    () => findBlogPostBySlug(blogMatch?.params.slug, blogPosts),
-    [blogMatch?.params.slug, blogPosts],
   );
 
   const scrollToElementOrTop = useCallback((sectionId?: string) => {
@@ -826,110 +744,9 @@ export default function App() {
           },
         ],
       });
-    } else if (activeBlogPost) {
-      const postUrl = `${origin}/blog/${activeBlogPost.slug}`;
-      const blogListUrl = `${origin}${BLOG_PATH}`;
-      const resolvedCover = resolvePrimaryBlogCoverUrl(activeBlogPost);
-      const postImage = resolvedCover.startsWith('http')
-        ? resolvedCover
-        : `${origin}${resolvedCover}`;
-
-      document.title = activeBlogPost.seoTitle;
-      upsertCanonical(postUrl);
-      upsertHeadMeta('name', 'description', activeBlogPost.metaDescription);
-      upsertHeadMeta('property', 'og:type', 'article');
-      upsertHeadMeta('property', 'og:title', activeBlogPost.seoTitle);
-      upsertHeadMeta('property', 'og:description', activeBlogPost.metaDescription);
-      upsertHeadMeta('property', 'og:url', postUrl);
-      upsertHeadMeta('property', 'og:image', postImage);
-      upsertHeadMeta('name', 'twitter:title', activeBlogPost.seoTitle);
-      upsertHeadMeta('name', 'twitter:description', activeBlogPost.metaDescription);
-      upsertHeadMeta('name', 'twitter:image', postImage);
-
-      upsertJsonLd('product-jsonld', {
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: activeBlogPost.title,
-        description: activeBlogPost.metaDescription,
-        image: [postImage],
-        datePublished: activeBlogPost.publishedDate,
-        dateModified: activeBlogPost.publishedDate,
-        inLanguage: 'vi',
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': postUrl,
-        },
-        author: {
-          '@type': 'Organization',
-          name: activeBlogPost.author,
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'Hào Ba Bánh Shop',
-          logo: {
-            '@type': 'ImageObject',
-            url: defaultOgImage,
-          },
-        },
-      });
-      upsertJsonLd('breadcrumb-jsonld', {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
-          { '@type': 'ListItem', position: 2, name: 'Kinh nghiệm mua hàng', item: blogListUrl },
-          { '@type': 'ListItem', position: 3, name: activeBlogPost.title, item: postUrl },
-        ],
-      });
-    } else if (cleanPathname === BLOG_PATH) {
-      const blogListUrl = `${origin}${BLOG_PATH}`;
-      const firstResolved = blogPosts[0] ? resolvePrimaryBlogCoverUrl(blogPosts[0]) : '';
-      const firstCover = firstResolved
-        ? firstResolved.startsWith('http')
-          ? firstResolved
-          : `${origin}${firstResolved}`
-        : defaultOgImage;
-
-      document.title = BLOG_TITLE;
-      upsertCanonical(blogListUrl);
-      upsertHeadMeta('name', 'description', BLOG_DESCRIPTION);
-      upsertHeadMeta('property', 'og:type', 'website');
-      upsertHeadMeta('property', 'og:title', BLOG_TITLE);
-      upsertHeadMeta('property', 'og:description', BLOG_DESCRIPTION);
-      upsertHeadMeta('property', 'og:url', blogListUrl);
-      upsertHeadMeta('property', 'og:image', firstCover);
-      upsertHeadMeta('name', 'twitter:title', BLOG_TITLE);
-      upsertHeadMeta('name', 'twitter:description', BLOG_DESCRIPTION);
-      upsertHeadMeta('name', 'twitter:image', firstCover);
-
-      upsertJsonLd('product-jsonld', {
-        '@context': 'https://schema.org',
-        '@type': 'Blog',
-        name: 'Kinh nghiệm mua hàng | Hào Ba Bánh Shop',
-        description: BLOG_DESCRIPTION,
-        url: blogListUrl,
-        inLanguage: 'vi',
-        blogPost: blogPosts.map((post) => {
-          const resolvedPostCover = resolvePrimaryBlogCoverUrl(post);
-          return {
-            '@type': 'BlogPosting',
-            headline: post.title,
-            url: `${origin}/blog/${post.slug}`,
-            datePublished: post.publishedDate,
-            image: resolvedPostCover.startsWith('http')
-              ? resolvedPostCover
-              : `${origin}${resolvedPostCover}`,
-          };
-        }),
-      });
-      upsertJsonLd('breadcrumb-jsonld', {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
-          { '@type': 'ListItem', position: 2, name: 'Kinh nghiệm mua hàng', item: blogListUrl },
-        ],
-      });
+    } else if (isBlogRoute) {
+      // SEO metadata, JSON-LD and page_view for /blog routes are handled inside lazy BlogRouteContainer.
+      return;
     } else if (cleanPathname === RETURN_POLICY_PATH) {
       const policyUrl = `${origin}${RETURN_POLICY_PATH}`;
       document.title = RETURN_POLICY_TITLE;
@@ -1136,21 +953,17 @@ export default function App() {
     // Gửi sự kiện SPA page_view sau khi document.title đã cập nhật theo đúng route
     const waitingForDynamicTitle =
       (Boolean(productMatch) && !activeProduct && (loading || refreshing)) ||
-      (Boolean(categoryMatch) && !activeCategory && (loading || refreshing)) ||
-      (Boolean(blogMatch) && !activeBlogPost && blogLoading);
+      (Boolean(categoryMatch) && !activeCategory && (loading || refreshing));
 
     if (!waitingForDynamicTitle) {
       trackPageView(`${location.pathname}${location.search}`, document.title);
     }
   }, [
-    activeBlogPost,
     activeCategory,
     activeProduct,
-    blogLoading,
-    blogMatch,
-    blogPosts,
     categoryMatch,
     cleanPathname,
+    isBlogRoute,
     loading,
     location.pathname,
     location.search,
@@ -1224,21 +1037,30 @@ export default function App() {
             <Route
               path={BLOG_PATH}
               element={
-                <BlogListPage
-                  posts={blogPosts}
+                <BlogRouteContainer
+                  mode="list"
                   categories={categories}
-                  loading={blogLoading}
+                  products={products}
+                  productsLoading={loading}
+                  defaultOgImagePath={DEFAULT_OG_IMAGE_PATH}
+                  upsertHeadMeta={upsertHeadMeta}
+                  upsertCanonical={upsertCanonical}
+                  upsertJsonLd={upsertJsonLd}
                 />
               }
             />
             <Route
               path="/blog/:slug"
               element={
-                <BlogDetailRouteView
-                  posts={blogPosts}
-                  blogLoading={blogLoading}
+                <BlogRouteContainer
+                  mode="detail"
+                  categories={categories}
                   products={products}
-                  loading={loading}
+                  productsLoading={loading}
+                  defaultOgImagePath={DEFAULT_OG_IMAGE_PATH}
+                  upsertHeadMeta={upsertHeadMeta}
+                  upsertCanonical={upsertCanonical}
+                  upsertJsonLd={upsertJsonLd}
                 />
               }
             />

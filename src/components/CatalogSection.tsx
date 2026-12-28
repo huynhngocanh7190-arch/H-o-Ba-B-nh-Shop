@@ -109,16 +109,28 @@ export function CatalogSection({
   onRefresh,
 }: CatalogSectionProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('default');
   const [priceRange, setPriceRange] = useState<PriceRangeId>('all');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [selectedCategory, selectedBadge, priceRange, searchQuery, sortBy]);
+    if (!searchQuery) {
+      setDebouncedSearchQuery('');
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [selectedCategory, selectedBadge, priceRange, debouncedSearchQuery, sortBy]);
+
+  const normalizedQuery = debouncedSearchQuery.trim().toLowerCase();
 
   const categoryScopedProducts = useMemo(
     () =>

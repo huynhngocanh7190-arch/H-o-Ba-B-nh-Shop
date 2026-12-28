@@ -10,12 +10,13 @@ import {
   SheetParseDiagnostics,
   extractCategories,
   getSheetCsvCandidates,
-  parseSheetCsvWithDiagnostics,
+  parseSheetCsvAsync,
 } from '../utils/sheetParser';
 
 const STORAGE_KEY = 'haobabanh_custom_sheet_url';
-const CATALOG_CACHE_KEY = 'haobabanh_catalog_cache_v3';
+const CATALOG_CACHE_KEY = 'haobabanh_catalog_cache_v4';
 const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000; // 15 phút
+const MAX_CACHE_SERIALIZED_CHARS = 2_000_000;
 
 function runWhenIdle<T>(task: () => T, signal?: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -129,7 +130,12 @@ function writeCachedCatalog(
       isLiveExternalSheet,
       products,
     };
-    window.localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(payload));
+    const serialized = JSON.stringify(payload);
+    if (serialized.length > MAX_CACHE_SERIALIZED_CHARS) {
+      window.localStorage.removeItem(CATALOG_CACHE_KEY);
+      return;
+    }
+    window.localStorage.setItem(CATALOG_CACHE_KEY, serialized);
   } catch {
     // Ignore QuotaExceededError or restricted storage gracefully
   }
@@ -330,10 +336,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
 
       try {
         const { text: proxyCsv, fetchedUrl } = await fetchCsvText(proxyUrl, signal, forceFresh);
-        const { products: parsed, diagnostics } = await runWhenIdle(
-          () => parseSheetCsvWithDiagnostics(proxyCsv),
-          signal,
-        );
+        const { products: parsed, diagnostics } = await parseSheetCsvAsync(proxyCsv, signal);
         if (parsed.length > 0) {
           setHasServerSheet(true);
           recordCatalogDiagnostics('api_sheet_proxy', fetchedUrl, diagnostics);
@@ -359,10 +362,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
       for (const candidate of candidates) {
         try {
           const { text: csvText, fetchedUrl } = await fetchCsvText(candidate, signal, forceFresh);
-          const { products: parsed, diagnostics } = await runWhenIdle(
-            () => parseSheetCsvWithDiagnostics(csvText),
-            signal,
-          );
+          const { products: parsed, diagnostics } = await parseSheetCsvAsync(csvText, signal);
           if (parsed.length > 0) {
             recordCatalogDiagnostics('google_sheets_direct', fetchedUrl, diagnostics);
             return parsed;
@@ -401,10 +401,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
 
         // Không cấu hình Google Sheets trực tuyến -> tải file CSV đính kèm sẵn
         const { text: localCsv, fetchedUrl } = await fetchCsvText(FALLBACK_LOCAL_CSV_URL, signal);
-        const { products: localParsed, diagnostics } = await runWhenIdle(
-          () => parseSheetCsvWithDiagnostics(localCsv),
-          signal,
-        );
+        const { products: localParsed, diagnostics } = await parseSheetCsvAsync(localCsv, signal);
         recordCatalogDiagnostics('local_csv', fetchedUrl, diagnostics);
         setProducts(localParsed);
         setIsFallback(false);
@@ -426,8 +423,8 @@ export function useSheetCatalog(): UseSheetCatalogResult {
             FALLBACK_LOCAL_CSV_URL,
             signal,
           );
-          const { products: fallbackParsed, diagnostics } = await runWhenIdle(
-            () => parseSheetCsvWithDiagnostics(fallbackText),
+          const { products: fallbackParsed, diagnostics } = await parseSheetCsvAsync(
+            fallbackText,
             signal,
           );
           recordCatalogDiagnostics('fallback_local_csv', fetchedUrl, diagnostics);

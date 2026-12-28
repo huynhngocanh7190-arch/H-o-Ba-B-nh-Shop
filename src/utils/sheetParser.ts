@@ -811,9 +811,75 @@ function buildUniqueSlug(
   return { slug: fallback, wasDisambiguated: true };
 }
 
-export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResult {
-  const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
-  const emptyCounts: Record<DroppedRowReasonCode, number> = {
+const NEEDS_TITLE_SANITIZE_RE =
+  /[<>\\"\n\r\t“”‘’]|&[a-z#0-9]+;|\\u|\s{2,}|\s[,.;:!?]/i;
+
+const FEATURED_TRUE_TOKENS = new Set([
+  'x',
+  'co',
+  'yes',
+  'true',
+  'hot',
+  'main',
+  'chinh',
+  'ok',
+  'ghim',
+]);
+
+interface RawParsedProduct extends ProductItem {
+  rowIndex: number;
+  sheetRowNumber: number;
+  explicitGroupId: string;
+  isOfficial: boolean;
+}
+
+interface ResolvedSheetHeaders {
+  headerCategory: string | null;
+  headerName: string | null;
+  headerPrice: string | null;
+  headerOriginalPrice: string | null;
+  headerSold: string | null;
+  headerAffiliateLink: string | null;
+  headerProductLink: string | null;
+  imageHeaders: string[];
+  headerBadge: string | null;
+  headerGroupId: string | null;
+  headerPriorityGroup: string | null;
+  headerFeatured: string | null;
+  headerShopId: string | null;
+  headerItemId: string | null;
+  headerDescription: string | null;
+  headerSpecs: string | null;
+  headerPros: string | null;
+  headerCons: string | null;
+  headerReviewContent: string | null;
+  headerPriceUpdatedAt: string | null;
+  headerDup: string | null;
+  idxCategory: number;
+  idxName: number;
+  idxPrice: number;
+  idxOriginalPrice: number;
+  idxSold: number;
+  idxAffiliateLink: number;
+  idxProductLink: number;
+  idxImages: number[];
+  idxBadge: number;
+  idxGroupId: number;
+  idxPriorityGroup: number;
+  idxFeatured: number;
+  idxShopId: number;
+  idxItemId: number;
+  idxDescription: number;
+  idxSpecs: number;
+  idxPros: number;
+  idxCons: number;
+  idxReviewContent: number;
+  idxPriceUpdatedAt: number;
+  idxDup: number;
+}
+
+function createEmptyDroppedCounts(): Record<DroppedRowReasonCode, number> {
+  return {
     thieu_ten: 0,
     thieu_gia: 0,
     thieu_link: 0,
@@ -824,38 +890,40 @@ export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResu
     gop_nhom_group_id: 0,
     bo_loc_khac: 0,
   };
+}
 
-  if (!cleanText.trim()) {
-    return {
-      products: [],
-      diagnostics: {
-        tong_dong_CSV_tai_ve: 0,
-        tong_dong_hien_thi_tren_web: 0,
-        so_dong_bi_loai: 0,
-        so_dong_bi_loai_theo_ly_do: emptyCounts,
-        canh_bao_du_lieu_trong: {
-          khong_co_gia: 0,
-          khong_co_anh: 0,
-          trung_slug_da_them_hau_to_item_id: 0,
-        },
-        toi_da_20_dong_dau_bi_loai: [],
-        cot_da_nhan_dien: {},
-        csv_parse_errors: 0,
+function createEmptyResult(): ParseSheetCsvResult {
+  return {
+    products: [],
+    diagnostics: {
+      tong_dong_CSV_tai_ve: 0,
+      tong_dong_hien_thi_tren_web: 0,
+      so_dong_bi_loai: 0,
+      so_dong_bi_loai_theo_ly_do: createEmptyDroppedCounts(),
+      canh_bao_du_lieu_trong: {
+        khong_co_gia: 0,
+        khong_co_anh: 0,
+        trung_slug_da_them_hau_to_item_id: 0,
       },
-    };
-  }
-
-  const parsedCsv = Papa.parse<Record<string, string>>(cleanText, {
-    header: true,
-    skipEmptyLines: 'greedy',
-    transformHeader: (header, index) => {
-      const trimmed = header.trim();
-      return trimmed || `__empty_col_${index}`;
+      toi_da_20_dong_dau_bi_loai: [],
+      cot_da_nhan_dien: {},
+      csv_parse_errors: 0,
     },
-  });
+  };
+}
 
-  const fields = (parsedCsv.meta.fields || []).filter((f) => !f.startsWith('__empty_col_'));
-  const headerEntries = fields.map((raw) => ({ raw, norm: normalizeHeaderKey(raw) }));
+function resolveSheetHeaders(rawFields: string[]): ResolvedSheetHeaders {
+  const indexMap = new Map<string, number>();
+  const headerEntries: Array<{ raw: string; norm: string }> = [];
+
+  for (let i = 0; i < rawFields.length; i++) {
+    const raw = rawFields[i];
+    if (!raw || raw.startsWith('__empty_col_')) continue;
+    if (!indexMap.has(raw)) {
+      indexMap.set(raw, i);
+      headerEntries.push({ raw, norm: normalizeHeaderKey(raw) });
+    }
+  }
 
   const findHeader = (
     candidates: string[],
@@ -880,6 +948,9 @@ export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResu
     );
     return partial ? partial.raw : null;
   };
+
+  const toIdx = (header: string | null): number =>
+    header !== null ? (indexMap.get(header) ?? -1) : -1;
 
   const isImageHeader = (norm: string) =>
     /\b(hinh anh|anh san pham|anh|image|hinh)\b/.test(norm) && !norm.includes('danh muc');
@@ -932,321 +1003,813 @@ export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResu
   ]);
   const headerDup = findHeader(['loc trung']);
 
-  const getCell = (rowObj: Record<string, string>, headerNameKey: string | null): string => {
-    if (!headerNameKey) return '';
-    return String(rowObj[headerNameKey] ?? '').trim();
+  return {
+    headerCategory,
+    headerName,
+    headerPrice,
+    headerOriginalPrice,
+    headerSold,
+    headerAffiliateLink,
+    headerProductLink,
+    imageHeaders,
+    headerBadge,
+    headerGroupId,
+    headerPriorityGroup,
+    headerFeatured,
+    headerShopId,
+    headerItemId,
+    headerDescription,
+    headerSpecs,
+    headerPros,
+    headerCons,
+    headerReviewContent,
+    headerPriceUpdatedAt,
+    headerDup,
+    idxCategory: toIdx(headerCategory),
+    idxName: toIdx(headerName),
+    idxPrice: toIdx(headerPrice),
+    idxOriginalPrice: toIdx(headerOriginalPrice),
+    idxSold: toIdx(headerSold),
+    idxAffiliateLink: toIdx(headerAffiliateLink),
+    idxProductLink: toIdx(headerProductLink),
+    idxImages: imageHeaders.map((h) => indexMap.get(h) ?? -1).filter((idx) => idx >= 0),
+    idxBadge: toIdx(headerBadge),
+    idxGroupId: toIdx(headerGroupId),
+    idxPriorityGroup: toIdx(headerPriorityGroup),
+    idxFeatured: toIdx(headerFeatured),
+    idxShopId: toIdx(headerShopId),
+    idxItemId: toIdx(headerItemId),
+    idxDescription: toIdx(headerDescription),
+    idxSpecs: toIdx(headerSpecs),
+    idxPros: toIdx(headerPros),
+    idxCons: toIdx(headerCons),
+    idxReviewContent: toIdx(headerReviewContent),
+    idxPriceUpdatedAt: toIdx(headerPriceUpdatedAt),
+    idxDup: toIdx(headerDup),
   };
+}
 
-  const parseSpecList = (raw: string): ProductSpec[] | undefined => {
-    const items = raw
-      .split(/\n+/)
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => {
-        const sepIdx = line.indexOf(':');
-        if (sepIdx <= 0) return null;
-        const label = line.slice(0, sepIdx).trim();
-        const value = line.slice(sepIdx + 1).trim();
-        return label && value ? { label, value } : null;
-      })
-      .filter((item): item is ProductSpec => Boolean(item));
-    return items.length > 0 ? items : undefined;
-  };
+function parseSpecList(raw: string): ProductSpec[] | undefined {
+  const items = raw
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const sepIdx = line.indexOf(':');
+      if (sepIdx <= 0) return null;
+      const label = line.slice(0, sepIdx).trim();
+      const value = line.slice(sepIdx + 1).trim();
+      return label && value ? { label, value } : null;
+    })
+    .filter((item): item is ProductSpec => Boolean(item));
+  return items.length > 0 ? items : undefined;
+}
 
-  const parseBulletList = (raw: string): string[] | undefined => {
-    const items = raw
-      .split(/[\n;]+/)
-      .map((item) => item.replace(/^[-•*+]\s*/, '').trim())
-      .filter(Boolean);
-    return items.length > 0 ? items : undefined;
-  };
+function parseBulletList(raw: string): string[] | undefined {
+  const items = raw
+    .split(/[\n;]+/)
+    .map((item) => item.replace(/^[-•*+]\s*/, '').trim())
+    .filter(Boolean);
+  return items.length > 0 ? items : undefined;
+}
 
-  interface RawParsedProduct extends ProductItem {
-    rowIndex: number;
-    sheetRowNumber: number;
-    explicitGroupId: string;
-    isOfficial: boolean;
+function normalizeAsciiLower(text: string): string {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase();
+}
+
+function buildOfferDifferenceLabel(item: RawParsedProduct): string {
+  const raw = item.name;
+  const ascii = normalizeAsciiLower(raw);
+  const highlights: string[] = [];
+
+  if (/hoa\s*toc.*hcm/.test(ascii)) {
+    highlights.push('Hỏa tốc HCM');
+  } else if (/hoa\s*toc/.test(ascii)) {
+    highlights.push('Giao hỏa tốc');
   }
 
-  const normalizeAsciiLower = (text: string): string =>
-    String(text || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[đĐ]/g, 'd')
-      .toLowerCase();
+  if (/chinh\s*hang|\bmall\b/.test(ascii)) {
+    highlights.push('Bản Chính hãng');
+  }
 
-  const buildOfferDifferenceLabel = (item: RawParsedProduct): string => {
-    const raw = item.name;
-    const ascii = normalizeAsciiLower(raw);
-    const highlights: string[] = [];
+  if (/zp\/a/.test(ascii)) {
+    highlights.push('Bản ZP/A');
+  }
 
-    if (/hoa\s*toc.*hcm/.test(ascii)) {
-      highlights.push('Hỏa tốc HCM');
-    } else if (/hoa\s*toc/.test(ascii)) {
-      highlights.push('Giao hỏa tốc');
-    }
+  if (/visai|vi\s*sai/.test(ascii)) {
+    highlights.push('Cầu vi sai chống lật');
+  }
 
-    if (/chinh\s*hang|\bmall\b/.test(ascii)) {
-      highlights.push('Bản Chính hãng');
-    }
+  if (/3\s*che\s*do|ba\s*che\s*do/.test(ascii)) {
+    highlights.push('3 chế độ lái');
+  }
 
-    if (/zp\/a/.test(ascii)) {
-      highlights.push('Bản ZP/A');
-    }
+  const wattMatch = raw.match(/\b(\d{3,4})\s*w\b/i);
+  if (wattMatch) {
+    highlights.push(`Động cơ ${wattMatch[1]}W`);
+  }
 
-    if (/visai|vi\s*sai/.test(ascii)) {
-      highlights.push('Cầu vi sai chống lật');
-    }
+  if (/4\s*binh.*48v\s*15ah|48v\s*15ah/.test(ascii)) {
+    highlights.push('4 bình 48V-15Ah / Pin Lithium');
+  } else if (/pin\s*lithium/.test(ascii)) {
+    highlights.push('Pin Lithium');
+  } else if (/newber/.test(ascii)) {
+    highlights.push('Mẫu Newber');
+  }
 
-    if (/3\s*che\s*do|ba\s*che\s*do/.test(ascii)) {
-      highlights.push('3 chế độ lái');
-    }
+  const yearMatch = raw.match(/\b(2026|2025)\b/);
+  if (yearMatch) {
+    highlights.push(`Bản ${yearMatch[1]}`);
+  }
 
-    const wattMatch = raw.match(/\b(\d{3,4})\s*w\b/i);
-    if (wattMatch) {
-      highlights.push(`Động cơ ${wattMatch[1]}W`);
-    }
+  const bhMatch = ascii.match(/(?:bh|bao\s*hanh)\s*(\d+)\s*thang/);
+  if (bhMatch && highlights.length < 3) {
+    highlights.push(`BH ${bhMatch[1]} tháng`);
+  }
 
-    if (/4\s*binh.*48v\s*15ah|48v\s*15ah/.test(ascii)) {
-      highlights.push('4 bình 48V-15Ah / Pin Lithium');
-    } else if (/pin\s*lithium/.test(ascii)) {
-      highlights.push('Pin Lithium');
-    } else if (/newber/.test(ascii)) {
-      highlights.push('Mẫu Newber');
-    }
+  if (/order|oder/.test(ascii)) {
+    highlights.push('Hàng Order');
+  }
 
-    const yearMatch = raw.match(/\b(2026|2025)\b/);
-    if (yearMatch) {
-      highlights.push(`Bản ${yearMatch[1]}`);
-    }
+  if (/tan\s*trang/.test(ascii)) {
+    highlights.push('Máy tân trang đẹp 95–99%');
+  } else if (/may\s*cu|da\s*qua\s*su\s*dung/.test(ascii)) {
+    highlights.push('Máy đã qua sử dụng');
+  }
 
-    const bhMatch = ascii.match(/(?:bh|bao\s*hanh)\s*(\d+)\s*thang/);
-    if (bhMatch && highlights.length < 3) {
-      highlights.push(`BH ${bhMatch[1]} tháng`);
-    }
+  if (/tang\s*(?:kem\s*)?(?:cap\s*sac|kinh|pk|phu\s*kien)/.test(ascii) && highlights.length < 3) {
+    highlights.push('Tặng phụ kiện');
+  }
 
-    if (/order|oder/.test(ascii)) {
-      highlights.push('Hàng Order');
-    }
+  const uniqueHighlights = Array.from(new Set(highlights)).slice(0, 3);
+  if (uniqueHighlights.length > 0) {
+    return uniqueHighlights.join(' · ');
+  }
 
-    if (/tan\s*trang/.test(ascii)) {
-      highlights.push('Máy tân trang đẹp 95–99%');
-    } else if (/may\s*cu|da\s*qua\s*su\s*dung/.test(ascii)) {
-      highlights.push('Máy đã qua sử dụng');
-    }
+  return item.shopLabel || 'Phiên bản tiêu chuẩn';
+}
 
-    if (/tang\s*(?:kem\s*)?(?:cap\s*sac|kinh|pk|phu\s*kien)/.test(ascii) && highlights.length < 3) {
-      highlights.push('Tặng phụ kiện');
-    }
+function representativeScore(item: RawParsedProduct): number {
+  const base = item.soldCountNumber > 0 ? item.soldCountNumber : 0;
+  const officialBoost = item.isOfficial ? base + 100 : 0;
+  return base + officialBoost;
+}
 
-    const uniqueHighlights = Array.from(new Set(highlights)).slice(0, 3);
-    if (uniqueHighlights.length > 0) {
-      return uniqueHighlights.join(' · ');
-    }
-
-    return item.shopLabel || 'Phiên bản tiêu chuẩn';
-  };
-
-  const droppedSamples: DroppedRowDiagnostic[] = [];
-  const recordDrop = (
+interface ParseAccumulator {
+  headers: ResolvedSheetHeaders;
+  emptyCounts: Record<DroppedRowReasonCode, number>;
+  droppedSamples: DroppedRowDiagnostic[];
+  missingPriceWarnings: number;
+  missingImageWarnings: number;
+  duplicateSlugDisambiguatedCount: number;
+  seenUrlsByCategory: Set<string>;
+  seenUrlsAnyCategory: Set<string>;
+  usedRawSlugs: Set<string>;
+  rawProducts: RawParsedProduct[];
+  recordDrop: (
     sheetRowNumber: number,
     productName: string,
     code: DroppedRowReasonCode,
     detail: string,
-  ) => {
-    emptyCounts[code] += 1;
-    if (droppedSamples.length < 20) {
-      droppedSamples.push({
-        dong_trong_sheet: sheetRowNumber,
-        ten_san_pham: productName || '(Trống tên sản phẩm)',
-        ly_do: detail,
-        ma_ly_do: code,
-      });
-    }
-  };
+  ) => void;
+}
 
-  let missingPriceWarnings = 0;
-  let missingImageWarnings = 0;
-  let duplicateSlugDisambiguatedCount = 0;
-
-  const seenUrlsByCategory = new Set<string>();
-  const seenUrlsAnyCategory = new Set<string>();
-  const usedRawSlugs = new Set<string>();
-  const rawProducts: RawParsedProduct[] = [];
-
-  const totalCsvRows = parsedCsv.data.length;
-
-  for (let idx = 0; idx < totalCsvRows; idx++) {
-    const rowObj = parsedCsv.data[idx];
-    const rowIndex = idx + 1;
-    const sheetRowNumber = idx + 2; // Hàng 1 là tiêu đề
-
-    if (!rowObj || typeof rowObj !== 'object') {
-      recordDrop(sheetRowNumber, '', 'bo_loc_khac', 'Dòng CSV không hợp lệ');
-      continue;
-    }
-
-    const categoryName = getCell(rowObj, headerCategory) || 'Sản phẩm khác';
-    const rawName = getCell(rowObj, headerName);
-    const name = sanitizeProductText(rawName, { field: 'title' }) || rawName;
-    const rawPrice = getCell(rowObj, headerPrice);
-    const rawOriginalPrice = getCell(rowObj, headerOriginalPrice);
-    const rawSold = getCell(rowObj, headerSold);
-    const rawAffiliateCell = getCell(rowObj, headerAffiliateLink);
-    const rawProductCell = getCell(rowObj, headerProductLink);
-    const rawLink = rawAffiliateCell || rawProductCell;
-    const affiliateUrl = buildShopeeAffiliateUrl(rawLink);
-
-    const images = imageHeaders
-      .map((imgHeader) => getCell(rowObj, imgHeader))
-      .flatMap((cell) => cell.split(/[\n,;]+/))
-      .map((item) => normalizeProductImageUrl(item))
-      .filter(Boolean);
-    const image = images[0] || '';
-
-    const explicitBadge = getCell(rowObj, headerBadge) || undefined;
-    const explicitGroupId = getCell(rowObj, headerGroupId);
-    const priorityGroup = getCell(rowObj, headerPriorityGroup);
-    const rawFeatured = getCell(rowObj, headerFeatured);
-    let featuredOrder: number | undefined;
-    if (rawFeatured) {
-      const normFeat = normalizeHeaderKey(rawFeatured);
-      const numMatch = normFeat.match(/^\d+$/);
-      if (numMatch) {
-        const parsedNum = Number.parseInt(numMatch[0], 10);
-        if (parsedNum > 0) featuredOrder = parsedNum;
-      } else if (['x', 'co', 'yes', 'true', 'hot', 'main', 'chinh', 'ok', 'ghim'].includes(normFeat)) {
-        featuredOrder = 100;
+function createParseAccumulator(headers: ResolvedSheetHeaders): ParseAccumulator {
+  const emptyCounts = createEmptyDroppedCounts();
+  const droppedSamples: DroppedRowDiagnostic[] = [];
+  return {
+    headers,
+    emptyCounts,
+    droppedSamples,
+    missingPriceWarnings: 0,
+    missingImageWarnings: 0,
+    duplicateSlugDisambiguatedCount: 0,
+    seenUrlsByCategory: new Set<string>(),
+    seenUrlsAnyCategory: new Set<string>(),
+    usedRawSlugs: new Set<string>(),
+    rawProducts: [],
+    recordDrop(sheetRowNumber, productName, code, detail) {
+      emptyCounts[code] += 1;
+      if (droppedSamples.length < 20) {
+        droppedSamples.push({
+          dong_trong_sheet: sheetRowNumber,
+          ten_san_pham: productName || '(Trống tên sản phẩm)',
+          ly_do: detail,
+          ma_ly_do: code,
+        });
       }
-    }
-    const urlIds = extractShopeeIdsFromUrl(rawLink);
-    const shopId = getCell(rowObj, headerShopId) || urlIds.shopId || '';
-    const itemId = getCell(rowObj, headerItemId) || urlIds.itemId || '';
-    const rawDescription = getCell(rowObj, headerDescription);
-    // Defer full regex sanitization of long Markdown descriptions until detail view / search / JSON-LD
-    // to eliminate multi-second main-thread blocking (TBT) when parsing 800+ rows on mobile.
-    const description = rawDescription ? rawDescription.trim() : '';
-    const rawSpecs = getCell(rowObj, headerSpecs);
-    const rawPros = getCell(rowObj, headerPros);
-    const rawCons = getCell(rowObj, headerCons);
-    const rawReviewContent = getCell(rowObj, headerReviewContent);
-    const priceUpdatedAt = getCell(rowObj, headerPriceUpdatedAt);
-    const dupMarker = getCell(rowObj, headerDup);
+    },
+  };
+}
 
-    if (!rawName) {
-      recordDrop(sheetRowNumber, '', 'thieu_ten', 'Thiếu cột "Tên Sản Phẩm"');
-      continue;
-    }
+function getArrayCell(row: string[], colIdx: number): string {
+  if (colIdx < 0 || colIdx >= row.length) return '';
+  const val = row[colIdx];
+  return val ? val.trim() : '';
+}
 
-    if (!affiliateUrl || !affiliateUrl.startsWith('http')) {
-      recordDrop(
-        sheetRowNumber,
-        rawName,
-        'thieu_link',
-        rawLink
-          ? `Link sản phẩm không hợp lệ: ${rawLink.slice(0, 60)}`
-          : 'Thiếu cột "Link sản phẩm"',
-      );
-      continue;
-    }
+function processSheetRow(row: string[], idx: number, acc: ParseAccumulator): void {
+  const rowIndex = idx + 1;
+  const sheetRowNumber = idx + 2; // Hàng 1 là tiêu đề
 
-    const categorySlug = slugifyCategory(categoryName);
-    const dedupeKey = `${categorySlug}::${affiliateUrl}`;
-    if (seenUrlsByCategory.has(dedupeKey)) {
-      recordDrop(
-        sheetRowNumber,
-        rawName,
-        'trung_url',
-        'Trùng hoàn toàn Link sản phẩm trong cùng Danh Mục',
-      );
-      continue;
-    }
-    if (dupMarker && dupMarker !== '1' && seenUrlsAnyCategory.has(affiliateUrl)) {
-      recordDrop(
-        sheetRowNumber,
-        rawName,
-        'loc_trung_khac_1',
-        `Cột "Lọc trùng" = "${dupMarker}" (≠ 1) và trùng Link sản phẩm đã tồn tại`,
-      );
-      continue;
-    }
-    seenUrlsByCategory.add(dedupeKey);
-    seenUrlsAnyCategory.add(affiliateUrl);
-
-    const { salePrice, maxPrice, priceText } = parsePriceField(rawPrice);
-    if (salePrice <= 0) {
-      missingPriceWarnings += 1;
-    }
-    if (!image) {
-      missingImageWarnings += 1;
-    }
-
-    const originalPrice = rawOriginalPrice ? parseVndNumber(rawOriginalPrice) : undefined;
-    const { count: soldCountNumber, label: soldCountLabel } = parseSoldCount(rawSold);
-
-    const sku = `HBB-${String(rowIndex).padStart(4, '0')}`;
-    const baseSlug = createSlug(rawName, 65) || `san-pham-${sku.toLowerCase()}`;
-    const slugResolution = buildUniqueSlug(baseSlug, usedRawSlugs, itemId, shopId, sku);
-    const rawSlug = slugResolution.slug;
-    if (slugResolution.wasDisambiguated) {
-      duplicateSlugDisambiguatedCount += 1;
-    }
-
-    const enrichment = getProductReviewEnrichment(sku, rawSlug, rawProducts.length + 1);
-    const specs = (rawSpecs ? parseSpecList(rawSpecs) : undefined) || enrichment?.specs;
-    const pros = (rawPros ? parseBulletList(rawPros) : undefined) || enrichment?.pros;
-    const cons = (rawCons ? parseBulletList(rawCons) : undefined) || enrichment?.cons;
-    const reviewContent = rawReviewContent || enrichment?.reviewContent;
-    const isOfficial =
-      rawName.toLowerCase().includes('chính hãng') || rawName.toLowerCase().includes('mall');
-
-    // Chỉ gộp nhóm khi bảng tính có cột Group ID / Mã nhóm rõ ràng (KHÔNG tự gộp mơ hồ làm ẩn sản phẩm)
-    const normalizedExplicitGroup = explicitGroupId ? createSlug(explicitGroupId, 60) : '';
-    const groupId = normalizedExplicitGroup || `single-${sku.toLowerCase()}`;
-
-    rawProducts.push({
-      id: `sheet-row-${rowIndex}`,
-      sku,
-      slug: rawSlug,
-      groupId,
-      canonicalSlug: rawSlug,
-      aliasSlugs: [],
-      mergedSkus: [sku],
-      groupOffers: [],
-      name,
-      categoryName,
-      categorySlug,
-      salePrice,
-      maxPrice,
-      priceText,
-      originalPrice: originalPrice && originalPrice > salePrice ? originalPrice : undefined,
-      priceUpdatedAt: priceUpdatedAt || undefined,
-      shopId: shopId || undefined,
-      itemId: itemId || undefined,
-      priorityGroup: priorityGroup || undefined,
-      featuredOrder,
-      soldCountNumber,
-      soldCountLabel,
-      badge: parseExplicitBadge(explicitBadge),
-      shopLabel: isOfficial ? 'Chính hãng' : 'Gian hàng uy tín',
-      affiliateUrl,
-      image,
-      images,
-      description: description || undefined,
-      specs,
-      pros,
-      cons,
-      reviewContent: reviewContent || undefined,
-      rowIndex,
-      sheetRowNumber,
-      explicitGroupId,
-      isOfficial,
-    });
+  if (!Array.isArray(row)) {
+    acc.recordDrop(sheetRowNumber, '', 'bo_loc_khac', 'Dòng CSV không hợp lệ');
+    return;
   }
 
-  // Chỉ gộp khi có nhiều sản phẩm cùng explicit Group ID
+  const h = acc.headers;
+  const rawName = getArrayCell(row, h.idxName);
+  if (!rawName) {
+    acc.recordDrop(sheetRowNumber, '', 'thieu_ten', 'Thiếu cột "Tên Sản Phẩm"');
+    return;
+  }
+
+  const rawAffiliateCell = getArrayCell(row, h.idxAffiliateLink);
+  const rawProductCell = getArrayCell(row, h.idxProductLink);
+  const rawLink = rawAffiliateCell || rawProductCell;
+  const affiliateUrl = buildShopeeAffiliateUrl(rawLink);
+
+  if (!affiliateUrl || !affiliateUrl.startsWith('http')) {
+    acc.recordDrop(
+      sheetRowNumber,
+      rawName,
+      'thieu_link',
+      rawLink
+        ? `Link sản phẩm không hợp lệ: ${rawLink.slice(0, 60)}`
+        : 'Thiếu cột "Link sản phẩm"',
+    );
+    return;
+  }
+
+  const categoryName = getArrayCell(row, h.idxCategory) || 'Sản phẩm khác';
+  const categorySlug = slugifyCategory(categoryName);
+  const dedupeKey = `${categorySlug}::${affiliateUrl}`;
+  if (acc.seenUrlsByCategory.has(dedupeKey)) {
+    acc.recordDrop(
+      sheetRowNumber,
+      rawName,
+      'trung_url',
+      'Trùng hoàn toàn Link sản phẩm trong cùng Danh Mục',
+    );
+    return;
+  }
+
+  const dupMarker = getArrayCell(row, h.idxDup);
+  if (dupMarker && dupMarker !== '1' && acc.seenUrlsAnyCategory.has(affiliateUrl)) {
+    acc.recordDrop(
+      sheetRowNumber,
+      rawName,
+      'loc_trung_khac_1',
+      `Cột "Lọc trùng" = "${dupMarker}" (≠ 1) và trùng Link sản phẩm đã tồn tại`,
+    );
+    return;
+  }
+  acc.seenUrlsByCategory.add(dedupeKey);
+  acc.seenUrlsAnyCategory.add(affiliateUrl);
+
+  // Fast-path: only invoke expensive regex title sanitizer when rawName contains special artifacts;
+  // full sanitization still runs lazily in detail view & JSON-LD metadata.
+  const name = NEEDS_TITLE_SANITIZE_RE.test(rawName)
+    ? sanitizeProductText(rawName, { field: 'title' }) || rawName
+    : rawName;
+
+  const images: string[] = [];
+  for (let i = 0; i < h.idxImages.length; i++) {
+    const cell = getArrayCell(row, h.idxImages[i]);
+    if (!cell) continue;
+    if (cell.includes('\n') || cell.includes(',') || cell.includes(';')) {
+      const parts = cell.split(/[\n,;]+/);
+      for (let p = 0; p < parts.length; p++) {
+        const normalized = normalizeProductImageUrl(parts[p]);
+        if (normalized) images.push(normalized);
+      }
+    } else {
+      const normalized = normalizeProductImageUrl(cell);
+      if (normalized) images.push(normalized);
+    }
+  }
+  const image = images[0] || '';
+
+  const rawPrice = getArrayCell(row, h.idxPrice);
+  const { salePrice, maxPrice, priceText } = parsePriceField(rawPrice);
+  if (salePrice <= 0) {
+    acc.missingPriceWarnings += 1;
+  }
+  if (!image) {
+    acc.missingImageWarnings += 1;
+  }
+
+  const rawOriginalPrice = getArrayCell(row, h.idxOriginalPrice);
+  const originalPrice = rawOriginalPrice ? parseVndNumber(rawOriginalPrice) : undefined;
+  const { count: soldCountNumber, label: soldCountLabel } = parseSoldCount(
+    getArrayCell(row, h.idxSold),
+  );
+
+  const explicitBadge = getArrayCell(row, h.idxBadge) || undefined;
+  const explicitGroupId = getArrayCell(row, h.idxGroupId);
+  const priorityGroup = getArrayCell(row, h.idxPriorityGroup);
+  const rawFeatured = getArrayCell(row, h.idxFeatured);
+  let featuredOrder: number | undefined;
+  if (rawFeatured) {
+    const normFeat = normalizeHeaderKey(rawFeatured);
+    if (/^\d+$/.test(normFeat)) {
+      const parsedNum = Number.parseInt(normFeat, 10);
+      if (parsedNum > 0) featuredOrder = parsedNum;
+    } else if (FEATURED_TRUE_TOKENS.has(normFeat)) {
+      featuredOrder = 100;
+    }
+  }
+
+  const urlIds = extractShopeeIdsFromUrl(rawLink);
+  const shopId = getArrayCell(row, h.idxShopId) || urlIds.shopId || '';
+  const itemId = getArrayCell(row, h.idxItemId) || urlIds.itemId || '';
+  // Defer full regex sanitization of long Markdown descriptions until detail view / search / JSON-LD
+  // to eliminate multi-second main-thread blocking (TBT) when parsing 800+ rows on mobile.
+  const description = getArrayCell(row, h.idxDescription);
+  const rawSpecs = getArrayCell(row, h.idxSpecs);
+  const rawPros = getArrayCell(row, h.idxPros);
+  const rawCons = getArrayCell(row, h.idxCons);
+  const rawReviewContent = getArrayCell(row, h.idxReviewContent);
+  const priceUpdatedAt = getArrayCell(row, h.idxPriceUpdatedAt);
+
+  const sku = `HBB-${String(rowIndex).padStart(4, '0')}`;
+  const baseSlug = createSlug(rawName, 65) || `san-pham-${sku.toLowerCase()}`;
+  const slugResolution = buildUniqueSlug(baseSlug, acc.usedRawSlugs, itemId, shopId, sku);
+  const rawSlug = slugResolution.slug;
+  if (slugResolution.wasDisambiguated) {
+    acc.duplicateSlugDisambiguatedCount += 1;
+  }
+
+  const enrichment = getProductReviewEnrichment(sku, rawSlug, acc.rawProducts.length + 1);
+  const specs = (rawSpecs ? parseSpecList(rawSpecs) : undefined) || enrichment?.specs;
+  const pros = (rawPros ? parseBulletList(rawPros) : undefined) || enrichment?.pros;
+  const cons = (rawCons ? parseBulletList(rawCons) : undefined) || enrichment?.cons;
+  const reviewContent = rawReviewContent || enrichment?.reviewContent;
+  const rawNameLower = rawName.toLowerCase();
+  const isOfficial = rawNameLower.includes('chính hãng') || rawNameLower.includes('mall');
+
+  // Chỉ gộp nhóm khi bảng tính có cột Group ID / Mã nhóm rõ ràng (KHÔNG tự gộp mơ hồ làm ẩn sản phẩm)
+  const normalizedExplicitGroup = explicitGroupId ? createSlug(explicitGroupId, 60) : '';
+  const groupId = normalizedExplicitGroup || `single-${sku.toLowerCase()}`;
+
+  acc.rawProducts.push({
+    id: `sheet-row-${rowIndex}`,
+    sku,
+    slug: rawSlug,
+    groupId,
+    canonicalSlug: rawSlug,
+    aliasSlugs: [],
+    mergedSkus: [sku],
+    groupOffers: [],
+    name,
+    categoryName,
+    categorySlug,
+    salePrice,
+    maxPrice,
+    priceText,
+    originalPrice: originalPrice && originalPrice > salePrice ? originalPrice : undefined,
+    priceUpdatedAt: priceUpdatedAt || undefined,
+    shopId: shopId || undefined,
+    itemId: itemId || undefined,
+    priorityGroup: priorityGroup || undefined,
+    featuredOrder,
+    soldCountNumber,
+    soldCountLabel,
+    badge: parseExplicitBadge(explicitBadge),
+    shopLabel: isOfficial ? 'Chính hãng' : 'Gian hàng uy tín',
+    affiliateUrl,
+    image,
+    images,
+    description: description || undefined,
+    specs,
+    pros,
+    cons,
+    reviewContent: reviewContent || undefined,
+    rowIndex,
+    sheetRowNumber,
+    explicitGroupId,
+    isOfficial,
+  });
+}
+
+function finalizeGroupEntry(
+  groupId: string,
+  members: RawParsedProduct[],
+  finalUsedSlugs: Set<string>,
+  acc: ParseAccumulator,
+): { firstRowIndex: number; product: ProductItem } {
+  const firstRowIndex =
+    members.length === 1 ? members[0].rowIndex : Math.min(...members.map((m) => m.rowIndex));
+
+  const sortedMembers =
+    members.length === 1
+      ? members
+      : [...members].sort((a, b) => {
+          const aHasVisualAndPrice = a.image && a.salePrice > 0 ? 1 : 0;
+          const bHasVisualAndPrice = b.image && b.salePrice > 0 ? 1 : 0;
+          if (bHasVisualAndPrice !== aHasVisualAndPrice) {
+            return bHasVisualAndPrice - aHasVisualAndPrice;
+          }
+
+          const scoreDiff = representativeScore(b) - representativeScore(a);
+          if (scoreDiff !== 0) return scoreDiff;
+
+          if (b.soldCountNumber !== a.soldCountNumber) {
+            return b.soldCountNumber - a.soldCountNumber;
+          }
+
+          if (a.salePrice > 0 && b.salePrice > 0 && a.salePrice !== b.salePrice) {
+            return a.salePrice - b.salePrice;
+          }
+
+          return a.rowIndex - b.rowIndex;
+        });
+
+  const rep = sortedMembers[0];
+
+  if (sortedMembers.length > 1) {
+    for (let mIdx = 1; mIdx < sortedMembers.length; mIdx++) {
+      const mergedMember = sortedMembers[mIdx];
+      acc.recordDrop(
+        mergedMember.sheetRowNumber,
+        mergedMember.name,
+        'gop_nhom_group_id',
+        `Gộp vào bảng so sánh của nhóm Group ID "${groupId}" (đại diện: ${rep.sku})`,
+      );
+    }
+  }
+
+  const baseCanonicalSlug =
+    members.length > 1
+      ? createSlug(rep.name.replace(/[-–]\s*(?:h[aà]ng\s*)?o(?:r)?der\b/gi, ' '), 65) || rep.slug
+      : rep.slug;
+
+  const finalSlugRes = buildUniqueSlug(
+    baseCanonicalSlug,
+    finalUsedSlugs,
+    rep.itemId || '',
+    rep.shopId || '',
+    rep.sku,
+  );
+  const canonicalSlug = finalSlugRes.slug;
+
+  const aliasSlugs =
+    members.length === 1
+      ? []
+      : Array.from(
+          new Set(
+            members
+              .map((m) => m.slug)
+              .filter((s) => s && s.toLowerCase() !== canonicalSlug.toLowerCase()),
+          ),
+        );
+  const mergedSkus =
+    members.length === 1 ? [rep.sku] : Array.from(new Set(members.map((m) => m.sku)));
+
+  const mergedSpecs =
+    members.length === 1 ? rep.specs : rep.specs || members.find((m) => m.specs?.length)?.specs;
+  const mergedPros =
+    members.length === 1 ? rep.pros : rep.pros || members.find((m) => m.pros?.length)?.pros;
+  const mergedCons =
+    members.length === 1 ? rep.cons : rep.cons || members.find((m) => m.cons?.length)?.cons;
+  const mergedReviewContent =
+    members.length === 1
+      ? rep.reviewContent
+      : rep.reviewContent || members.find((m) => m.reviewContent)?.reviewContent;
+  const mergedDescription =
+    members.length === 1
+      ? rep.description
+      : rep.description || members.find((m) => m.description)?.description;
+  const mergedPriceUpdatedAt =
+    members.length === 1
+      ? rep.priceUpdatedAt
+      : rep.priceUpdatedAt || members.find((m) => m.priceUpdatedAt)?.priceUpdatedAt;
+
+  // Only populate groupOffers when a group genuinely has multiple offers to compare.
+  // Single-item groups save ~1 MB of duplicated memory & localStorage JSON with zero behavior change.
+  const groupOffers: ProductOfferItem[] =
+    sortedMembers.length > 1
+      ? sortedMembers.map((member, idx) => ({
+          id: member.id,
+          sku: member.sku,
+          originalSlug: member.slug,
+          name: member.name,
+          differenceLabel: buildOfferDifferenceLabel(member),
+          salePrice: member.salePrice,
+          maxPrice: member.maxPrice,
+          priceText: member.priceText,
+          originalPrice: member.originalPrice,
+          priceUpdatedAt: member.priceUpdatedAt || mergedPriceUpdatedAt,
+          shopId: member.shopId,
+          itemId: member.itemId,
+          priorityGroup: member.priorityGroup,
+          soldCountNumber: member.soldCountNumber,
+          soldCountLabel: member.soldCountLabel,
+          shopLabel: member.shopLabel,
+          affiliateUrl: member.affiliateUrl,
+          image: member.image || rep.image,
+          isRepresentative: idx === 0,
+        }))
+      : [];
+
+  const {
+    rowIndex: _rowIndex,
+    sheetRowNumber: _sheetRowNumber,
+    explicitGroupId: _explicitGroupId,
+    isOfficial: _isOfficial,
+    ...repProductFields
+  } = rep;
+
+  return {
+    firstRowIndex,
+    product: {
+      ...repProductFields,
+      slug: canonicalSlug,
+      groupId,
+      canonicalSlug,
+      aliasSlugs,
+      mergedSkus,
+      groupOffers,
+      priceUpdatedAt: mergedPriceUpdatedAt,
+      description: mergedDescription,
+      specs: mergedSpecs,
+      pros: mergedPros,
+      cons: mergedCons,
+      reviewContent: mergedReviewContent,
+    },
+  };
+}
+
+function buildDiagnosticsFromAccumulator(
+  acc: ParseAccumulator,
+  totalCsvRows: number,
+  finalProductsCount: number,
+  csvParseErrors: number,
+): SheetParseDiagnostics {
+  const h = acc.headers;
+  return {
+    tong_dong_CSV_tai_ve: totalCsvRows,
+    tong_dong_hien_thi_tren_web: finalProductsCount,
+    so_dong_bi_loai: Math.max(0, totalCsvRows - finalProductsCount),
+    so_dong_bi_loai_theo_ly_do: acc.emptyCounts,
+    canh_bao_du_lieu_trong: {
+      khong_co_gia: acc.missingPriceWarnings,
+      khong_co_anh: acc.missingImageWarnings,
+      trung_slug_da_them_hau_to_item_id: acc.duplicateSlugDisambiguatedCount,
+    },
+    toi_da_20_dong_dau_bi_loai: acc.droppedSamples,
+    cot_da_nhan_dien: {
+      danh_muc: h.headerCategory,
+      ten_san_pham: h.headerName,
+      gia_ban: h.headerPrice,
+      gia_goc: h.headerOriginalPrice,
+      luot_ban: h.headerSold,
+      link_san_pham: h.headerProductLink,
+      link_affiliate: h.headerAffiliateLink,
+      hinh_anh: h.imageHeaders,
+      mo_ta: h.headerDescription,
+      loc_trung: h.headerDup,
+      shop_id: h.headerShopId,
+      item_id: h.headerItemId,
+      nhom_uu_tien: h.headerPriorityGroup,
+      nhan: h.headerBadge,
+      tieu_diem: h.headerFeatured,
+      ngay_cap_nhat: h.headerPriceUpdatedAt,
+      group_id: h.headerGroupId,
+    },
+    csv_parse_errors: csvParseErrors,
+  };
+}
+
+function parseCsvTableSync(cleanText: string): {
+  fields: string[];
+  rows: string[][];
+  errorCount: number;
+} {
+  const parsed = Papa.parse<string[]>(cleanText, {
+    header: false,
+    skipEmptyLines: 'greedy',
+  });
+  const allRows = parsed.data || [];
+  if (allRows.length === 0) {
+    return { fields: [], rows: [], errorCount: parsed.errors.length };
+  }
+  const fields = (allRows[0] || []).map((header, index) => {
+    const trimmed = String(header ?? '').trim();
+    return trimmed || `__empty_col_${index}`;
+  });
+  return {
+    fields,
+    rows: allRows.slice(1),
+    errorCount: parsed.errors.length,
+  };
+}
+
+const CSV_WORKER_SOURCE = `
+self.onmessage = function(e) {
+  try {
+    var text = e.data || '';
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    var len = text.length;
+    var rows = [];
+    var row = [];
+    var field = '';
+    var i = 0;
+    var inQuotes = false;
+    var hasNonWhitespace = false;
+
+    while (i < len) {
+      var ch = text.charCodeAt(i);
+      if (inQuotes) {
+        if (ch === 34) {
+          if (i + 1 < len && text.charCodeAt(i + 1) === 34) {
+            field += '"';
+            i += 2;
+            continue;
+          }
+          inQuotes = false;
+          i++;
+          continue;
+        }
+        var start = i;
+        while (i < len && text.charCodeAt(i) !== 34) i++;
+        var chunk = text.slice(start, i);
+        field += chunk;
+        if (!hasNonWhitespace && chunk.trim().length > 0) hasNonWhitespace = true;
+        continue;
+      }
+
+      if (ch === 34 && field.length === 0) {
+        inQuotes = true;
+        i++;
+        continue;
+      }
+      if (ch === 44) {
+        row.push(field);
+        field = '';
+        i++;
+        continue;
+      }
+      if (ch === 13 || ch === 10) {
+        row.push(field);
+        if (hasNonWhitespace) rows.push(row);
+        row = [];
+        field = '';
+        hasNonWhitespace = false;
+        if (ch === 13 && i + 1 < len && text.charCodeAt(i + 1) === 10) i++;
+        i++;
+        continue;
+      }
+      var segStart = i;
+      while (i < len) {
+        var c = text.charCodeAt(i);
+        if (c === 44 || c === 13 || c === 10 || c === 34) break;
+        i++;
+      }
+      var seg = text.slice(segStart, i);
+      field += seg;
+      if (!hasNonWhitespace && seg.trim().length > 0) hasNonWhitespace = true;
+    }
+
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      if (hasNonWhitespace) rows.push(row);
+    }
+
+    if (rows.length === 0) {
+      self.postMessage({ fields: [], rows: [], errorCount: 0 });
+      return;
+    }
+
+    var rawHeader = rows[0];
+    var fields = new Array(rawHeader.length);
+    for (var h = 0; h < rawHeader.length; h++) {
+      var trimmed = (rawHeader[h] || '').trim();
+      fields[h] = trimmed || ('__empty_col_' + h);
+    }
+    self.postMessage({ fields: fields, rows: rows.slice(1), errorCount: 0 });
+  } catch (err) {
+    self.postMessage({ error: String(err) });
+  }
+};
+`;
+
+function parseCsvTableInWorker(
+  cleanText: string,
+  signal?: AbortSignal,
+): Promise<{ fields: string[]; rows: string[][]; errorCount: number } | null> {
+  if (
+    typeof Worker === 'undefined' ||
+    typeof Blob === 'undefined' ||
+    typeof URL === 'undefined' ||
+    typeof URL.createObjectURL !== 'function'
+  ) {
+    return Promise.resolve(null);
+  }
+
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+
+    let worker: Worker | null = null;
+    let blobUrl: string | null = null;
+    let settled = false;
+
+    const cleanup = () => {
+      if (signal) signal.removeEventListener('abort', handleAbort);
+      if (worker) {
+        worker.terminate();
+        worker = null;
+      }
+      if (blobUrl) {
+        URL.revokeObjectURL(blobUrl);
+        blobUrl = null;
+      }
+    };
+
+    const handleAbort = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+
+    try {
+      const blob = new Blob([CSV_WORKER_SOURCE], { type: 'application/javascript' });
+      blobUrl = URL.createObjectURL(blob);
+      worker = new Worker(blobUrl);
+    } catch {
+      cleanup();
+      resolve(null);
+      return;
+    }
+
+    if (signal) {
+      signal.addEventListener('abort', handleAbort, { once: true });
+    }
+
+    worker.onmessage = (event: MessageEvent) => {
+      if (settled) return;
+      settled = true;
+      const data = event.data as
+        | { fields: string[]; rows: string[][]; errorCount: number }
+        | { error: string };
+      cleanup();
+      if (!data || 'error' in data || !Array.isArray(data.fields) || !Array.isArray(data.rows)) {
+        resolve(null);
+        return;
+      }
+      resolve(data);
+    };
+
+    worker.onerror = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(null);
+    };
+
+    worker.postMessage(cleanText);
+  });
+}
+
+function yieldToMainThread(signal?: AbortSignal): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    let onAbort: (() => void) | null = null;
+    const timer = setTimeout(() => {
+      if (signal && onAbort) {
+        signal.removeEventListener('abort', onAbort);
+      }
+      if (signal?.aborted) {
+        reject(new DOMException('Aborted', 'AbortError'));
+        return;
+      }
+      resolve();
+    }, 0);
+    if (signal) {
+      onAbort = () => {
+        clearTimeout(timer);
+        reject(new DOMException('Aborted', 'AbortError'));
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+  });
+}
+
+function buildGroupedMap(rawProducts: RawParsedProduct[]): Map<string, RawParsedProduct[]> {
   const groupedMap = new Map<string, RawParsedProduct[]>();
-  for (const item of rawProducts) {
+  for (let i = 0; i < rawProducts.length; i++) {
+    const item = rawProducts[i];
     const existing = groupedMap.get(item.groupId);
     if (existing) {
       existing.push(item);
@@ -1254,174 +1817,107 @@ export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResu
       groupedMap.set(item.groupId, [item]);
     }
   }
+  return groupedMap;
+}
 
-  const representativeScore = (item: RawParsedProduct): number => {
-    const base = item.soldCountNumber > 0 ? item.soldCountNumber : 0;
-    const officialBoost = item.isOfficial ? base + 100 : 0;
-    return base + officialBoost;
-  };
+export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResult {
+  const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
+  if (!cleanText.trim()) return createEmptyResult();
 
+  const table = parseCsvTableSync(cleanText);
+  const headers = resolveSheetHeaders(table.fields);
+  const acc = createParseAccumulator(headers);
+  const totalCsvRows = table.rows.length;
+
+  for (let idx = 0; idx < totalCsvRows; idx++) {
+    processSheetRow(table.rows[idx], idx, acc);
+  }
+
+  const groupedMap = buildGroupedMap(acc.rawProducts);
   const finalUsedSlugs = new Set<string>();
   const deduplicated: Array<{ firstRowIndex: number; product: ProductItem }> = [];
 
   for (const [groupId, members] of groupedMap.entries()) {
-    const firstRowIndex = Math.min(...members.map((m) => m.rowIndex));
-
-    const sortedMembers = [...members].sort((a, b) => {
-      const aHasVisualAndPrice = a.image && a.salePrice > 0 ? 1 : 0;
-      const bHasVisualAndPrice = b.image && b.salePrice > 0 ? 1 : 0;
-      if (bHasVisualAndPrice !== aHasVisualAndPrice) {
-        return bHasVisualAndPrice - aHasVisualAndPrice;
-      }
-
-      const scoreDiff = representativeScore(b) - representativeScore(a);
-      if (scoreDiff !== 0) return scoreDiff;
-
-      if (b.soldCountNumber !== a.soldCountNumber) {
-        return b.soldCountNumber - a.soldCountNumber;
-      }
-
-      if (a.salePrice > 0 && b.salePrice > 0 && a.salePrice !== b.salePrice) {
-        return a.salePrice - b.salePrice;
-      }
-
-      return a.rowIndex - b.rowIndex;
-    });
-
-    const rep = sortedMembers[0];
-
-    if (sortedMembers.length > 1) {
-      for (let mIdx = 1; mIdx < sortedMembers.length; mIdx++) {
-        const mergedMember = sortedMembers[mIdx];
-        recordDrop(
-          mergedMember.sheetRowNumber,
-          mergedMember.name,
-          'gop_nhom_group_id',
-          `Gộp vào bảng so sánh của nhóm Group ID "${groupId}" (đại diện: ${rep.sku})`,
-        );
-      }
-    }
-
-    const baseCanonicalSlug =
-      members.length > 1
-        ? createSlug(rep.name.replace(/[-–]\s*(?:h[aà]ng\s*)?o(?:r)?der\b/gi, ' '), 65) || rep.slug
-        : rep.slug;
-
-    const finalSlugRes = buildUniqueSlug(
-      baseCanonicalSlug,
-      finalUsedSlugs,
-      rep.itemId || '',
-      rep.shopId || '',
-      rep.sku,
-    );
-    const canonicalSlug = finalSlugRes.slug;
-
-    const aliasSlugs = Array.from(
-      new Set(
-        members
-          .map((m) => m.slug)
-          .filter((s) => s && s.toLowerCase() !== canonicalSlug.toLowerCase()),
-      ),
-    );
-    const mergedSkus = Array.from(new Set(members.map((m) => m.sku)));
-
-    const mergedSpecs = rep.specs || members.find((m) => m.specs?.length)?.specs;
-    const mergedPros = rep.pros || members.find((m) => m.pros?.length)?.pros;
-    const mergedCons = rep.cons || members.find((m) => m.cons?.length)?.cons;
-    const mergedReviewContent =
-      rep.reviewContent || members.find((m) => m.reviewContent)?.reviewContent;
-    const mergedDescription =
-      rep.description || members.find((m) => m.description)?.description;
-    const mergedPriceUpdatedAt =
-      rep.priceUpdatedAt || members.find((m) => m.priceUpdatedAt)?.priceUpdatedAt;
-
-    const groupOffers: ProductOfferItem[] = sortedMembers.map((member, idx) => ({
-      id: member.id,
-      sku: member.sku,
-      originalSlug: member.slug,
-      name: member.name,
-      differenceLabel: buildOfferDifferenceLabel(member),
-      salePrice: member.salePrice,
-      maxPrice: member.maxPrice,
-      priceText: member.priceText,
-      originalPrice: member.originalPrice,
-      priceUpdatedAt: member.priceUpdatedAt || mergedPriceUpdatedAt,
-      shopId: member.shopId,
-      itemId: member.itemId,
-      priorityGroup: member.priorityGroup,
-      soldCountNumber: member.soldCountNumber,
-      soldCountLabel: member.soldCountLabel,
-      shopLabel: member.shopLabel,
-      affiliateUrl: member.affiliateUrl,
-      image: member.image || rep.image,
-      isRepresentative: idx === 0,
-    }));
-
-    const {
-      rowIndex: _rowIndex,
-      sheetRowNumber: _sheetRowNumber,
-      explicitGroupId: _explicitGroupId,
-      isOfficial: _isOfficial,
-      ...repProductFields
-    } = rep;
-
-    deduplicated.push({
-      firstRowIndex,
-      product: {
-        ...repProductFields,
-        slug: canonicalSlug,
-        groupId,
-        canonicalSlug,
-        aliasSlugs,
-        mergedSkus,
-        groupOffers,
-        priceUpdatedAt: mergedPriceUpdatedAt,
-        description: mergedDescription,
-        specs: mergedSpecs,
-        pros: mergedPros,
-        cons: mergedCons,
-        reviewContent: mergedReviewContent,
-      },
-    });
+    deduplicated.push(finalizeGroupEntry(groupId, members, finalUsedSlugs, acc));
   }
 
   deduplicated.sort((a, b) => a.firstRowIndex - b.firstRowIndex);
   const finalProducts = deduplicated.map((entry) => entry.product);
 
-  const diagnostics: SheetParseDiagnostics = {
-    tong_dong_CSV_tai_ve: totalCsvRows,
-    tong_dong_hien_thi_tren_web: finalProducts.length,
-    so_dong_bi_loai: Math.max(0, totalCsvRows - finalProducts.length),
-    so_dong_bi_loai_theo_ly_do: emptyCounts,
-    canh_bao_du_lieu_trong: {
-      khong_co_gia: missingPriceWarnings,
-      khong_co_anh: missingImageWarnings,
-      trung_slug_da_them_hau_to_item_id: duplicateSlugDisambiguatedCount,
-    },
-    toi_da_20_dong_dau_bi_loai: droppedSamples,
-    cot_da_nhan_dien: {
-      danh_muc: headerCategory,
-      ten_san_pham: headerName,
-      gia_ban: headerPrice,
-      gia_goc: headerOriginalPrice,
-      luot_ban: headerSold,
-      link_san_pham: headerProductLink,
-      link_affiliate: headerAffiliateLink,
-      hinh_anh: imageHeaders,
-      mo_ta: headerDescription,
-      loc_trung: headerDup,
-      shop_id: headerShopId,
-      item_id: headerItemId,
-      nhom_uu_tien: headerPriorityGroup,
-      nhan: headerBadge,
-      tieu_diem: headerFeatured,
-      ngay_cap_nhat: headerPriceUpdatedAt,
-      group_id: headerGroupId,
-    },
-    csv_parse_errors: parsedCsv.errors.length,
+  return {
+    products: finalProducts,
+    diagnostics: buildDiagnosticsFromAccumulator(
+      acc,
+      totalCsvRows,
+      finalProducts.length,
+      table.errorCount,
+    ),
   };
+}
 
-  return { products: finalProducts, diagnostics };
+/**
+ * Parses CSV off the main thread in an inline Blob Web Worker (RFC-4180) and
+ * transforms rows in short (~8ms) time-sliced batches so the main thread never
+ * incurs a >50ms Long Task (TBT) on mobile CPUs.
+ */
+export async function parseSheetCsvAsync(
+  csvText: string,
+  signal?: AbortSignal,
+): Promise<ParseSheetCsvResult> {
+  const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
+  if (!cleanText.trim()) return createEmptyResult();
+
+  const workerTable = await parseCsvTableInWorker(cleanText, signal);
+  const table = workerTable ?? parseCsvTableSync(cleanText);
+  if (signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
+
+  const headers = resolveSheetHeaders(table.fields);
+  const acc = createParseAccumulator(headers);
+  const totalCsvRows = table.rows.length;
+  const now = () =>
+    typeof performance !== 'undefined' && typeof performance.now === 'function'
+      ? performance.now()
+      : Date.now();
+  const SLICE_BUDGET_MS = 8;
+
+  let sliceStart = now();
+  for (let idx = 0; idx < totalCsvRows; idx++) {
+    processSheetRow(table.rows[idx], idx, acc);
+    if (idx + 1 < totalCsvRows && now() - sliceStart >= SLICE_BUDGET_MS) {
+      await yieldToMainThread(signal);
+      sliceStart = now();
+    }
+  }
+
+  const groupedMap = buildGroupedMap(acc.rawProducts);
+  const finalUsedSlugs = new Set<string>();
+  const deduplicated: Array<{ firstRowIndex: number; product: ProductItem }> = [];
+
+  sliceStart = now();
+  let groupCount = 0;
+  for (const [groupId, members] of groupedMap.entries()) {
+    deduplicated.push(finalizeGroupEntry(groupId, members, finalUsedSlugs, acc));
+    groupCount += 1;
+    if (groupCount < groupedMap.size && now() - sliceStart >= SLICE_BUDGET_MS) {
+      await yieldToMainThread(signal);
+      sliceStart = now();
+    }
+  }
+
+  deduplicated.sort((a, b) => a.firstRowIndex - b.firstRowIndex);
+  const finalProducts = deduplicated.map((entry) => entry.product);
+
+  return {
+    products: finalProducts,
+    diagnostics: buildDiagnosticsFromAccumulator(
+      acc,
+      totalCsvRows,
+      finalProducts.length,
+      table.errorCount,
+    ),
+  };
 }
 
 export function parseSheetCsv(csvText: string): ProductItem[] {
