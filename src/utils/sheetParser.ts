@@ -699,14 +699,17 @@ export function normalizeProductImageUrl(rawImage: string): string {
 
 /**
  * Chuyển URL ảnh CDN Shopee (cf.shopee.vn/file/... hoặc *.susercontent.com/file/...)
- * sang bản thumbnail gọn nhẹ (_tn, ~320x320px, ~30–40KB thay vì ảnh gốc 300–400KB+).
- * Lưu ý: CDN Shopee trả 404 nếu nối thành ".jpg_tn", nên phải bỏ đuôi ảnh trước khi thêm "_tn".
+ * sang bản WebP gọn nhẹ đúng kích thước hiển thị (@resize_w{width}_nl.webp, vd: 160px ~8.7KB,
+ * 320px ~23–25KB thay vì ảnh gốc 300–415KB hay _tn JPEG ~35KB).
+ * Tự động loại bỏ đuôi ảnh (.jpg/.png/.webp), hậu tố _tn hoặc @resize cũ để tránh lỗi 404.
  */
-export function getShopeeThumbnailUrl(rawImage: string): string {
+export function getShopeeThumbnailUrl(rawImage: string, width = 320): string {
   const trimmed = String(rawImage || '').trim();
   if (!trimmed || !trimmed.startsWith('http')) {
     return trimmed;
   }
+
+  const safeWidth = Math.max(80, Math.min(800, Math.round(width)));
 
   try {
     const parsed = new URL(trimmed);
@@ -721,13 +724,12 @@ export function getShopeeThumbnailUrl(rawImage: string): string {
     }
 
     parsed.protocol = 'https:';
-    const cleanPath = parsed.pathname.replace(/\.(?:jpe?g|png|webp|gif|bmp|tiff)$/i, '');
-    if (cleanPath.endsWith('_tn')) {
-      parsed.pathname = cleanPath;
-      return parsed.toString();
-    }
+    const cleanPath = parsed.pathname
+      .replace(/@resize_[^/]+$/i, '')
+      .replace(/\.(?:jpe?g|png|webp|gif|bmp|tiff)$/i, '')
+      .replace(/_tn$/i, '');
 
-    parsed.pathname = `${cleanPath}_tn`;
+    parsed.pathname = `${cleanPath}@resize_w${safeWidth}_nl.webp`;
     return parsed.toString();
   } catch {
     return trimmed;
@@ -1121,9 +1123,9 @@ export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResu
     const shopId = getCell(rowObj, headerShopId) || urlIds.shopId || '';
     const itemId = getCell(rowObj, headerItemId) || urlIds.itemId || '';
     const rawDescription = getCell(rowObj, headerDescription);
-    const description = rawDescription
-      ? sanitizeProductText(rawDescription, { field: 'description' })
-      : '';
+    // Defer full regex sanitization of long Markdown descriptions until detail view / search / JSON-LD
+    // to eliminate multi-second main-thread blocking (TBT) when parsing 800+ rows on mobile.
+    const description = rawDescription ? rawDescription.trim() : '';
     const rawSpecs = getCell(rowObj, headerSpecs);
     const rawPros = getCell(rowObj, headerPros);
     const rawCons = getCell(rowObj, headerCons);

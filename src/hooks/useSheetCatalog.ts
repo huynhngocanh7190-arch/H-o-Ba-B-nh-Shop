@@ -14,7 +14,7 @@ import {
 } from '../utils/sheetParser';
 
 const STORAGE_KEY = 'haobabanh_custom_sheet_url';
-const CATALOG_CACHE_KEY = 'haobabanh_catalog_cache_v2';
+const CATALOG_CACHE_KEY = 'haobabanh_catalog_cache_v3';
 const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000; // 15 phút
 
 function runWhenIdle<T>(task: () => T, signal?: AbortSignal): Promise<T> {
@@ -276,26 +276,16 @@ export function useSheetCatalog(): UseSheetCatalogResult {
   const [customSheetUrl, setCustomSheetUrl] = useState<string>(readInitialCustomSheetUrl);
   const configuredSheetUrl = customSheetUrl || PUBLISHED_SHEET_CSV_URL.trim();
 
-  const initialCacheRef = useRef<CachedCatalogPayload | null | undefined>(undefined);
-  if (initialCacheRef.current === undefined) {
-    initialCacheRef.current = readCachedCatalog(configuredSheetUrl);
-  }
-  const initialCache = initialCacheRef.current;
-
-  const [products, setProducts] = useState<ProductItem[]>(() => initialCache?.products ?? []);
-  const [loading, setLoading] = useState<boolean>(() => !initialCache);
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [isFallback, setIsFallback] = useState<boolean>(false);
-  const [hasServerSheet, setHasServerSheet] = useState<boolean>(
-    () => Boolean(initialCache?.isLiveExternalSheet),
-  );
-  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(
-    () => (initialCache ? new Date(initialCache.timestamp) : null),
-  );
+  const [hasServerSheet, setHasServerSheet] = useState<boolean>(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
 
   const isLiveExternalSheet = Boolean(configuredSheetUrl) || hasServerSheet;
-  const lastFetchTimeRef = useRef<number>(initialCache?.timestamp ?? 0);
+  const lastFetchTimeRef = useRef<number>(0);
 
   const fetchCsvText = useCallback(
     async (
@@ -405,7 +395,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
           setIsFallback(false);
           setLastSyncedAt(new Date());
           lastFetchTimeRef.current = Date.now();
-          writeCachedCatalog(configuredSheetUrl, liveProducts, true);
+          void runWhenIdle(() => writeCachedCatalog(configuredSheetUrl, liveProducts, true));
           return;
         }
 
@@ -420,7 +410,7 @@ export function useSheetCatalog(): UseSheetCatalogResult {
         setIsFallback(false);
         setLastSyncedAt(new Date());
         lastFetchTimeRef.current = Date.now();
-        writeCachedCatalog(configuredSheetUrl, localParsed, false);
+        void runWhenIdle(() => writeCachedCatalog(configuredSheetUrl, localParsed, false));
       } catch (err) {
         if (signal?.aborted) return;
 
@@ -459,28 +449,42 @@ export function useSheetCatalog(): UseSheetCatalogResult {
   );
 
   useEffect(() => {
-    // Nếu đã có cache hợp lệ (< 15 phút) trong localStorage thì dùng ngay, không chặn main thread
-    const cached = readCachedCatalog(configuredSheetUrl);
-    if (cached && cached.products.length > 0) {
-      setProducts(cached.products);
-      setHasServerSheet(cached.isLiveExternalSheet);
-      setLastSyncedAt(new Date(cached.timestamp));
-      setLoading(false);
-      lastFetchTimeRef.current = cached.timestamp;
-      return;
+    const controller = new AbortController();
+    let cancelled = false;
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+
+    const startSync = () => {
+      if (cancelled || controller.signal.aborted) return;
+      // Chỉ đọc & parse cache localStorage khi trình duyệt rảnh để không chặn luồng chính lúc vừa mount
+      const cached = readCachedCatalog(configuredSheetUrl);
+      if (cached && cached.products.length > 0) {
+        setProducts(cached.products);
+        setHasServerSheet(cached.isLiveExternalSheet);
+        setLastSyncedAt(new Date(cached.timestamp));
+        setLoading(false);
+        lastFetchTimeRef.current = cached.timestamp;
+        return;
+      }
+      void loadCatalog(false, controller.signal);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(startSync, { timeout: 250 });
+    } else {
+      timeoutId = window.setTimeout(startSync, 50);
     }
 
-    const controller = new AbortController();
-    let timeoutId: number | null = null;
-    const rafId = window.requestAnimationFrame(() => {
-      timeoutId = window.setTimeout(() => {
-        if (!controller.signal.aborted) {
-          void loadCatalog(false, controller.signal);
-        }
-      }, 0);
-    });
     return () => {
-      window.cancelAnimationFrame(rafId);
+      cancelled = true;
+      if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
       if (timeoutId !== null) window.clearTimeout(timeoutId);
       controller.abort();
     };

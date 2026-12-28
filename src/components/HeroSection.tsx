@@ -99,7 +99,8 @@ export function HeroSection({
     isLcp = false,
   ) => {
     const stage = imageStages[item.id] ?? 'thumb';
-    const thumbUrl = item.image ? getShopeeThumbnailUrl(item.image) : '';
+    const targetThumbWidth = isLcp ? 320 : Math.min(320, Math.max(160, width * 2));
+    const thumbUrl = item.image ? getShopeeThumbnailUrl(item.image, targetThumbWidth) : '';
     const activeSrc = stage === 'thumb' && thumbUrl ? thumbUrl : item.image;
     const failed = stage === 'failed' || !item.image;
     if (failed) {

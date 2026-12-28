@@ -33,14 +33,16 @@ export const ProductCard = memo(function ProductCard({
   priority = false,
 }: ProductCardProps) {
   const [imgStage, setImgStage] = useState<'thumb' | 'orig' | 'failed'>('thumb');
-  const thumbUrl = product.image ? getShopeeThumbnailUrl(product.image) : '';
+  const thumbUrl = product.image ? getShopeeThumbnailUrl(product.image, 320) : '';
   const activeImgSrc =
     imgStage === 'thumb' && thumbUrl ? thumbUrl : product.image;
   const imgFailed = imgStage === 'failed' || !product.image;
   const discountPercent = calcDiscountPercent(product.originalPrice, product.salePrice);
   const productSlug = getProductSlug(product);
   const detailHref = `/san-pham/${productSlug}`;
-  const displayName = sanitizeProductText(product.name, { field: 'title' }) || product.name;
+  const displayName = /[<>\\"\n\r]|&[a-z]+;/i.test(product.name)
+    ? sanitizeProductText(product.name, { field: 'title' }) || product.name
+    : product.name;
   const buyMeta = {
     productId: product.sku || productSlug,
     productName: displayName,

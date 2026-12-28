@@ -306,7 +306,7 @@ export function BlogDetailPage({
                         if (!embedded) return null;
 
                         const imgStage = embeddedImgStages[embedded.id] ?? 'thumb';
-                        const thumbUrl = embedded.image ? getShopeeThumbnailUrl(embedded.image) : '';
+                        const thumbUrl = embedded.image ? getShopeeThumbnailUrl(embedded.image, 160) : '';
                         const activeSrc =
                           imgStage === 'thumb' && thumbUrl ? thumbUrl : embedded.image;
                         const imgFailed = imgStage === 'failed' || !embedded.image;
@@ -631,7 +631,7 @@ export function BlogDetailPage({
                     if (!embedded) return null;
 
                     const imgStage = embeddedImgStages[embedded.id] ?? 'thumb';
-                    const thumbUrl = embedded.image ? getShopeeThumbnailUrl(embedded.image) : '';
+                    const thumbUrl = embedded.image ? getShopeeThumbnailUrl(embedded.image, 160) : '';
                     const activeSrc =
                       imgStage === 'thumb' && thumbUrl ? thumbUrl : embedded.image;
                     const imgFailed = imgStage === 'failed' || !embedded.image;

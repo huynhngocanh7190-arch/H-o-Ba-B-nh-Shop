@@ -409,7 +409,7 @@ export function ProductDetailPage({
                 {galleryImages.map((imgUrl, idx) => {
                   const isActive = idx === activeImageIndex;
                   const thumbFailed = Boolean(failedIndices[idx]);
-                  const thumbUrl = imgUrl ? getShopeeThumbnailUrl(imgUrl) : '';
+                  const thumbUrl = imgUrl ? getShopeeThumbnailUrl(imgUrl, 160) : '';
                   const activeThumbSrc =
                     !thumbUseOrig[idx] && thumbUrl ? thumbUrl : imgUrl;
                   return (

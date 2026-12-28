@@ -38,11 +38,43 @@ import {
 import { useSheetCatalog } from './hooks/useSheetCatalog';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { CatalogSection } from './components/CatalogSection';
-import { WhyShopSection } from './components/WhyShopSection';
-import { Footer } from './components/Footer';
 import { BlogPost, findBlogPostBySlug, resolvePrimaryBlogCoverUrl } from './data/blogPosts';
 import { useBlogPosts } from './hooks/useBlogPosts';
+
+const CatalogSection = lazy(() =>
+  import('./components/CatalogSection').then((m) => ({ default: m.CatalogSection })),
+);
+const WhyShopSection = lazy(() =>
+  import('./components/WhyShopSection').then((m) => ({ default: m.WhyShopSection })),
+);
+const Footer = lazy(() =>
+  import('./components/Footer').then((m) => ({ default: m.Footer })),
+);
+
+function CatalogFallbackSkeleton() {
+  return (
+    <section id="categories" className="py-10 sm:py-14 bg-white min-h-[900px]">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 animate-pulse">
+        <div className="h-8 w-64 bg-zinc-200 rounded mb-6" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
+          <div className="hidden lg:block lg:col-span-3 h-[520px] bg-zinc-100 rounded-2xl" />
+          <div className="lg:col-span-9 grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div key={idx} className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden">
+                <div className="aspect-square w-full bg-zinc-200/80" />
+                <div className="p-4 space-y-2.5">
+                  <div className="h-3.5 w-1/2 bg-zinc-200 rounded" />
+                  <div className="h-4 w-full bg-zinc-200 rounded" />
+                  <div className="h-5 w-2/3 bg-zinc-200 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const ProductDetailPage = lazy(() =>
   import('./components/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })),
@@ -247,22 +279,24 @@ function CategoryRouteView({
         </div>
       </div>
 
-      <CatalogSection
-        products={products}
-        categories={categories}
-        selectedCategory={activeCategorySlug}
-        selectedBadge={selectedBadge}
-        isCategoryPage
-        loading={loading}
-        refreshing={refreshing}
-        error={error}
-        isLiveExternalSheet={isLiveExternalSheet}
-        isFallback={isFallback}
-        onSelectCategory={onSelectCategory}
-        onSelectBadge={onSelectBadge}
-        onRefresh={onRefresh}
-      />
-      <WhyShopSection />
+      <Suspense fallback={<CatalogFallbackSkeleton />}>
+        <CatalogSection
+          products={products}
+          categories={categories}
+          selectedCategory={activeCategorySlug}
+          selectedBadge={selectedBadge}
+          isCategoryPage
+          loading={loading}
+          refreshing={refreshing}
+          error={error}
+          isLiveExternalSheet={isLiveExternalSheet}
+          isFallback={isFallback}
+          onSelectCategory={onSelectCategory}
+          onSelectBadge={onSelectBadge}
+          onRefresh={onRefresh}
+        />
+        <WhyShopSection />
+      </Suspense>
     </>
   );
 }
@@ -1048,51 +1082,54 @@ export default function App() {
       upsertHeadMeta('name', 'twitter:description', DEFAULT_DESCRIPTION);
       upsertHeadMeta('name', 'twitter:image', defaultOgImage);
 
-      const schemaItems = products.slice(0, 20).map((product, index) => {
-        const productUrl = `${origin}/san-pham/${product.slug}`;
-        return {
-          '@type': 'ListItem',
-          position: index + 1,
-          item: {
-            '@type': 'Product',
-            name: sanitizeMerchantTitle(product.name),
-            sku: product.sku,
-            url: productUrl,
-            category: product.categoryName,
-            image: product.image ? [product.image] : undefined,
-            description: buildProductDescription(product),
-            brand: {
-              '@type': 'Brand',
-              name: inferBrand(product.name),
+      // Preserve prerendered SSR ItemList JSON-LD on homepage until products change to avoid blocking mount
+      if (products.length > 0 || !document.getElementById('product-jsonld')) {
+        const schemaItems = products.slice(0, 20).map((product, index) => {
+          const productUrl = `${origin}/san-pham/${product.slug}`;
+          return {
+            '@type': 'ListItem',
+            position: index + 1,
+            item: {
+              '@type': 'Product',
+              name: sanitizeMerchantTitle(product.name),
+              sku: product.sku,
+              url: productUrl,
+              category: product.categoryName,
+              image: product.image ? [product.image] : undefined,
+              description: buildProductDescription(product),
+              brand: {
+                '@type': 'Brand',
+                name: inferBrand(product.name),
+              },
+              offers:
+                product.salePrice > 0
+                  ? {
+                      '@type': 'Offer',
+                      url: productUrl,
+                      priceCurrency: 'VND',
+                      price: String(product.salePrice),
+                      validFrom: resolveOfferValidFrom(product.priceUpdatedAt),
+                      priceValidUntil,
+                      availability: 'https://schema.org/InStock',
+                      itemCondition: 'https://schema.org/NewCondition',
+                      ...buildOfferShippingAndReturn(),
+                      seller: {
+                        '@type': 'Organization',
+                        name: 'Hào Ba Bánh Shop',
+                      },
+                    }
+                  : undefined,
             },
-            offers:
-              product.salePrice > 0
-                ? {
-                    '@type': 'Offer',
-                    url: productUrl,
-                    priceCurrency: 'VND',
-                    price: String(product.salePrice),
-                    validFrom: resolveOfferValidFrom(product.priceUpdatedAt),
-                    priceValidUntil,
-                    availability: 'https://schema.org/InStock',
-                    itemCondition: 'https://schema.org/NewCondition',
-                    ...buildOfferShippingAndReturn(),
-                    seller: {
-                      '@type': 'Organization',
-                      name: 'Hào Ba Bánh Shop',
-                    },
-                  }
-                : undefined,
-          },
-        };
-      });
+          };
+        });
 
-      upsertJsonLd('product-jsonld', {
-        '@context': 'https://schema.org',
-        '@type': 'ItemList',
-        name: 'Hào Ba Bánh Shop – Deal Hot Chính Hãng',
-        itemListElement: schemaItems,
-      });
+        upsertJsonLd('product-jsonld', {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: 'Hào Ba Bánh Shop – Deal Hot Chính Hãng',
+          itemListElement: schemaItems,
+        });
+      }
       upsertJsonLd('breadcrumb-jsonld', null);
     }
 
@@ -1133,22 +1170,24 @@ export default function App() {
               element={
                 <>
                   <HeroSection products={products} loading={loading} />
-                  <CatalogSection
-                    products={products}
-                    categories={categories}
-                    selectedCategory="all"
-                    selectedBadge={selectedBadge}
-                    hideBuyButton
-                    loading={loading}
-                    refreshing={refreshing}
-                    error={error}
-                    isLiveExternalSheet={isLiveExternalSheet}
-                    isFallback={isFallback}
-                    onSelectCategory={handleSelectCategory}
-                    onSelectBadge={setSelectedBadge}
-                    onRefresh={refresh}
-                  />
-                  <WhyShopSection />
+                  <Suspense fallback={<CatalogFallbackSkeleton />}>
+                    <CatalogSection
+                      products={products}
+                      categories={categories}
+                      selectedCategory="all"
+                      selectedBadge={selectedBadge}
+                      hideBuyButton
+                      loading={loading}
+                      refreshing={refreshing}
+                      error={error}
+                      isLiveExternalSheet={isLiveExternalSheet}
+                      isFallback={isFallback}
+                      onSelectCategory={handleSelectCategory}
+                      onSelectBadge={setSelectedBadge}
+                      onRefresh={refresh}
+                    />
+                    <WhyShopSection />
+                  </Suspense>
                 </>
               }
             />
@@ -1241,7 +1280,9 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
-      <Footer categories={categories} onNavigateHome={handleNavigateHome} />
+      <Suspense fallback={<div className="min-h-[260px] bg-white border-t border-zinc-200/80" aria-hidden="true" />}>
+        <Footer categories={categories} onNavigateHome={handleNavigateHome} />
+      </Suspense>
     </div>
   );
 }
