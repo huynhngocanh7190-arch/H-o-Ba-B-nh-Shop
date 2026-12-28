@@ -252,15 +252,19 @@ export function initGoogleTag(config: TrackingConfig = TRACKING_CONFIG): void {
   if (googleTagInitialized) return;
   googleTagInitialized = true;
 
-  // Kiểm tra DOM xem đã có thẻ Google Tag (gtm.js hoặc gtag/js) từ index.html chưa
+  // Kiểm tra DOM xem đã có thẻ Google Tag (gtm.js, gtag/js) hoặc bộ nạp trì hoãn từ index.html chưa
   const existingGoogleTagScript = document.querySelector(
     'script[src*="googletagmanager.com/gtag/js"], script[src*="googletagmanager.com/gtm.js"]',
   );
+  const isDeferredByHtml = Boolean(
+    (window as Window & { __hbbGtagDeferred?: boolean }).__hbbGtagDeferred,
+  );
 
-  if (!existingGoogleTagScript) {
+  if (!existingGoogleTagScript && !isDeferredByHtml) {
     const primaryId = ga4Id || adsId;
     const script = document.createElement('script');
     script.async = true;
+    script.defer = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(primaryId)}`;
     script.setAttribute('data-hbb-gtag', primaryId);
     document.head.appendChild(script);

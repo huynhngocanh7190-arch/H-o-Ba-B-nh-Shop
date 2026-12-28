@@ -9,6 +9,53 @@ import {
 } from '../data/blogPosts';
 import { getSheetCsvCandidates } from '../utils/sheetParser';
 
+function runWhenIdle<T>(task: () => T, signal?: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    let cancelled = false;
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+    const cleanup = () => {
+      if (signal) signal.removeEventListener('abort', onAbort);
+    };
+    const onAbort = () => {
+      cancelled = true;
+      const win = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      cleanup();
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    const exec = () => {
+      if (cancelled) return;
+      cleanup();
+      try {
+        resolve(task());
+      } catch (err) {
+        reject(err);
+      }
+    };
+    if (signal) signal.addEventListener('abort', onAbort, { once: true });
+    if (typeof window === 'undefined') {
+      exec();
+      return;
+    }
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(exec, { timeout: 200 });
+    } else {
+      timeoutId = window.setTimeout(exec, 0);
+    }
+  });
+}
+
 function appendCacheBuster(url: string): string {
   if (!url) return url;
   if (url.startsWith('/')) {
@@ -86,7 +133,7 @@ export function useBlogPosts(enabled = true): UseBlogPostsResult {
             `/api/sheet?url=${encodeURIComponent(sheetUrl)}`,
             signal,
           );
-          const parsed = parseBlogSheetCsv(proxyCsv);
+          const parsed = await runWhenIdle(() => parseBlogSheetCsv(proxyCsv), signal);
           if (parsed.length > 0) {
             sheetPosts = parsed;
             break;
@@ -105,7 +152,7 @@ export function useBlogPosts(enabled = true): UseBlogPostsResult {
           if (signal?.aborted) return;
           try {
             const directCsv = await fetchCsv(candidate, signal);
-            const parsed = parseBlogSheetCsv(directCsv);
+            const parsed = await runWhenIdle(() => parseBlogSheetCsv(directCsv), signal);
             if (parsed.length > 0) {
               sheetPosts = parsed;
               break;
@@ -119,7 +166,7 @@ export function useBlogPosts(enabled = true): UseBlogPostsResult {
       // 3. Dự phòng cuối cùng: đọc file CSV cục bộ khi mất kết nối tới Google Sheets
       if (sheetPosts.length === 0) {
         const localCsv = await fetchCsv(BLOG_SHEET_CSV_URL, signal);
-        sheetPosts = parseBlogSheetCsv(localCsv);
+        sheetPosts = await runWhenIdle(() => parseBlogSheetCsv(localCsv), signal);
       }
 
       if (!signal?.aborted) {
@@ -145,8 +192,19 @@ export function useBlogPosts(enabled = true): UseBlogPostsResult {
       return;
     }
     const controller = new AbortController();
-    void loadPosts(false, controller.signal);
-    return () => controller.abort();
+    let timeoutId: number | null = null;
+    const rafId = window.requestAnimationFrame(() => {
+      timeoutId = window.setTimeout(() => {
+        if (!controller.signal.aborted) {
+          void loadPosts(false, controller.signal);
+        }
+      }, 0);
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [enabled, loadPosts]);
 
   // Tự động đồng bộ lại khi người dùng quay lại tab trình duyệt (giãn cách tối thiểu 30 giây)

@@ -471,8 +471,19 @@ export function useSheetCatalog(): UseSheetCatalogResult {
     }
 
     const controller = new AbortController();
-    void loadCatalog(false, controller.signal);
-    return () => controller.abort();
+    let timeoutId: number | null = null;
+    const rafId = window.requestAnimationFrame(() => {
+      timeoutId = window.setTimeout(() => {
+        if (!controller.signal.aborted) {
+          void loadCatalog(false, controller.signal);
+        }
+      }, 0);
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [configuredSheetUrl, loadCatalog]);
 
   useEffect(() => {
