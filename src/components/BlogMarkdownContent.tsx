@@ -225,7 +225,7 @@ export function BlogMarkdownContent({
       );
     },
     ul: ({ children }) => (
-      <ul className="space-y-2 pl-5 list-disc marker:text-[#C63012] text-sm sm:text-base text-zinc-700 [&_ul]:mt-1.5 [&_ul]:list-[circle] [&_ul]:marker:text-zinc-500 [&_ul]:text-sm [&_ul]:text-zinc-600">
+      <ul className="space-y-2 pl-5 list-disc marker:text-[#C63012] text-sm sm:text-base text-zinc-700 [&_ul]:mt-1.5 [&_ul]:list-[circle] [&_ul]:marker:text-zinc-600 [&_ul]:text-sm [&_ul]:text-zinc-600">
         {children}
       </ul>
     ),

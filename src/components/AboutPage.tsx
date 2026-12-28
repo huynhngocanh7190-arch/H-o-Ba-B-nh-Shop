@@ -19,7 +19,7 @@ export function AboutPage({
     <div className="bg-[#F8F8FA] min-h-[75vh] pb-16">
       {/* Breadcrumb */}
       <div className="bg-white border-b border-zinc-200/80">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-600">
           <button
             type="button"
             onClick={() => onNavigateHome('top')}
@@ -27,7 +27,7 @@ export function AboutPage({
           >
             Trang chủ
           </button>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">Giới thiệu Shop</span>
         </div>
       </div>
@@ -139,7 +139,7 @@ export function AboutPage({
                   <span>{SITE_CONFIG.brandName} – Hỗ trợ khách hàng trực tiếp</span>
                 </div>
                 <p>
-                  <span className="text-zinc-500">SĐT / Zalo:</span>{' '}
+                  <span className="text-zinc-600">SĐT / Zalo:</span>{' '}
                   <a
                     href={CONTACT_INFO.phoneHref}
                     onClick={() =>
@@ -154,7 +154,7 @@ export function AboutPage({
                   </a>
                 </p>
                 <p>
-                  <span className="text-zinc-500">Email:</span>{' '}
+                  <span className="text-zinc-600">Email:</span>{' '}
                   <a
                     href={CONTACT_INFO.emailHref}
                     className="font-semibold text-zinc-900 hover:text-[#C63012] break-all"
@@ -163,11 +163,11 @@ export function AboutPage({
                   </a>
                 </p>
                 <p>
-                  <span className="text-zinc-500">Địa chỉ:</span>{' '}
+                  <span className="text-zinc-600">Địa chỉ:</span>{' '}
                   <span className="text-zinc-800">{CONTACT_INFO.address}</span>
                 </p>
                 <p>
-                  <span className="text-zinc-500">Giờ làm việc:</span>{' '}
+                  <span className="text-zinc-600">Giờ làm việc:</span>{' '}
                   <span className="text-zinc-800 tabular-nums">{CONTACT_INFO.workingHours}</span>
                 </p>
               </div>

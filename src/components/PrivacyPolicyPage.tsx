@@ -17,7 +17,7 @@ export function PrivacyPolicyPage({
     <div className="bg-[#F8F8FA] min-h-[75vh] pb-16">
       {/* Breadcrumb */}
       <div className="bg-white border-b border-zinc-200/80">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-600">
           <button
             type="button"
             onClick={() => onNavigateHome('top')}
@@ -25,7 +25,7 @@ export function PrivacyPolicyPage({
           >
             Trang chủ
           </button>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">Chính sách bảo mật</span>
         </div>
       </div>
@@ -124,13 +124,13 @@ export function PrivacyPolicyPage({
               </h2>
               <dl className="divide-y divide-zinc-100 border border-zinc-200/80 rounded-xl overflow-hidden text-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-3 px-4 py-3 bg-[#F8F8FA]">
-                  <dt className="text-zinc-500 font-medium">Đơn vị quản lý</dt>
+                  <dt className="text-zinc-600 font-medium">Đơn vị quản lý</dt>
                   <dd className="sm:col-span-2 font-semibold text-zinc-900">
                     {SITE_CONFIG.brandName}
                   </dd>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-3 px-4 py-3 bg-white">
-                  <dt className="text-zinc-500 font-medium">Số điện thoại / Zalo</dt>
+                  <dt className="text-zinc-600 font-medium">Số điện thoại / Zalo</dt>
                   <dd className="sm:col-span-2 font-semibold text-zinc-900 tabular-nums">
                     <a
                       href={CONTACT_INFO.phoneHref}
@@ -147,7 +147,7 @@ export function PrivacyPolicyPage({
                   </dd>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-3 px-4 py-3 bg-[#F8F8FA]">
-                  <dt className="text-zinc-500 font-medium">Email</dt>
+                  <dt className="text-zinc-600 font-medium">Email</dt>
                   <dd className="sm:col-span-2 font-semibold text-zinc-900 break-all">
                     <a href={CONTACT_INFO.emailHref} className="hover:text-[#C63012]">
                       {CONTACT_INFO.email}
@@ -155,7 +155,7 @@ export function PrivacyPolicyPage({
                   </dd>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-3 px-4 py-3 bg-white">
-                  <dt className="text-zinc-500 font-medium">Địa chỉ</dt>
+                  <dt className="text-zinc-600 font-medium">Địa chỉ</dt>
                   <dd className="sm:col-span-2 text-zinc-800">{CONTACT_INFO.address}</dd>
                 </div>
               </dl>

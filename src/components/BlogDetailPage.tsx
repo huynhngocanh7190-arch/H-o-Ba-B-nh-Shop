@@ -144,21 +144,21 @@ export function BlogDetailPage({
     <div className="bg-[#F8F8FA] min-h-[70vh] pb-16">
       {/* Breadcrumb Bar */}
       <div className="bg-white border-b border-zinc-200/80">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 overflow-x-auto">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-600 overflow-x-auto">
           <Link
             to="/"
             className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
           >
             Trang chủ
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
           <Link
             to="/blog"
             className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0"
           >
             Kinh nghiệm mua hàng
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">{post.title}</span>
         </div>
       </div>
@@ -176,7 +176,7 @@ export function BlogDetailPage({
           {/* Main Editorial Article */}
           <article className="lg:col-span-8 bg-white rounded-2xl border border-zinc-200/85 overflow-hidden">
             <div className="p-6 sm:p-8 lg:p-10">
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-500">
+              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-600">
                 <span className="font-semibold text-[#C63012]">{post.category}</span>
                 <span aria-hidden="true">·</span>
                 <time dateTime={post.publishedDate} className="tabular-nums">
@@ -201,9 +201,9 @@ export function BlogDetailPage({
                 }`}
               >
                 {!activeCover ? (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-500">
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-600">
                     <BookOpen className="w-10 h-10" aria-hidden="true" />
-                    <span className="text-xs font-medium text-zinc-500">{post.category}</span>
+                    <span className="text-xs font-medium text-zinc-600">{post.category}</span>
                   </div>
                 ) : (
                   <img
@@ -232,7 +232,7 @@ export function BlogDetailPage({
                   aria-label="Mục lục bài viết"
                   className="lg:hidden mt-6 p-4 rounded-xl bg-[#F8F8FA] border border-zinc-200/75"
                 >
-                  <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2.5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-zinc-600 mb-2.5">
                     Nội dung chính
                   </p>
                   <ol className="space-y-1.5 text-sm">
@@ -323,7 +323,7 @@ export function BlogDetailPage({
                                 className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-white border border-zinc-200/80 overflow-hidden shrink-0 flex items-center justify-center"
                               >
                                 {imgFailed ? (
-                                  <ShoppingBag className="w-7 h-7 text-zinc-500" aria-hidden="true" />
+                                  <ShoppingBag className="w-7 h-7 text-zinc-600" aria-hidden="true" />
                                 ) : (
                                   <img
                                     src={activeSrc}
@@ -376,16 +376,16 @@ export function BlogDetailPage({
                                     {embedded.priceText}
                                   </span>
                                   {embedded.originalPrice && (
-                                    <span className="text-xs text-zinc-500 line-through">
+                                    <span className="text-xs text-zinc-600 line-through">
                                       {formatVnd(embedded.originalPrice)}
                                     </span>
                                   )}
-                                  <span className="text-xs text-zinc-500">
+                                  <span className="text-xs text-zinc-600">
                                     · {embedded.soldCountLabel}
                                   </span>
                                 </div>
                                 {formatPriceReferenceNote(embedded.priceUpdatedAt) && (
-                                  <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
+                                  <p className="mt-1 text-[11px] text-zinc-600 leading-snug">
                                     {formatPriceReferenceNote(embedded.priceUpdatedAt)}
                                   </p>
                                 )}
@@ -648,7 +648,7 @@ export function BlogDetailPage({
                             className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-white border border-zinc-200/80 overflow-hidden shrink-0 flex items-center justify-center"
                           >
                             {imgFailed ? (
-                              <ShoppingBag className="w-7 h-7 text-zinc-500" aria-hidden="true" />
+                              <ShoppingBag className="w-7 h-7 text-zinc-600" aria-hidden="true" />
                             ) : (
                               <img
                                 src={activeSrc}
@@ -699,16 +699,16 @@ export function BlogDetailPage({
                                 {embedded.priceText}
                               </span>
                               {embedded.originalPrice && (
-                                <span className="text-xs text-zinc-500 line-through">
+                                <span className="text-xs text-zinc-600 line-through">
                                   {formatVnd(embedded.originalPrice)}
                                 </span>
                               )}
-                              <span className="text-xs text-zinc-500">
+                              <span className="text-xs text-zinc-600">
                                 · {embedded.soldCountLabel}
                               </span>
                             </div>
                             {formatPriceReferenceNote(embedded.priceUpdatedAt) && (
-                              <p className="mt-1 text-[11px] text-zinc-500 leading-snug">
+                              <p className="mt-1 text-[11px] text-zinc-600 leading-snug">
                                 {formatPriceReferenceNote(embedded.priceUpdatedAt)}
                               </p>
                             )}

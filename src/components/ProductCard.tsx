@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, ShoppingBag } from 'lucide-react';
 import {
@@ -17,6 +17,7 @@ interface ProductCardProps {
   product: ProductItem;
   onSelectProduct?: (product: ProductItem) => void;
   hideBuyButton?: boolean;
+  priority?: boolean;
 }
 
 const BADGE_STYLES: Record<ProductBadge, string> = {
@@ -25,10 +26,11 @@ const BADGE_STYLES: Record<ProductBadge, string> = {
   'Giảm sâu': 'bg-[#B91C1C] text-white',
 };
 
-export function ProductCard({
+export const ProductCard = memo(function ProductCard({
   product,
   onSelectProduct,
   hideBuyButton = false,
+  priority = false,
 }: ProductCardProps) {
   const [imgStage, setImgStage] = useState<'thumb' | 'orig' | 'failed'>('thumb');
   const thumbUrl = product.image ? getShopeeThumbnailUrl(product.image) : '';
@@ -64,7 +66,7 @@ export function ProductCard({
       >
         {imgFailed ? (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
-            <ShoppingBag className="w-8 h-8 text-zinc-500" aria-hidden="true" />
+            <ShoppingBag className="w-8 h-8 text-zinc-600" aria-hidden="true" />
             <span className="text-xs sm:text-sm font-medium text-zinc-600 line-clamp-2">
               {displayName}
             </span>
@@ -75,8 +77,9 @@ export function ProductCard({
             alt={displayName}
             width={320}
             height={320}
-            loading="lazy"
+            loading={priority ? 'eager' : 'lazy'}
             decoding="async"
+            fetchPriority={priority ? 'high' : undefined}
             referrerPolicy="no-referrer"
             onError={() => {
               if (imgStage === 'thumb' && thumbUrl && thumbUrl !== product.image) {
@@ -141,7 +144,7 @@ export function ProductCard({
 
             <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
               {product.originalPrice && (
-                <span className="text-zinc-500 line-through">
+                <span className="text-zinc-600 line-through">
                   {formatVnd(product.originalPrice)}
                 </span>
               )}
@@ -182,4 +185,4 @@ export function ProductCard({
       </div>
     </article>
   );
-}
+});

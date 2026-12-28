@@ -35,14 +35,14 @@ export function BlogListPage({
     <div className="bg-[#F8F8FA] min-h-[70vh] pb-16">
       {/* Breadcrumb Bar */}
       <div className="bg-white border-b border-zinc-200/80">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 overflow-x-auto">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-600 overflow-x-auto">
           <Link
             to="/"
             className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
           >
             Trang chủ
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
           <span className="text-zinc-900 font-medium whitespace-nowrap">Kinh nghiệm mua hàng</span>
         </div>
       </div>
@@ -87,9 +87,9 @@ export function BlogListPage({
               }`}
             >
               {!featuredCover ? (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-zinc-500 bg-zinc-100">
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-zinc-600 bg-zinc-100">
                   <BookOpen className="w-10 h-10" aria-hidden="true" />
-                  <span className="text-xs font-medium text-zinc-500">Kinh nghiệm mua hàng</span>
+                  <span className="text-xs font-medium text-zinc-600">Kinh nghiệm mua hàng</span>
                 </div>
               ) : (
                 <img
@@ -114,7 +114,7 @@ export function BlogListPage({
 
             <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
               <div>
-                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-500">
+                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-600">
                   <span className="font-semibold text-[#C63012]">{featuredPost.category}</span>
                   <span aria-hidden="true">·</span>
                   <time dateTime={featuredPost.publishedDate} className="tabular-nums">
@@ -139,7 +139,7 @@ export function BlogListPage({
               </div>
 
               <div className="mt-6 pt-5 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-4">
-                <span className="text-xs sm:text-sm text-zinc-500">
+                <span className="text-xs sm:text-sm text-zinc-600">
                   Biên soạn: <strong className="font-medium text-zinc-800">{featuredPost.author}</strong>
                 </span>
                 <Link
@@ -171,7 +171,7 @@ export function BlogListPage({
                     }`}
                   >
                     {!activeCover ? (
-                      <div className="w-full h-full flex items-center justify-center text-zinc-500">
+                      <div className="w-full h-full flex items-center justify-center text-zinc-600">
                         <BookOpen className="w-8 h-8" aria-hidden="true" />
                       </div>
                     ) : (
@@ -196,7 +196,7 @@ export function BlogListPage({
 
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-600">
                         <span className="font-semibold text-[#C63012]">{post.category}</span>
                         <span aria-hidden="true">·</span>
                         <time dateTime={post.publishedDate} className="tabular-nums">
@@ -242,7 +242,7 @@ export function BlogListPage({
                 <h2 className="font-display text-lg font-bold text-zinc-900">
                   Khám phá danh mục sản phẩm chính hãng
                 </h2>
-                <p className="mt-1 text-sm text-zinc-500">
+                <p className="mt-1 text-sm text-zinc-600">
                   Xem nhanh giá bán và lượt mua thực tế theo từng ngành hàng tại Hào Ba Bánh Shop.
                 </p>
               </div>
@@ -262,7 +262,7 @@ export function BlogListPage({
                   className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#F8F8FA] hover:bg-zinc-100 border border-zinc-200/70 transition-colors"
                 >
                   <span className="text-sm font-medium text-zinc-800 truncate">{cat.name}</span>
-                  <span className="text-xs font-semibold text-zinc-500 tabular-nums shrink-0">
+                  <span className="text-xs font-semibold text-zinc-600 tabular-nums shrink-0">
                     {cat.count} SP
                   </span>
                 </Link>

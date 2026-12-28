@@ -27,7 +27,7 @@ export function Navbar({ onNavigateHome }: NavbarProps) {
         <Link
           to="/"
           onClick={(e) => handleSectionClick(e, 'top')}
-          className="font-display text-lg font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EE4D2D] rounded-sm"
+          className="font-display text-lg font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C93818] rounded-sm"
         >
           {SITE_CONFIG.brandPrefix}{' '}
           <span className="text-[#C63012]">{SITE_CONFIG.brandAccent}</span>

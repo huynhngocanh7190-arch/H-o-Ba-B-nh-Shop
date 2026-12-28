@@ -240,7 +240,7 @@ function CategoryRouteView({
           >
             Trang chủ
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">
             {matchedCategory?.name || 'Danh mục sản phẩm'}
           </span>

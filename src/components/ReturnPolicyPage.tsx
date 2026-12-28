@@ -11,7 +11,7 @@ export function ReturnPolicyPage({ onNavigateHome }: ReturnPolicyPageProps) {
     <div className="bg-[#F8F8FA] min-h-[75vh] pb-16">
       {/* Breadcrumb */}
       <div className="bg-white border-b border-zinc-200/80">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-600">
           <button
             type="button"
             onClick={() => onNavigateHome('top')}
@@ -19,7 +19,7 @@ export function ReturnPolicyPage({ onNavigateHome }: ReturnPolicyPageProps) {
           >
             Trang chủ
           </button>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">
             Chính sách trả hàng &amp; hoàn tiền
           </span>

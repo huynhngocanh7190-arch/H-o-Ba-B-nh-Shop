@@ -236,21 +236,21 @@ export function ProductDetailPage({
     <div className="bg-[#F8F8FA] min-h-[70vh] pb-24 lg:pb-14">
       {/* Breadcrumb Bar */}
       <div className="bg-white border-b border-zinc-200/80">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-500 overflow-x-auto">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-1.5 text-xs sm:text-sm text-zinc-600 overflow-x-auto">
           <Link
             to="/"
             className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
           >
             Trang chủ
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
           <Link
             to={`/danh-muc/${product.categorySlug}`}
             className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0"
           >
             {product.categoryName}
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
           <span className="text-zinc-900 font-medium truncate">{displayName}</span>
         </div>
       </div>
@@ -272,7 +272,7 @@ export function ProductDetailPage({
             <div className="group relative aspect-square w-full bg-white rounded-2xl border border-zinc-200/85 overflow-hidden">
               {galleryImages.length === 0 ? (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
-                  <ShoppingBag className="w-12 h-12 text-zinc-500" aria-hidden="true" />
+                  <ShoppingBag className="w-12 h-12 text-zinc-600" aria-hidden="true" />
                   <span className="text-sm sm:text-base font-medium text-zinc-600 max-w-sm">
                     {displayName}
                   </span>
@@ -293,7 +293,7 @@ export function ProductDetailPage({
                       >
                         {slideFailed ? (
                           <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-zinc-100 to-zinc-200/70">
-                            <ShoppingBag className="w-12 h-12 text-zinc-500" aria-hidden="true" />
+                            <ShoppingBag className="w-12 h-12 text-zinc-600" aria-hidden="true" />
                             <span className="text-sm sm:text-base font-medium text-zinc-600 max-w-sm">
                               {displayName}
                             </span>
@@ -427,7 +427,7 @@ export function ProductDetailPage({
                       }`}
                     >
                       {thumbFailed ? (
-                        <div className="w-full h-full flex items-center justify-center bg-zinc-100 text-zinc-500">
+                        <div className="w-full h-full flex items-center justify-center bg-zinc-100 text-zinc-600">
                           <ShoppingBag className="w-5 h-5" aria-hidden="true" />
                         </div>
                       ) : (
@@ -458,7 +458,7 @@ export function ProductDetailPage({
 
           {/* Right: Contiguous Purchase Module */}
           <div className="lg:col-span-6 bg-white rounded-2xl border border-zinc-200/85 p-5 sm:p-7">
-            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-500">
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-600">
               <span className="font-medium text-zinc-700">{product.categoryName}</span>
               <span aria-hidden="true">·</span>
               <span>{product.shopLabel}</span>
@@ -475,7 +475,7 @@ export function ProductDetailPage({
                   {product.priceText}
                 </span>
                 {product.originalPrice && (
-                  <span className="text-sm sm:text-base text-zinc-500 line-through">
+                  <span className="text-sm sm:text-base text-zinc-600 line-through">
                     {formatVnd(product.originalPrice)}
                   </span>
                 )}
@@ -487,7 +487,7 @@ export function ProductDetailPage({
               </div>
 
               {formatPriceReferenceNote(product.priceUpdatedAt) && (
-                <p className="mt-1.5 text-xs text-zinc-500 leading-relaxed">
+                <p className="mt-1.5 text-xs text-zinc-600 leading-relaxed">
                   {formatPriceReferenceNote(product.priceUpdatedAt)}
                 </p>
               )}
@@ -599,7 +599,7 @@ export function ProductDetailPage({
               >
                 Các lựa chọn / Nơi bán uy tín khác
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-zinc-500">
+              <p className="mt-1 text-xs sm:text-sm text-zinc-600">
                 So sánh nhanh {product.groupOffers.length} gian hàng &amp; phiên bản cùng dòng sản
                 phẩm theo giá bán và lượt mua thực tế.
               </p>
@@ -609,7 +609,7 @@ export function ProductDetailPage({
             <div className="hidden md:block mt-5 border border-zinc-200/80 rounded-xl overflow-hidden">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F8F8FA] border-b border-zinc-200/80 text-xs font-semibold text-zinc-500">
+                  <tr className="bg-[#F8F8FA] border-b border-zinc-200/80 text-xs font-semibold text-zinc-600">
                     <th scope="col" className="px-4 py-3">
                       Điểm khác biệt / Phiên bản
                     </th>
@@ -638,7 +638,7 @@ export function ProductDetailPage({
                         <div className="font-semibold text-zinc-900 leading-snug">
                           {offer.differenceLabel}
                         </div>
-                        <div className="mt-0.5 text-xs text-zinc-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        <div className="mt-0.5 text-xs text-zinc-600 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                           {offer.isRepresentative && (
                             <>
                               <span className="font-semibold text-[#C63012]">
@@ -655,12 +655,12 @@ export function ProductDetailPage({
                           {offer.priceText}
                         </div>
                         {offer.originalPrice && (
-                          <div className="text-xs text-zinc-500 line-through">
+                          <div className="text-xs text-zinc-600 line-through">
                             {formatVnd(offer.originalPrice)}
                           </div>
                         )}
                         {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt) && (
-                          <p className="mt-1 text-[11px] font-normal text-zinc-500 leading-snug max-w-[230px]">
+                          <p className="mt-1 text-[11px] font-normal text-zinc-600 leading-snug max-w-[230px]">
                             {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt)}
                           </p>
                         )}
@@ -731,7 +731,7 @@ export function ProductDetailPage({
                         Lựa chọn nổi bật
                       </div>
                     )}
-                    <p className="mt-1 text-xs text-zinc-500 line-clamp-2">{offer.name}</p>
+                    <p className="mt-1 text-xs text-zinc-600 line-clamp-2">{offer.name}</p>
                   </div>
 
                   <div className="pt-1 space-y-1 tabular-nums">
@@ -741,7 +741,7 @@ export function ProductDetailPage({
                           {offer.priceText}
                         </span>
                         {offer.originalPrice && (
-                          <span className="ml-2 text-xs text-zinc-500 line-through">
+                          <span className="ml-2 text-xs text-zinc-600 line-through">
                             {formatVnd(offer.originalPrice)}
                           </span>
                         )}
@@ -751,7 +751,7 @@ export function ProductDetailPage({
                       </span>
                     </div>
                     {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt) && (
-                      <p className="text-[11px] text-zinc-500 leading-snug">
+                      <p className="text-[11px] text-zinc-600 leading-snug">
                         {formatPriceReferenceNote(offer.priceUpdatedAt || product.priceUpdatedAt)}
                       </p>
                     )}
@@ -871,7 +871,7 @@ export function ProductDetailPage({
                     >
                       <th
                         scope="row"
-                        className="w-[38%] sm:w-[32%] px-4 py-3 font-medium text-zinc-500 align-top"
+                        className="w-[38%] sm:w-[32%] px-4 py-3 font-medium text-zinc-600 align-top"
                       >
                         {spec.label}
                       </th>
@@ -1007,28 +1007,28 @@ export function ProductDetailPage({
             <div className="lg:col-span-5">
               <dl className="divide-y divide-zinc-100 border border-zinc-200/80 rounded-xl overflow-hidden text-sm">
                 <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-[#F8F8FA]">
-                  <dt className="text-zinc-500 font-medium">Danh mục</dt>
+                  <dt className="text-zinc-600 font-medium">Danh mục</dt>
                   <dd className="col-span-2 text-zinc-900 font-medium">
                     {product.categoryName}
                   </dd>
                 </div>
                 <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-white">
-                  <dt className="text-zinc-500 font-medium">Gian hàng</dt>
+                  <dt className="text-zinc-600 font-medium">Gian hàng</dt>
                   <dd className="col-span-2 text-zinc-900 font-medium">{product.shopLabel}</dd>
                 </div>
                 <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-[#F8F8FA]">
-                  <dt className="text-zinc-500 font-medium">Giá bán</dt>
+                  <dt className="text-zinc-600 font-medium">Giá bán</dt>
                   <dd className="col-span-2 tabular-nums">
                     <div className="text-[#C63012] font-bold">{product.priceText}</div>
                     {formatPriceReferenceNote(product.priceUpdatedAt) && (
-                      <p className="mt-0.5 text-[11px] font-normal text-zinc-500 leading-snug">
+                      <p className="mt-0.5 text-[11px] font-normal text-zinc-600 leading-snug">
                         {formatPriceReferenceNote(product.priceUpdatedAt)}
                       </p>
                     )}
                   </dd>
                 </div>
                 <div className="grid grid-cols-3 gap-2 px-4 py-3 bg-white">
-                  <dt className="text-zinc-500 font-medium">Lượt bán</dt>
+                  <dt className="text-zinc-600 font-medium">Lượt bán</dt>
                   <dd className="col-span-2 text-zinc-900 font-medium tabular-nums">
                     {product.soldCountLabel}
                   </dd>
@@ -1072,7 +1072,7 @@ export function ProductDetailPage({
           <p className="text-base font-bold text-[#C63012] truncate leading-tight">
             {product.priceText}
           </p>
-          <p className="mt-0.5 text-[10px] text-zinc-500 truncate">
+          <p className="mt-0.5 text-[10px] text-zinc-600 truncate">
             {formatPriceReferenceNote(product.priceUpdatedAt) || product.soldCountLabel}
           </p>
         </div>

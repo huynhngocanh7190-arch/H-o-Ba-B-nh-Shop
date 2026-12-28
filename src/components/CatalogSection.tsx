@@ -247,7 +247,7 @@ export function CatalogSection({
             aria-current={selectedCategory === 'all' ? 'page' : undefined}
             className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition-colors ${
               selectedCategory === 'all'
-                ? 'bg-[#C93818]/10 text-[#C63012] font-semibold'
+                ? 'bg-[#C93818]/8 text-[#A82D12] font-semibold'
                 : 'text-zinc-700 hover:bg-zinc-100 font-medium'
             }`}
           >
@@ -255,7 +255,7 @@ export function CatalogSection({
               <LayoutGrid className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Tất cả danh mục</span>
             </span>
-            <span className="text-xs tabular-nums shrink-0 opacity-85">
+            <span className="text-xs tabular-nums shrink-0">
               {products.length}
             </span>
           </Link>
@@ -278,7 +278,7 @@ export function CatalogSection({
                     aria-current={active ? 'page' : undefined}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition-colors ${
                       active
-                        ? 'bg-[#C93818]/10 text-[#C63012] font-semibold'
+                        ? 'bg-[#C93818]/8 text-[#A82D12] font-semibold'
                         : 'text-zinc-700 hover:bg-zinc-100 font-medium'
                     }`}
                   >
@@ -286,7 +286,7 @@ export function CatalogSection({
                       <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span className="truncate">{category.name}</span>
                     </span>
-                    <span className="text-xs tabular-nums shrink-0 opacity-85">
+                    <span className="text-xs tabular-nums shrink-0">
                       {category.count}
                     </span>
                   </Link>
@@ -463,7 +463,7 @@ export function CatalogSection({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
               <div className="relative flex-1">
                 <Search
-                  className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-zinc-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -472,14 +472,14 @@ export function CatalogSection({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm sản phẩm theo tên hoặc ngành hàng..."
                   aria-label="Tìm kiếm sản phẩm"
-                  className="w-full min-h-[42px] pl-10 pr-9 py-2 text-sm bg-[#F8F8FA] border border-zinc-200/90 rounded-xl text-zinc-900 placeholder:text-zinc-500 focus:bg-white focus:border-[#C93818] focus:outline-none transition-colors"
+                  className="w-full min-h-[42px] pl-10 pr-9 py-2 text-sm bg-[#F8F8FA] border border-zinc-200/90 rounded-xl text-zinc-900 placeholder:text-zinc-600 focus:bg-white focus:border-[#C93818] focus:outline-none transition-colors"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Xóa từ khóa tìm kiếm"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-500 hover:text-zinc-800 rounded-md"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-600 hover:text-zinc-900 rounded-md"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -550,12 +550,13 @@ export function CatalogSection({
             ) : visibleProducts.length > 0 ? (
               <>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
-                  {visibleProducts.map((product) => (
+                  {visibleProducts.map((product, index) => (
                     <ProductCard
                       key={product.id}
                       product={product}
                       onSelectProduct={onSelectProduct}
                       hideBuyButton={hideBuyButton}
+                      priority={index < 2}
                     />
                   ))}
                 </div>
