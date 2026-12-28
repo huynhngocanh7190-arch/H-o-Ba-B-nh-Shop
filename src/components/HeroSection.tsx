@@ -150,13 +150,6 @@ export function HeroSection({
               </button>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
-              <span>Không cần đăng nhập</span>
-              <span aria-hidden="true">·</span>
-              <span>Không thu thập dữ liệu</span>
-              <span aria-hidden="true">·</span>
-              <span>{SITE_CONFIG.lastUpdatedLabel}</span>
-            </div>
           </div>
 
           {/* Right Column: Memories-style 1+2 Curated Showcase Bento */}
