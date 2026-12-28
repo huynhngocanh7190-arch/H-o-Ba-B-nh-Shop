@@ -79,6 +79,7 @@ export interface ProductItem {
   shopId?: string;
   itemId?: string;
   priorityGroup?: string;
+  featuredOrder?: number;
   soldCountNumber: number;
   soldCountLabel: string;
   badge: ProductBadge;
@@ -877,6 +878,7 @@ export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResu
     isPriorityHeader,
   );
   const headerPriorityGroup = findHeader(['nhom uu tien', 'uu tien', 'priority group', 'priority']);
+  const headerFeatured = findHeader(['tieu diem hom nay', 'tieu diem', 'noi bat', 'featured', 'hero']);
   const headerShopId = findHeader(['shop id', 'shop_id', 'shopid']);
   const headerItemId = findHeader(['item id', 'item_id', 'itemid']);
   const headerDescription = findHeader([
@@ -1075,6 +1077,18 @@ export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResu
     const explicitBadge = getCell(rowObj, headerBadge) || undefined;
     const explicitGroupId = getCell(rowObj, headerGroupId);
     const priorityGroup = getCell(rowObj, headerPriorityGroup);
+    const rawFeatured = getCell(rowObj, headerFeatured);
+    let featuredOrder: number | undefined;
+    if (rawFeatured) {
+      const normFeat = normalizeHeaderKey(rawFeatured);
+      const numMatch = normFeat.match(/^\d+$/);
+      if (numMatch) {
+        const parsedNum = Number.parseInt(numMatch[0], 10);
+        if (parsedNum > 0) featuredOrder = parsedNum;
+      } else if (['x', 'co', 'yes', 'true', 'hot', 'main', 'chinh', 'ok', 'ghim'].includes(normFeat)) {
+        featuredOrder = 100;
+      }
+    }
     const urlIds = extractShopeeIdsFromUrl(rawLink);
     const shopId = getCell(rowObj, headerShopId) || urlIds.shopId || '';
     const itemId = getCell(rowObj, headerItemId) || urlIds.itemId || '';
@@ -1180,6 +1194,7 @@ export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResu
       shopId: shopId || undefined,
       itemId: itemId || undefined,
       priorityGroup: priorityGroup || undefined,
+      featuredOrder,
       soldCountNumber,
       soldCountLabel,
       badge: inferBadge(explicitBadge, soldCountNumber, salePrice, originalPrice, rowIndex),
@@ -1368,6 +1383,7 @@ export function parseSheetCsvWithDiagnostics(csvText: string): ParseSheetCsvResu
       shop_id: headerShopId,
       item_id: headerItemId,
       nhom_uu_tien: headerPriorityGroup,
+      tieu_diem: headerFeatured,
       ngay_cap_nhat: headerPriceUpdatedAt,
       group_id: headerGroupId,
     },

@@ -779,6 +779,7 @@ export function parseSheetCsvWithDiagnostics(csvText) {
     isPriorityHeader,
   );
   const headerPriorityGroup = findHeader(['nhom uu tien', 'uu tien', 'priority group', 'priority']);
+  const headerFeatured = findHeader(['tieu diem hom nay', 'tieu diem', 'noi bat', 'featured', 'hero']);
   const headerShopId = findHeader(['shop id', 'shop_id', 'shopid']);
   const headerItemId = findHeader(['item id', 'item_id', 'itemid']);
   const headerDescription = findHeader([
@@ -907,6 +908,17 @@ export function parseSheetCsvWithDiagnostics(csvText) {
     const explicitBadge = getCell(rowObj, headerBadge) || undefined;
     const explicitGroupId = getCell(rowObj, headerGroupId);
     const priorityGroup = getCell(rowObj, headerPriorityGroup);
+    const rawFeatured = getCell(rowObj, headerFeatured);
+    let featuredOrder;
+    if (rawFeatured) {
+      const normFeat = normalizeHeaderKey(rawFeatured);
+      if (/^\d+$/.test(normFeat)) {
+        const parsedNum = Number.parseInt(normFeat, 10);
+        if (parsedNum > 0) featuredOrder = parsedNum;
+      } else if (['x', 'co', 'yes', 'true', 'hot', 'main', 'chinh', 'ok', 'ghim'].includes(normFeat)) {
+        featuredOrder = 100;
+      }
+    }
     const urlIds = extractShopeeIdsFromUrl(rawLink);
     const shopId = getCell(rowObj, headerShopId) || urlIds.shopId || '';
     const itemId = getCell(rowObj, headerItemId) || urlIds.itemId || '';
@@ -996,6 +1008,7 @@ export function parseSheetCsvWithDiagnostics(csvText) {
       shopId: shopId || undefined,
       itemId: itemId || undefined,
       priorityGroup: priorityGroup || undefined,
+      featuredOrder,
       soldCountNumber,
       soldCountLabel,
       badge: inferBadge(explicitBadge, soldCountNumber, salePrice, originalPrice, rowIndex),
@@ -1159,6 +1172,7 @@ export function parseSheetCsvWithDiagnostics(csvText) {
         shop_id: headerShopId,
         item_id: headerItemId,
         nhom_uu_tien: headerPriorityGroup,
+        tieu_diem: headerFeatured,
         ngay_cap_nhat: headerPriceUpdatedAt,
         group_id: headerGroupId,
       },

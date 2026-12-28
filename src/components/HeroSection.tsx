@@ -30,21 +30,39 @@ export function HeroSection({
     const picks: ProductItem[] = [];
     const usedCategories = new Set<string>();
 
-    // Ưu tiên 1 sản phẩm Xe điện ba bánh bán chạy nhất làm tiêu điểm chính
-    const threeWheelTop = [...pool]
-      .filter((p) => p.categorySlug.includes('ba-banh'))
-      .sort((a, b) => b.soldCountNumber - a.soldCountNumber)[0];
+    // 1. Ưu tiên tuyệt đối các sản phẩm được ghim thủ công qua cột "Tiêu điểm" (1, 2, 3 hoặc x/có)
+    const pinned = products
+      .filter((p) => typeof p.featuredOrder === 'number' && p.featuredOrder > 0)
+      .sort((a, b) => {
+        const orderDiff = (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999);
+        if (orderDiff !== 0) return orderDiff;
+        return b.soldCountNumber - a.soldCountNumber;
+      });
 
-    if (threeWheelTop) {
-      picks.push(threeWheelTop);
-      usedCategories.add(threeWheelTop.categorySlug);
+    for (const item of pinned) {
+      if (picks.length >= 3) break;
+      if (!picks.some((p) => p.id === item.id)) {
+        picks.push(item);
+        usedCategories.add(item.categorySlug);
+      }
     }
 
-    // Bổ sung 2 deal bán chạy từ các ngành hàng khác nhau
+    // 2. Nếu chưa đủ 3 sản phẩm ghim, tự động lấp chỗ trống theo quy tắc cũ
+    if (picks.length < 3 && !picks.some((p) => p.categorySlug.includes('ba-banh'))) {
+      const threeWheelTop = [...pool]
+        .filter((p) => p.categorySlug.includes('ba-banh') && !picks.some((x) => x.id === p.id))
+        .sort((a, b) => b.soldCountNumber - a.soldCountNumber)[0];
+
+      if (threeWheelTop) {
+        picks.push(threeWheelTop);
+        usedCategories.add(threeWheelTop.categorySlug);
+      }
+    }
+
     const bySold = [...pool].sort((a, b) => b.soldCountNumber - a.soldCountNumber);
     for (const item of bySold) {
       if (picks.length >= 3) break;
-      if (!usedCategories.has(item.categorySlug)) {
+      if (!usedCategories.has(item.categorySlug) && !picks.some((p) => p.id === item.id)) {
         picks.push(item);
         usedCategories.add(item.categorySlug);
       }
