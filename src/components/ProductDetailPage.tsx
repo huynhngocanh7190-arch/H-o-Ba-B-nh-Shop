@@ -244,6 +244,19 @@ export function ProductDetailPage({
             Trang chủ
           </Link>
           <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
+          {product.industrySlug &&
+            product.industryName &&
+            product.industrySlug !== product.categorySlug && (
+              <>
+                <Link
+                  to={`/danh-muc/${product.industrySlug}`}
+                  className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0"
+                >
+                  {product.industryName}
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
+              </>
+            )}
           <Link
             to={`/danh-muc/${product.categorySlug}`}
             className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0"

@@ -31,7 +31,7 @@ export {
 };
 
 export const DEFAULT_SHEET_URL =
-  'https://docs.google.com/spreadsheets/d/1YdIEZTTSlj6pnxOXGDqWnHgMIxefh6sGufqwCAm8t0E/edit?gid=0#gid=0';
+  'https://docs.google.com/spreadsheets/d/1zSlKAGCCpZhncsx1W5XEmdW1AT_YX7N1QgNt4JgjGDo/gviz/tq?tqx=out:csv&sheet=SanPham';
 
 export const SITE_NAME = 'Hào Ba Bánh Shop';
 export const DEFAULT_ORIGIN = 'https://www.haobabanh.com';
@@ -109,21 +109,75 @@ export function getOriginFromReq(req) {
 
 
 
+const INDUSTRY_DISPLAY_ORDER = [
+  'xe-dien',
+  'cong-nghe',
+  'gia-dung-thong-minh',
+  'noi-that-goc-lam-viec',
+  'qua-tet-doi-song',
+];
+
 export function extractCategories(products) {
-  const map = new Map();
+  const industryMap = new Map();
   for (const item of products) {
-    const existing = map.get(item.categorySlug);
-    if (existing) {
-      existing.count += 1;
-    } else {
-      map.set(item.categorySlug, {
-        slug: item.categorySlug,
-        name: item.categoryName,
-        count: 1,
-      });
+    const indSlug = item.industrySlug || item.categorySlug;
+    const indName = item.industryName || item.categoryName;
+    if (!indSlug) continue;
+
+    let entry = industryMap.get(indSlug);
+    if (!entry) {
+      entry = { slug: indSlug, name: indName, count: 0, subs: new Map() };
+      industryMap.set(indSlug, entry);
+    }
+    entry.count += 1;
+
+    if (item.categorySlug && item.categorySlug !== indSlug) {
+      const existingSub = entry.subs.get(item.categorySlug);
+      if (existingSub) {
+        existingSub.count += 1;
+      } else {
+        entry.subs.set(item.categorySlug, {
+          slug: item.categorySlug,
+          name: item.categoryName,
+          count: 1,
+          level: 2,
+          parentSlug: indSlug,
+          parentName: indName,
+        });
+      }
     }
   }
-  return Array.from(map.values());
+
+  const ordered = Array.from(industryMap.values()).sort((a, b) => {
+    const ia = INDUSTRY_DISPLAY_ORDER.indexOf(a.slug);
+    const ib = INDUSTRY_DISPLAY_ORDER.indexOf(b.slug);
+    if (ia >= 0 && ib >= 0) return ia - ib;
+    if (ia >= 0) return -1;
+    if (ib >= 0) return 1;
+    return b.count - a.count;
+  });
+
+  const result = [];
+  const seen = new Set();
+  for (const group of ordered) {
+    if (!seen.has(group.slug)) {
+      seen.add(group.slug);
+      result.push({
+        slug: group.slug,
+        name: group.name,
+        count: group.count,
+        level: 1,
+      });
+    }
+    const subs = Array.from(group.subs.values()).sort((a, b) => b.count - a.count);
+    for (const sub of subs) {
+      if (!seen.has(sub.slug)) {
+        seen.add(sub.slug);
+        result.push(sub);
+      }
+    }
+  }
+  return result;
 }
 
 
@@ -144,6 +198,7 @@ export function getCandidateCsvUrls(rawUrl) {
 
     const gidMatch = (parsed.hash + parsed.search).match(/gid=(\d+)/);
     const gid = gidMatch ? gidMatch[1] : null;
+    const sheetName = parsed.searchParams.get('sheet')?.trim() || null;
 
     if (parsed.pathname.includes('/d/e/')) {
       const basePath = parsed.pathname
@@ -169,7 +224,15 @@ export function getCandidateCsvUrls(rawUrl) {
         `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq`,
       );
       gvizUrl.searchParams.set('tqx', 'out:csv');
-      if (gid) gvizUrl.searchParams.set('gid', gid);
+      if (sheetName) {
+        gvizUrl.searchParams.set('sheet', sheetName);
+      } else if (gid) {
+        gvizUrl.searchParams.set('gid', gid);
+      }
+
+      if (sheetName) {
+        return [gvizUrl.toString()];
+      }
 
       const exportUrl = new URL(
         `https://docs.google.com/spreadsheets/d/${sheetId}/export`,
@@ -754,32 +817,41 @@ export function parseSheetCsvWithDiagnostics(csvText) {
     /\b(hinh anh|anh san pham|anh|image|hinh)\b/.test(norm) && !norm.includes('danh muc');
   const isPriorityHeader = (norm) => /\b(uu tien|priority)\b/.test(norm);
 
-  const headerCategory = findHeader(['danh muc']);
-  const headerName = findHeader(['ten san pham', 'ten']);
-  const headerPrice = findHeader(['gia ban', 'gia'], (norm) => norm.includes('gia goc'));
-  const headerOriginalPrice = findHeader(['gia goc']);
-  const headerSold = findHeader(['luot ban', 'da ban']);
+  const headerSku = findHeader(['masp', 'ma sp', 'ma san pham', 'sku']);
+  const headerIndustry = findHeader(['nganhhang', 'nganh hang', 'danh muc cap 1', 'industry']);
+  const headerCategory = findHeader(['danhmuccon', 'danh muc con', 'danh muc', 'category']);
+  const headerName = findHeader(['tensanpham', 'ten san pham', 'ten']);
+  const headerPrice = findHeader(['giaban', 'gia ban', 'gia'], (norm) => norm.includes('gia goc') || norm.includes('giagoc'));
+  const headerOriginalPrice = findHeader(['giagoc', 'gia goc']);
+  const headerSold = findHeader(['luotban', 'luot ban', 'daban', 'da ban']);
   const headerAffiliateLink = findHeader(
     ['link affiliate', 'link aff', 'affiliate'],
     isImageHeader,
   );
   const headerProductLink = findHeader(
-    ['link san pham', 'san pham url', 'link goc', 'link', 'url'],
+    ['linksanpham', 'link san pham', 'san pham url', 'link goc', 'link', 'url'],
     isImageHeader,
   );
   const imageHeaders = headerEntries
-    .filter(({ norm }) => isImageHeader(norm))
-    .map(({ raw }) => raw);
+    .filter(({ norm }) => isImageHeader(norm) || /^anhsanpham\d+$/.test(norm.replace(/\s+/g, '')))
+    .map(({ raw }) => raw)
+    .sort((a, b) => {
+      const na = Number.parseInt(a.match(/\d+/)?.[0] || '99', 10);
+      const nb = Number.parseInt(b.match(/\d+/)?.[0] || '99', 10);
+      return na - nb;
+    });
   const headerBadge = findHeader(['nhan', 'tag', 'badge']);
   const headerGroupId = findHeader(
     ['groupid', 'group id', 'group_id', 'ma nhom', 'nhom san pham'],
     isPriorityHeader,
   );
   const headerPriorityGroup = findHeader(['nhom uu tien', 'uu tien', 'priority group', 'priority']);
-  const headerFeatured = findHeader(['tieu diem hom nay', 'tieu diem', 'noi bat', 'featured', 'hero']);
+  const headerFeatured = findHeader(['tieu diem hom nay', 'tieu diem', 'tieudiem', 'noi bat', 'featured', 'hero']);
+  const headerStatus = findHeader(['trangthai', 'trang thai', 'status']);
   const headerShopId = findHeader(['shop id', 'shop_id', 'shopid']);
   const headerItemId = findHeader(['item id', 'item_id', 'itemid']);
   const headerDescription = findHeader([
+    'mota',
     'mo ta san pham',
     'mo ta',
     'chi tiet',
@@ -886,7 +958,10 @@ export function parseSheetCsvWithDiagnostics(csvText) {
       continue;
     }
 
-    const categoryName = getCell(rowObj, headerCategory) || 'Sản phẩm khác';
+    const rawIndustryName = getCell(rowObj, headerIndustry);
+    const rawCatName = getCell(rowObj, headerCategory);
+    const categoryName = rawCatName || rawIndustryName || 'Sản phẩm khác';
+    const industryName = rawIndustryName || categoryName;
     const rawName = getCell(rowObj, headerName);
     const name = sanitizeProductText(rawName, { field: 'title' }) || rawName;
     const rawPrice = getCell(rowObj, headerPrice);
@@ -930,6 +1005,14 @@ export function parseSheetCsvWithDiagnostics(csvText) {
       recordDrop(sheetRowNumber, '', 'thieu_ten', 'Thiếu cột "Tên Sản Phẩm"');
       continue;
     }
+    if (headerStatus) {
+      const rawStatus = getCell(rowObj, headerStatus);
+      const normStatus = normalizeHeaderKey(rawStatus);
+      if (normStatus && normStatus !== 'hien') {
+        recordDrop(sheetRowNumber, rawName, 'bo_loc_khac', `TrangThai = "${rawStatus}" (đang ẩn)`);
+        continue;
+      }
+    }
     if (!affiliateUrl || !affiliateUrl.startsWith('http')) {
       recordDrop(
         sheetRowNumber,
@@ -943,6 +1026,7 @@ export function parseSheetCsvWithDiagnostics(csvText) {
     }
 
     const categorySlug = slugifyCategory(categoryName);
+    const industrySlug = slugifyCategory(industryName);
     const dedupeKey = `${categorySlug}::${affiliateUrl}`;
     if (seenUrlsByCategory.has(dedupeKey)) {
       recordDrop(
@@ -972,7 +1056,8 @@ export function parseSheetCsvWithDiagnostics(csvText) {
     const originalPrice = rawOriginalPrice ? parseVndNumber(rawOriginalPrice) : undefined;
     const { count: soldCountNumber, label: soldCountLabel } = parseSoldCount(rawSold);
 
-    const sku = `HBB-${String(rowIndex).padStart(4, '0')}`;
+    const rawSku = getCell(rowObj, headerSku);
+    const sku = rawSku || `HBB-${String(rowIndex).padStart(4, '0')}`;
     const baseSlug = createSlug(rawName, 65) || `san-pham-${sku.toLowerCase()}`;
     const slugResolution = buildUniqueSlug(baseSlug, usedRawSlugs, itemId, shopId, sku);
     const rawSlug = slugResolution.slug;
@@ -997,6 +1082,8 @@ export function parseSheetCsvWithDiagnostics(csvText) {
       name,
       categoryName,
       categorySlug,
+      industryName,
+      industrySlug,
       salePrice,
       maxPrice,
       priceText,
@@ -1045,12 +1132,12 @@ export function parseSheetCsvWithDiagnostics(csvText) {
         return bHasVisualAndPrice - aHasVisualAndPrice;
       }
 
-      const scoreDiff = representativeScore(b) - representativeScore(a);
-      if (scoreDiff !== 0) return scoreDiff;
-
       if (b.soldCountNumber !== a.soldCountNumber) {
         return b.soldCountNumber - a.soldCountNumber;
       }
+
+      const scoreDiff = representativeScore(b) - representativeScore(a);
+      if (scoreDiff !== 0) return scoreDiff;
 
       if (a.salePrice > 0 && b.salePrice > 0 && a.salePrice !== b.salePrice) {
         return a.salePrice - b.salePrice;

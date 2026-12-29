@@ -14,7 +14,7 @@ import {
 } from '../utils/sheetParser';
 
 const STORAGE_KEY = 'haobabanh_custom_sheet_url';
-const CATALOG_CACHE_KEY = 'haobabanh_catalog_cache_v4';
+const CATALOG_CACHE_KEY = 'haobabanh_catalog_cache_v5';
 const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000; // 15 phút
 const MAX_CACHE_SERIALIZED_CHARS = 2_000_000;
 

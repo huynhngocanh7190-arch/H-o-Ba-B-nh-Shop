@@ -163,7 +163,13 @@ function buildSsrProductBody(product, relatedProducts, origin) {
   return `<div id="root">
     <main style="max-width:1120px;margin:0 auto;padding:24px 16px;font-family:sans-serif">
       <nav aria-label="Breadcrumb">
-        <a href="/">Trang chủ</a> / <a href="/danh-muc/${escapeHtml(product.categorySlug)}">${escapeHtml(product.categoryName)}</a> / <span>${escapeHtml(product.name)}</span>
+        <a href="/">Trang chủ</a> / ${
+          product.industrySlug &&
+          product.industryName &&
+          product.industrySlug !== product.categorySlug
+            ? `<a href="/danh-muc/${escapeHtml(product.industrySlug)}">${escapeHtml(product.industryName)}</a> / `
+            : ''
+        }<a href="/danh-muc/${escapeHtml(product.categorySlug)}">${escapeHtml(product.categoryName)}</a> / <span>${escapeHtml(product.name)}</span>
       </nav>
       <article>
         <h1>${escapeHtml(product.name)}</h1>
@@ -251,6 +257,9 @@ export default async function handler(req, res) {
     : '';
 
   const productJsonLd = JSON.stringify(buildProductJsonLd(product, canonicalOrigin));
+  const hasParentIndustry =
+    Boolean(product.industrySlug && product.industryName) &&
+    product.industrySlug !== product.categorySlug;
   const breadcrumbJsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -261,15 +270,25 @@ export default async function handler(req, res) {
         name: 'Trang chủ',
         item: `${canonicalOrigin}/`,
       },
+      ...(hasParentIndustry
+        ? [
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: product.industryName,
+              item: `${canonicalOrigin}/danh-muc/${product.industrySlug}`,
+            },
+          ]
+        : []),
       {
         '@type': 'ListItem',
-        position: 2,
+        position: hasParentIndustry ? 3 : 2,
         name: product.categoryName,
         item: `${canonicalOrigin}/danh-muc/${product.categorySlug}`,
       },
       {
         '@type': 'ListItem',
-        position: 3,
+        position: hasParentIndustry ? 4 : 3,
         name: product.name,
         item: canonicalUrl,
       },

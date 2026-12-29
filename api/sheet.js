@@ -14,6 +14,7 @@ function getCandidateCsvUrls(rawUrl) {
 
     const gidMatch = (parsed.hash + parsed.search).match(/gid=(\d+)/);
     const gid = gidMatch ? gidMatch[1] : null;
+    const sheetName = parsed.searchParams.get('sheet')?.trim() || null;
 
     if (parsed.pathname.includes('/d/e/')) {
       const basePath = parsed.pathname
@@ -39,7 +40,15 @@ function getCandidateCsvUrls(rawUrl) {
         `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq`,
       );
       gvizUrl.searchParams.set('tqx', 'out:csv');
-      if (gid) gvizUrl.searchParams.set('gid', gid);
+      if (sheetName) {
+        gvizUrl.searchParams.set('sheet', sheetName);
+      } else if (gid) {
+        gvizUrl.searchParams.set('gid', gid);
+      }
+
+      if (sheetName) {
+        return [gvizUrl.toString()];
+      }
 
       const exportUrl = new URL(
         `https://docs.google.com/spreadsheets/d/${sheetId}/export`,

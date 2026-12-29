@@ -15,7 +15,7 @@ interface FooterProps {
 
 export function Footer({ categories, onNavigateHome }: FooterProps) {
   const currentYear = new Date().getFullYear();
-  const topCategories = categories.slice(0, 6);
+  const topCategories = categories.filter((c) => c.level === 1 || !c.level).slice(0, 6);
 
   return (
     <footer className="bg-white py-10 sm:py-12 border-t border-zinc-200/80">

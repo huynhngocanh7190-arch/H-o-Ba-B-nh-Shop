@@ -104,8 +104,10 @@ export default async function handler(req, res) {
   }
 
   const canonicalOrigin = DEFAULT_ORIGIN.replace(/\/$/, '');
-  const categoryProducts = products.filter(
-    (item) => item.categorySlug === category.slug,
+  const categoryProducts = products.filter((item) =>
+    category.level === 1
+      ? item.industrySlug === category.slug || item.categorySlug === category.slug
+      : item.categorySlug === category.slug,
   );
   const canonicalUrl = `${canonicalOrigin}/danh-muc/${category.slug}`;
   const pageTitle = `${category.name} Chính Hãng Giá Tốt | ${SITE_NAME}`;
@@ -137,23 +139,39 @@ export default async function handler(req, res) {
       })),
     },
   });
+  const breadcrumbItems = [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Trang chủ',
+      item: `${canonicalOrigin}/`,
+    },
+  ];
+  if (category.level === 2 && category.parentSlug && category.parentName) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: category.parentName,
+      item: `${canonicalOrigin}/danh-muc/${category.parentSlug}`,
+    });
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 3,
+      name: category.name,
+      item: canonicalUrl,
+    });
+  } else {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: category.name,
+      item: canonicalUrl,
+    });
+  }
   const breadcrumbJsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Trang chủ',
-        item: `${canonicalOrigin}/`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: category.name,
-        item: canonicalUrl,
-      },
-    ],
+    itemListElement: breadcrumbItems,
   });
 
   const extraHeadTags = [

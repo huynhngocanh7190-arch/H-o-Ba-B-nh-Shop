@@ -11,7 +11,7 @@ import { BlogDetailPage } from './BlogDetailPage';
 const BLOG_PATH = '/blog';
 const BLOG_TITLE = 'Kinh nghiệm mua hàng & Đánh giá thực tế | Hào Ba Bánh Shop';
 const BLOG_DESCRIPTION =
-  'Chuyên mục kinh nghiệm chọn mua xe điện 3 bánh cho người già, phụ kiện an toàn và đánh giá sản phẩm chính hãng thực tế tại Hào Ba Bánh Shop.';
+  'Chuyên mục kinh nghiệm chọn mua xe điện, thiết bị công nghệ, gia dụng thông minh và nội thất góc làm việc chính hãng tại Hào Ba Bánh Shop.';
 
 interface BlogRouteContainerProps {
   mode: 'list' | 'detail';
@@ -227,6 +227,7 @@ export function BlogRouteContainer({
     <BlogDetailPage
       key={activeBlogPost.slug}
       post={activeBlogPost}
+      allPosts={blogPosts}
       allProducts={products}
       loadingProducts={productsLoading}
     />

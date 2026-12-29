@@ -16,6 +16,7 @@ import {
   ProductBadge,
   ProductItem,
   SOCIAL_LINKS,
+  extractIndustryGroups,
   findCategoryBySlug,
   findProductBySlug,
   getProductSlug,
@@ -105,9 +106,10 @@ function RouteLoadingFallback() {
 }
 
 const CANONICAL_ORIGIN = 'https://www.haobabanh.com';
-const DEFAULT_TITLE = 'Hào Ba Bánh Shop – Deal Hot Chính Hãng Mỗi Ngày';
+const DEFAULT_TITLE =
+  'Hào Ba Bánh Shop – Xe điện, Công nghệ, Gia dụng & Nội thất chính hãng';
 const DEFAULT_DESCRIPTION =
-  'Tổng hợp deal hot chính hãng mỗi ngày tại Hào Ba Bánh Shop. Giá ưu đãi chọn lọc, không tăng giá, đặt mua trực tiếp tại gian hàng uy tín.';
+  'Tổng hợp deal hot chính hãng đa ngành hàng tại Hào Ba Bánh Shop: xe điện 3 bánh, điện thoại, công nghệ, robot hút bụi, gia dụng thông minh, nội thất góc làm việc và quà Tết.';
 const DEFAULT_OG_IMAGE_PATH = '/src/assets/images/og_haobabanh_shop_1796956395217.jpg';
 const BLOG_PATH = '/blog';
 const RETURN_POLICY_PATH = '/chinh-sach-tra-hang-hoan-tien';
@@ -202,7 +204,10 @@ function resolveOfferValidFrom(priceUpdatedAt?: string): string {
 interface CategoryRouteViewProps {
   products: ProductItem[];
   categories: CategorySummary[];
+  industryGroups: ReturnType<typeof extractIndustryGroups>;
   selectedBadge: ProductBadge | 'all';
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
   loading: boolean;
   refreshing: boolean;
   error: string | null;
@@ -216,7 +221,10 @@ interface CategoryRouteViewProps {
 function CategoryRouteView({
   products,
   categories,
+  industryGroups,
   selectedBadge,
+  searchQuery,
+  onSearchChange,
   loading,
   refreshing,
   error,
@@ -265,6 +273,20 @@ function CategoryRouteView({
             Trang chủ
           </Link>
           <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
+          {matchedCategory?.level === 2 &&
+            matchedCategory.parentSlug &&
+            matchedCategory.parentName &&
+            matchedCategory.parentSlug !== matchedCategory.slug && (
+              <>
+                <Link
+                  to={`/danh-muc/${matchedCategory.parentSlug}`}
+                  className="hover:text-[#C63012] transition-colors whitespace-nowrap shrink-0 font-medium text-zinc-700"
+                >
+                  {matchedCategory.parentName}
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-600" aria-hidden="true" />
+              </>
+            )}
           <span className="text-zinc-900 font-medium truncate">
             {matchedCategory?.name || 'Danh mục sản phẩm'}
           </span>
@@ -275,8 +297,11 @@ function CategoryRouteView({
         <CatalogSection
           products={products}
           categories={categories}
+          industryGroups={industryGroups}
           selectedCategory={activeCategorySlug}
           selectedBadge={selectedBadge}
+          externalSearchQuery={searchQuery}
+          onExternalSearchChange={onSearchChange}
           isCategoryPage
           loading={loading}
           refreshing={refreshing}
@@ -428,7 +453,10 @@ export default function App() {
   const isBlogRoute = cleanPathname === BLOG_PATH || cleanPathname.startsWith(`${BLOG_PATH}/`);
 
   const [selectedBadge, setSelectedBadge] = useState<ProductBadge | 'all'>('all');
+  const [globalSearchQuery, setGlobalSearchQuery] = useState<string>('');
   const navigate = useNavigate();
+
+  const industryGroups = useMemo(() => extractIndustryGroups(products), [products]);
 
   const productMatch = useMatch('/san-pham/:slug');
   const categoryMatch = useMatch('/danh-muc/:slug');
@@ -480,6 +508,18 @@ export default function App() {
       }
     },
     [navigate],
+  );
+
+  const handleGlobalSearchSubmit = useCallback(
+    (query: string) => {
+      setGlobalSearchQuery(query);
+      if (cleanPathname !== '/' && !cleanPathname.startsWith('/danh-muc/')) {
+        navigate('/', { state: { scrollTo: 'catalog' } });
+      } else {
+        scrollToElementOrTop('catalog');
+      }
+    },
+    [cleanPathname, navigate, scrollToElementOrTop],
   );
 
   const handleOpenReturnPolicy = useCallback(() => {
@@ -661,38 +701,58 @@ export default function App() {
         },
       };
 
+      const hasParentIndustry =
+        Boolean(activeProduct.industrySlug && activeProduct.industryName) &&
+        activeProduct.industrySlug !== activeProduct.categorySlug;
+      const productBreadcrumbs = [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Trang chủ',
+          item: `${origin}/`,
+        },
+        ...(hasParentIndustry
+          ? [
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: activeProduct.industryName,
+                item: `${CANONICAL_ORIGIN}/danh-muc/${activeProduct.industrySlug}`,
+              },
+            ]
+          : []),
+        {
+          '@type': 'ListItem',
+          position: hasParentIndustry ? 3 : 2,
+          name: activeProduct.categoryName,
+          item: categoryUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: hasParentIndustry ? 4 : 3,
+          name: sanitizeProductText(activeProduct.name, { field: 'title' }) || activeProduct.name,
+          item: productUrl,
+        },
+      ];
+
       upsertJsonLd('product-jsonld', productSchema);
       upsertJsonLd('breadcrumb-jsonld', {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Trang chủ',
-            item: `${origin}/`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: activeProduct.categoryName,
-            item: categoryUrl,
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: sanitizeProductText(activeProduct.name, { field: 'title' }) || activeProduct.name,
-            item: productUrl,
-          },
-        ],
+        itemListElement: productBreadcrumbs,
       });
     } else if (activeCategory) {
       const categoryUrl = `${origin}/danh-muc/${activeCategory.slug}`;
       const categoryTitle = `${activeCategory.name} Chính Hãng Giá Tốt | Hào Ba Bánh Shop`;
       const categoryDesc = `Mua ${activeCategory.name} chính hãng giá tốt (${activeCategory.count} sản phẩm chọn lọc) tại Hào Ba Bánh Shop. Cập nhật giá bán thực tế, miễn phí vận chuyển, đổi trả 15 ngày.`;
-      const categoryProducts = products.filter(
-        (item) => item.categorySlug === activeCategory.slug,
-      );
+      const categoryProducts =
+        activeCategory.level === 1
+          ? products.filter(
+              (item) =>
+                item.industrySlug === activeCategory.slug ||
+                item.categorySlug === activeCategory.slug,
+            )
+          : products.filter((item) => item.categorySlug === activeCategory.slug);
       const firstImage = categoryProducts.find((item) => Boolean(item.image))?.image;
       const ogImage = firstImage
         ? firstImage.startsWith('http')
@@ -731,14 +791,28 @@ export default function App() {
           })),
         },
       });
+      const hasParentCategory =
+        activeCategory.level === 2 &&
+        Boolean(activeCategory.parentSlug && activeCategory.parentName) &&
+        activeCategory.parentSlug !== activeCategory.slug;
       upsertJsonLd('breadcrumb-jsonld', {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
+          ...(hasParentCategory
+            ? [
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: activeCategory.parentName,
+                  item: `${origin}/danh-muc/${activeCategory.parentSlug}`,
+                },
+              ]
+            : []),
           {
             '@type': 'ListItem',
-            position: 2,
+            position: hasParentCategory ? 3 : 2,
             name: activeCategory.name,
             item: categoryUrl,
           },
@@ -974,7 +1048,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900">
-      <Navbar onNavigateHome={handleNavigateHome} />
+      <Navbar
+        industryGroups={industryGroups}
+        searchQuery={globalSearchQuery}
+        onSearchChange={setGlobalSearchQuery}
+        onSearchSubmit={handleGlobalSearchSubmit}
+        onNavigateHome={handleNavigateHome}
+      />
       <main className="flex-1">
         <Suspense fallback={<RouteLoadingFallback />}>
           <Routes>
@@ -987,8 +1067,11 @@ export default function App() {
                     <CatalogSection
                       products={products}
                       categories={categories}
+                      industryGroups={industryGroups}
                       selectedCategory="all"
                       selectedBadge={selectedBadge}
+                      externalSearchQuery={globalSearchQuery}
+                      onExternalSearchChange={setGlobalSearchQuery}
                       hideBuyButton
                       loading={loading}
                       refreshing={refreshing}
@@ -1010,7 +1093,10 @@ export default function App() {
                 <CategoryRouteView
                   products={products}
                   categories={categories}
+                  industryGroups={industryGroups}
                   selectedBadge={selectedBadge}
+                  searchQuery={globalSearchQuery}
+                  onSearchChange={setGlobalSearchQuery}
                   loading={loading}
                   refreshing={refreshing}
                   error={error}

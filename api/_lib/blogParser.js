@@ -1,12 +1,12 @@
-import { createSlug, normalizeSlugParam } from './slug.js';
+import { createSlug, normalizeSlugParam, slugifyCategory } from './slug.js';
 
 export const DEFAULT_BLOG_COVER_IMAGE =
   '/src/assets/images/blog_xe_dien_3_banh_nguoi_gia_1797074973705.jpg';
 
-const DEFAULT_BLOG_CATEGORY = 'Kinh nghiệm mua hàng';
+const DEFAULT_BLOG_CATEGORY = 'Xe điện';
 const DEFAULT_BLOG_AUTHOR = 'Đội ngũ Hào Ba Bánh Shop';
-const DEFAULT_RELATED_CATEGORY_SLUG = 'xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat';
-const DEFAULT_RELATED_CATEGORY_NAME = 'Xe Điện Ba Bánh Cho Người Già - Người Khuyết Tật';
+const DEFAULT_RELATED_CATEGORY_SLUG = 'xe-dien';
+const DEFAULT_RELATED_CATEGORY_NAME = 'Xe điện';
 
 const PRIVATE_AISTUDIO_DEV_HOST_RE = /^https?:\/\/ais-dev-[^/]+\.run\.app\//i;
 const INTERNAL_SITE_HOSTS = new Set(['haobabanh.com', 'www.haobabanh.com']);
@@ -631,7 +631,7 @@ export function parseBlogSheetCsv(csvText) {
     'sku',
   );
   const colDate = findCol('ngaydang', 'ngay', 'date', 'published');
-  const colCategory = findCol('danhmuc', 'chuyenmuc', 'category');
+  const colCategory = findCol('chuyenmuc', 'danhmuc', 'category');
   const colAuthor = findCol('tacgia', 'author');
 
   // Kiểm tra chắc chắn đây là bảng Blog (có ít nhất tiêu đề và nội dung)
@@ -686,11 +686,8 @@ export function parseBlogSheetCsv(csvText) {
         ? `${title} | Hào Ba Bánh Shop`
         : `${title.slice(0, 58).trim()} | Hào Ba Bánh Shop`;
 
-    const normalizedTitleLower = title.toLowerCase();
-    const isBicycleArticle =
-      (normalizedTitleLower.includes('xe đạp') || normalizedTitleLower.includes('trợ lực')) &&
-      !normalizedTitleLower.includes('3 bánh') &&
-      !normalizedTitleLower.includes('ba bánh');
+    const relatedCategorySlug = slugifyCategory(category) || DEFAULT_RELATED_CATEGORY_SLUG;
+    const relatedCategoryName = category || DEFAULT_RELATED_CATEGORY_NAME;
 
     posts.push({
       _rowIndex: i,
@@ -709,8 +706,8 @@ export function parseBlogSheetCsv(csvText) {
       publishedDateLabel,
       readTimeLabel: estimateReadTimeLabel(rawContent),
       author,
-      relatedCategorySlug: isBicycleArticle ? 'xe-dap-xe-dien' : DEFAULT_RELATED_CATEGORY_SLUG,
-      relatedCategoryName: isBicycleArticle ? 'Xe đạp, xe điện' : DEFAULT_RELATED_CATEGORY_NAME,
+      relatedCategorySlug,
+      relatedCategoryName,
       relatedProductSkus: relatedRefs,
       rawMarkdown: rawContent,
       blocks,

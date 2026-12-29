@@ -1,6 +1,6 @@
 # Hào Ba Bánh Shop
 
-> Kênh tổng hợp sản phẩm chính hãng giá ưu đãi mỗi ngày tại Việt Nam (https://www.haobabanh.com). Không cần đăng nhập, không tăng giá, minh bạch giá tham khảo và chuyển hướng trực tiếp tới gian hàng uy tín.
+> Kênh tổng hợp sản phẩm chính hãng đa ngành hàng giá ưu đãi mỗi ngày tại Việt Nam (https://www.haobabanh.com). Không cần đăng nhập, không tăng giá, minh bạch giá tham khảo và chuyển hướng trực tiếp tới gian hàng uy tín.
 
 ## Thông tin liên hệ
 - Website: https://www.haobabanh.com
@@ -8,18 +8,17 @@
 - Email: doxuanhao@gmail.com
 - Địa chỉ: 101/29/10/10 Đường ĐT 7-3, Ấp 4, xã Đông Thạnh, huyện Hóc Môn, Thành phố Hồ Chí Minh, Việt Nam
 
-## Danh mục sản phẩm chính
-- Xe điện 3 bánh (xe điện ba bánh cho người lớn tuổi, có mái che, cầu vi sai chống lật)
-- Xe đạp trợ lực gấp gọn & xe đạp thể thao
-- Phụ kiện an toàn (mũ bảo hiểm, đèn xe, phụ kiện đi đường)
-- Điện tử & công nghệ (điện thoại, máy tính bảng, pin dự phòng, camera giám sát, thiết bị quay phim)
-- Thiết bị gia dụng & tiện ích đời sống (máy lọc không khí, ghế công thái học, máy hút bụi)
-- Thực phẩm & đồ ăn vặt tuyển chọn
+## Danh mục ngành hàng 2 cấp
+- **Xe điện** (`/danh-muc/xe-dien`): Xe điện 3 bánh, Xe điện mini & gấp gọn, Xe đạp điện trợ lực, Xe đạp thể thao & Phổ thông, Xe máy điện, Phụ kiện & sạc xe điện
+- **Công nghệ** (`/danh-muc/cong-nghe`): Điện thoại, Máy tính bảng, Laptop & Máy tính, Màn hình & Tivi, Máy ảnh & Camera, Thiết bị thông minh, Phụ kiện & Lưu trữ
+- **Gia dụng thông minh** (`/danh-muc/gia-dung-thong-minh`): Robot hút bụi, Robot lau kính, Thiết bị gia dụng & Lọc khí
+- **Nội thất & Góc làm việc** (`/danh-muc/noi-that-goc-lam-viec`): Bàn ghế công thái học & Gaming
+- **Quà Tết & Đời sống** (`/danh-muc/qua-tet-doi-song`): Đồ ăn vặt & Đặc sản, Đồ tiêu dùng & Đời sống
 
 ## Đường dẫn quan trọng
-- [Trang chủ](https://www.haobabanh.com/): Tổng hợp deal hot và sản phẩm tiêu điểm mỗi ngày
-- [Kinh nghiệm mua hàng (Blog)](https://www.haobabanh.com/blog): Cẩm nang chọn mua xe điện 3 bánh, phụ kiện an toàn và đánh giá thực tế
-- [Sơ đồ trang web (Sitemap XML)](https://www.haobabanh.com/sitemap.xml): Danh sách đầy đủ URL sản phẩm, danh mục và bài viết
+- [Trang chủ](https://www.haobabanh.com/): Tổng hợp sản phẩm nổi bật theo ngành hàng và deal hot mỗi ngày
+- [Kinh nghiệm mua hàng (Blog)](https://www.haobabanh.com/blog): Cẩm nang chọn mua xe điện, công nghệ, gia dụng thông minh và nội thất theo từng chuyên mục
+- [Sơ đồ trang web (Sitemap XML)](https://www.haobabanh.com/sitemap.xml): Danh sách đầy đủ URL sản phẩm đại diện (đã gộp trùng GroupID), danh mục 2 cấp và bài viết
 - [Giới thiệu](https://www.haobabanh.com/gioi-thieu): Thông tin về Hào Ba Bánh Shop và nguyên tắc hoạt động
 - [Liên hệ](https://www.haobabanh.com/lien-he): Kênh hỗ trợ khách hàng qua điện thoại, Zalo và email
 - [Chính sách trả hàng & hoàn tiền](https://www.haobabanh.com/chinh-sach-tra-hang-hoan-tien): Hướng dẫn đổi trả trong 15 ngày

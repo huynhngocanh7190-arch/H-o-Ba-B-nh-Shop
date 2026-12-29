@@ -28,6 +28,7 @@ const BlogMarkdownContent = lazy(() =>
 
 interface BlogDetailPageProps {
   post: BlogPost;
+  allPosts?: BlogPost[];
   allProducts: ProductItem[];
   loadingProducts: boolean;
 }
@@ -76,10 +77,12 @@ function resolveEmbeddedProduct(
 
 export function BlogDetailPage({
   post,
+  allPosts = [],
   allProducts,
   loadingProducts,
 }: BlogDetailPageProps) {
   const [failedCoverUrls, setFailedCoverUrls] = useState<Record<string, boolean>>({});
+  const [failedRelatedUrls, setFailedRelatedUrls] = useState<Record<string, boolean>>({});
   const [embeddedImgStages, setEmbeddedImgStages] = useState<
     Record<string, 'thumb' | 'orig' | 'failed'>
   >({});
@@ -132,6 +135,19 @@ export function BlogDetailPage({
 
     return picked;
   }, [allProducts, post.relatedCategorySlug, post.relatedProductSkus]);
+
+  // Silo SEO chặt chẽ: CHỈ hiển thị tối đa 4 bài viết cùng ChuyenMuc với bài hiện tại
+  const relatedPosts = useMemo(() => {
+    const currentTopic = (post.category || '').trim().toLowerCase();
+    if (!currentTopic || allPosts.length === 0) return [];
+    return allPosts
+      .filter(
+        (candidate) =>
+          candidate.slug !== post.slug &&
+          (candidate.category || '').trim().toLowerCase() === currentTopic,
+      )
+      .slice(0, 4);
+  }, [allPosts, post.category, post.slug]);
 
   const scrollToHeading = (id: string) => {
     const el = document.getElementById(id);
@@ -854,6 +870,93 @@ export function BlogDetailPage({
               {relatedProducts.map((item) => (
                 <ProductCard key={item.id} product={item} />
               ))}
+            </div>
+          </section>
+        )}
+
+        {/* Strict Silo Related Articles (same ChuyenMuc only, max 4) */}
+        {relatedPosts.length > 0 && (
+          <section className="mt-12" aria-labelledby="related-posts-heading">
+            <div className="flex items-center justify-between gap-4 mb-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#C63012]">
+                  Cùng chuyên mục · {post.category}
+                </p>
+                <h2
+                  id="related-posts-heading"
+                  className="mt-0.5 font-display text-lg sm:text-xl font-bold text-zinc-900"
+                >
+                  Bài viết liên quan
+                </h2>
+              </div>
+              <Link
+                to="/blog"
+                className="text-xs sm:text-sm font-semibold text-[#C63012] hover:underline whitespace-nowrap"
+              >
+                Tất cả bài viết
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {relatedPosts.map((relPost) => {
+                const candidates = resolveBlogCoverCandidates(relPost);
+                const cover = candidates.find((c) => !failedRelatedUrls[c.src]) || null;
+                return (
+                  <article
+                    key={relPost.slug}
+                    className="bg-white rounded-2xl border border-zinc-200/85 overflow-hidden flex flex-col"
+                  >
+                    <Link
+                      to={`/blog/${relPost.slug}`}
+                      className="aspect-[16/10] block overflow-hidden bg-zinc-100 group"
+                    >
+                      {!cover ? (
+                        <div className="w-full h-full flex items-center justify-center text-zinc-600">
+                          <BookOpen className="w-7 h-7" aria-hidden="true" />
+                        </div>
+                      ) : (
+                        <img
+                          src={cover.src}
+                          alt={relPost.coverAlt}
+                          width={400}
+                          height={250}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedRelatedUrls((prev) =>
+                              prev[cover.src] ? prev : { ...prev, [cover.src]: true },
+                            )
+                          }
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      )}
+                    </Link>
+                    <div className="p-4 flex-1 flex flex-col justify-between">
+                      <div>
+                        <p className="text-[11px] font-medium text-zinc-600 tabular-nums">
+                          {relPost.publishedDateLabel} · {relPost.readTimeLabel}
+                        </p>
+                        <h3 className="mt-1.5 font-display text-sm sm:text-[15px] font-bold text-zinc-900 leading-snug line-clamp-2">
+                          <Link
+                            to={`/blog/${relPost.slug}`}
+                            className="hover:text-[#C63012] transition-colors"
+                          >
+                            {relPost.title}
+                          </Link>
+                        </h3>
+                      </div>
+                      <Link
+                        to={`/blog/${relPost.slug}`}
+                        className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#C63012] hover:text-[#D73211] transition-colors"
+                      >
+                        <span>Đọc bài</span>
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}

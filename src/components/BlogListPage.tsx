@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, ChevronRight } from 'lucide-react';
 import { BlogPost, resolveBlogCoverCandidates } from '../data/blogPosts';
@@ -16,9 +16,28 @@ export function BlogListPage({
   loading = false,
 }: BlogListPageProps) {
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
-  const featuredPost = posts[0];
-  const otherPosts = posts.slice(1);
-  const topCategories = categories.slice(0, 6);
+  const [selectedTopic, setSelectedTopic] = useState<string>('Tất cả');
+
+  const topicOptions = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const post of posts) {
+      const topic = (post.category || '').trim() || 'Khác';
+      map.set(topic, (map.get(topic) || 0) + 1);
+    }
+    return Array.from(map.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'vi'));
+  }, [posts]);
+
+  const filteredPosts = useMemo(() => {
+    if (selectedTopic === 'Tất cả') return posts;
+    const target = selectedTopic.trim().toLowerCase();
+    return posts.filter((post) => (post.category || '').trim().toLowerCase() === target);
+  }, [posts, selectedTopic]);
+
+  const featuredPost = filteredPosts[0];
+  const otherPosts = filteredPosts.slice(1);
+  const topCategories = categories.filter((c) => c.level === 1 || !c.level).slice(0, 6);
 
   const getActiveCover = (post: BlogPost) => {
     const candidates = resolveBlogCoverCandidates(post);
@@ -57,9 +76,48 @@ export function BlogListPage({
             Kinh nghiệm mua hàng &amp; Đánh giá thực tế
           </h1>
           <p className="mt-3 text-sm sm:text-base text-zinc-600 max-w-2xl leading-relaxed">
-            Tổng hợp hướng dẫn chọn mua xe điện 3 bánh, phụ kiện an toàn và sản phẩm gia đình theo
-            nhu cầu thực tế — ngắn gọn, dễ hiểu và có sẵn gợi ý sản phẩm chính hãng để bạn tham khảo.
+            Tổng hợp hướng dẫn chọn mua xe điện, thiết bị công nghệ, gia dụng thông minh và nội thất
+            góc làm việc theo nhu cầu thực tế — ngắn gọn, dễ hiểu kèm gợi ý sản phẩm chính hãng.
           </p>
+
+          {topicOptions.length > 0 && (
+            <div
+              className="mt-6 flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label="Lọc bài viết theo chuyên mục"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedTopic('Tất cả')}
+                aria-pressed={selectedTopic === 'Tất cả'}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-colors whitespace-nowrap ${
+                  selectedTopic === 'Tất cả'
+                    ? 'bg-[#C93818] border-[#C93818] text-white'
+                    : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-300 hover:text-zinc-900'
+                }`}
+              >
+                Tất cả ({posts.length})
+              </button>
+              {topicOptions.map((topic) => {
+                const isActive = selectedTopic === topic.name;
+                return (
+                  <button
+                    key={topic.name}
+                    type="button"
+                    onClick={() => setSelectedTopic(topic.name)}
+                    aria-pressed={isActive}
+                    className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-colors whitespace-nowrap ${
+                      isActive
+                        ? 'bg-[#C93818] border-[#C93818] text-white'
+                        : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-300 hover:text-zinc-900'
+                    }`}
+                  >
+                    {topic.name} ({topic.count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

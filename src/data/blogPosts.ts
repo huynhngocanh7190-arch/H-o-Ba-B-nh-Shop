@@ -91,10 +91,7 @@ export interface ResolvedBlogCoverCandidate {
 }
 
 const DEFAULT_LIVE_BLOG_SHEET_URL =
-  'https://docs.google.com/spreadsheets/d/1k_yFP9V6VmnB0-zMQnqrO5KuFwjrleN_rWOD8qM_BYA/edit?gid=0#gid=0';
-
-const DEFAULT_PUBLISHED_WEB_BLOG_SHEET_URL =
-  'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1gO0v7UBQ3PX2KxARwpZnZJk20QLj7Mso_HPZ8zBpYRap8MhbPkPgGWRQICWqoLjzkriF0SXmjPJ5/pubhtml';
+  'https://docs.google.com/spreadsheets/d/1zSlKAGCCpZhncsx1W5XEmdW1AT_YX7N1QgNt4JgjGDo/gviz/tq?tqx=out:csv&sheet=Blog';
 
 const ENV_BLOG_SHEET_URL =
   typeof import.meta !== 'undefined' && import.meta.env?.VITE_BLOG_SHEET_URL
@@ -105,17 +102,13 @@ const ENV_BLOG_SHEET_URL =
  * Link Google Sheets trực tuyến chính cho danh mục "Kinh nghiệm".
  */
 export const PUBLISHED_BLOG_SHEET_CSV_URL =
-  ENV_BLOG_SHEET_URL || DEFAULT_PUBLISHED_WEB_BLOG_SHEET_URL;
+  ENV_BLOG_SHEET_URL || DEFAULT_LIVE_BLOG_SHEET_URL;
 
 /**
- * Danh sách link Google Sheets trực tuyến ưu tiên đồng bộ (gviz tức thì + pubhtml xuất bản web).
+ * Danh sách link Google Sheets trực tuyến ưu tiên đồng bộ.
  */
 export const PUBLISHED_BLOG_SHEET_URLS: string[] = Array.from(
-  new Set(
-    [ENV_BLOG_SHEET_URL, DEFAULT_LIVE_BLOG_SHEET_URL, DEFAULT_PUBLISHED_WEB_BLOG_SHEET_URL].filter(
-      Boolean,
-    ),
-  ),
+  new Set([ENV_BLOG_SHEET_URL, DEFAULT_LIVE_BLOG_SHEET_URL].filter(Boolean)),
 );
 
 /**
@@ -137,13 +130,13 @@ export const BLOG_POSTS: BlogPost[] = [
     coverImage: '/src/assets/images/blog_xe_dien_3_banh_nguoi_gia_1797074973705.jpg',
     fallbackCoverImage: '/src/assets/images/blog_xe_dien_3_banh_nguoi_gia_1797074973705.jpg',
     coverAlt: 'Xe điện 3 bánh dành cho người lớn tuổi di chuyển an toàn trên đường công viên buổi sáng',
-    category: 'Kinh nghiệm mua hàng',
+    category: 'Xe điện',
     publishedDate: '2026-12-12',
     publishedDateLabel: '12/12/2026',
     readTimeLabel: '6 phút đọc',
     author: 'Đội ngũ Hào Ba Bánh Shop',
-    relatedCategorySlug: 'xe-dien-ba-banh-cho-nguoi-gia-nguoi-khuyet-tat',
-    relatedCategoryName: 'Xe Điện Ba Bánh Cho Người Già - Người Khuyết Tật',
+    relatedCategorySlug: 'xe-dien-3-banh',
+    relatedCategoryName: 'Xe điện 3 bánh',
     relatedProductSkus: ['HBB-0001', 'HBB-0202', 'HBB-0197'],
     source: 'builtin',
     blocks: [

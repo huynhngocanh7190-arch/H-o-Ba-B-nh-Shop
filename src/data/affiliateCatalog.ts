@@ -18,6 +18,7 @@ export type {
   ProductOfferItem,
   ProductSpec,
   CategorySummary,
+  IndustryGroup,
   DroppedRowDiagnostic,
   DroppedRowReasonCode,
   SheetParseDiagnostics,
@@ -28,6 +29,7 @@ export {
   DEFAULT_PRODUCT_DESCRIPTION_FALLBACK,
   calcDiscountPercent,
   createSlug,
+  extractIndustryGroups,
   findCategoryBySlug,
   findProductBySlug,
   formatPriceReferenceNote,
@@ -55,7 +57,7 @@ const ENV_SHEET_URL =
  */
 export const PUBLISHED_SHEET_CSV_URL =
   ENV_SHEET_URL ||
-  'https://docs.google.com/spreadsheets/d/1YdIEZTTSlj6pnxOXGDqWnHgMIxefh6sGufqwCAm8t0E/edit?gid=0#gid=0';
+  'https://docs.google.com/spreadsheets/d/1zSlKAGCCpZhncsx1W5XEmdW1AT_YX7N1QgNt4JgjGDo/gviz/tq?tqx=out:csv&sheet=SanPham';
 
 /**
  * File CSV mặc định đính kèm trong dự án (dùng khi chưa cấu hình link Google Sheets trực tuyến).
@@ -79,7 +81,7 @@ export const SITE_CONFIG = {
   heroBadge: 'Link Sản Phẩm Chính Hãng',
   heroTitle: 'Deal hot mỗi ngày – mua ngay kẻo lỡ',
   heroSubtitle:
-    'Tổng hợp xe điện ba bánh, mũ bảo hiểm, công nghệ và thiết bị gia đình chính hãng. Tự động cập nhật giá bán & lượt mua thực tế, bấm mua đặt hàng nhanh chóng với giá ưu đãi tốt nhất.',
+    'Chuyên trang tổng hợp deal hot đa ngành chính hãng: Xe điện, Công nghệ, Gia dụng thông minh, Nội thất & Góc làm việc, Quà Tết & Đời sống. Cập nhật giá bán & lượt mua thực tế mỗi ngày.',
   heroCtaText: 'Xem deal hot hôm nay',
   footerDisclaimer: 'Website chia sẻ các sản phẩm chất lượng, với giá ưu đãi.',
   footerPrivacyNote: 'Không cần đăng nhập, không thu thập dữ liệu người dùng.',
