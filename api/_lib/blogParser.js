@@ -274,32 +274,151 @@ function normalizeHeaderKey(header) {
     .toLowerCase();
 }
 
+const VIETNAM_TIMEZONE = 'Asia/Ho_Chi_Minh';
+
+function isValidCalendarDate(year, month, day) {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return false;
+  if (year < 1900 || year > 2199 || month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const check = new Date(Date.UTC(year, month - 1, day));
+  return (
+    check.getUTCFullYear() === year &&
+    check.getUTCMonth() === month - 1 &&
+    check.getUTCDate() === day
+  );
+}
+
+/**
+ * Chuẩn hóa chuỗi ngày đăng (hỗ trợ YYYY-MM-DD, YYYY/MM/DD, DD/MM/YYYY, DD-MM-YYYY)
+ * về chuẩn so sánh 'YYYY-MM-DD'. Trả về '' nếu trống hoặc không hợp lệ.
+ * @param {string | undefined | null} rawDate
+ * @returns {string}
+ */
+export function normalizePublishDate(rawDate) {
+  const trimmed = String(rawDate || '').trim();
+  if (!trimmed) return '';
+
+  const isoMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:$|[\sT])/);
+  if (isoMatch) {
+    const y = Number(isoMatch[1]);
+    const m = Number(isoMatch[2]);
+    const d = Number(isoMatch[3]);
+    if (isValidCalendarDate(y, m, d)) {
+      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+    return '';
+  }
+
+  const dmyMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:$|[\sT])/);
+  if (dmyMatch) {
+    const d = Number(dmyMatch[1]);
+    const m = Number(dmyMatch[2]);
+    const y = Number(dmyMatch[3]);
+    if (isValidCalendarDate(y, m, d)) {
+      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+    return '';
+  }
+
+  return '';
+}
+
+/**
+ * Chuyển chuỗi ngày chuẩn 'YYYY-MM-DD' sang hiển thị 'DD/MM/YYYY'.
+ * @param {string | undefined | null} isoDate
+ * @returns {string}
+ */
+export function formatDateLabelFromIso(isoDate) {
+  const normalized = normalizePublishDate(isoDate);
+  if (!normalized) return '';
+  const [y, m, d] = normalized.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/**
+ * Lấy ngày hiện tại theo đúng múi giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) định dạng 'YYYY-MM-DD'.
+ * @param {Date} [now]
+ * @returns {string}
+ */
+export function getTodayInVietnam(now = new Date()) {
+  try {
+    const formatted = new Intl.DateTimeFormat('en-CA', {
+      timeZone: VIETNAM_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(now);
+    const normalized = normalizePublishDate(formatted);
+    if (normalized) return normalized;
+  } catch {
+    // Fallback thủ công UTC+7 nếu môi trường thiếu Intl timezone data
+  }
+  const vnDate = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  const y = vnDate.getUTCFullYear();
+  const m = String(vnDate.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(vnDate.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Kiểm tra bài viết đã đến lịch xuất bản hay chưa theo ngày hiện tại tại Việt Nam (UTC+7).
+ * - Nếu NgayDang trống -> mặc định cho hiển thị (true) để không làm ẩn bài cũ.
+ * - Nếu NgayDang hợp lệ -> chỉ xuất bản khi NgayDang <= todayIso.
+ * @param {{ publishedDate?: string | null } | null | undefined} post
+ * @param {string} [todayIso]
+ * @returns {boolean}
+ */
+export function isBlogPostPublished(post, todayIso = getTodayInVietnam()) {
+  const normalized = normalizePublishDate(post?.publishedDate);
+  if (!normalized) return true;
+  return normalized <= todayIso;
+}
+
+/**
+ * Sắp xếp danh sách bài viết theo NgayDang mới nhất lên trên cùng (bài trống ngày xuống sau).
+ * @template T
+ * @param {T[]} posts
+ * @returns {T[]}
+ */
+export function sortBlogPostsByPublishDate(posts) {
+  return [...(posts || [])].sort((a, b) => {
+    const dateA = normalizePublishDate(a?.publishedDate);
+    const dateB = normalizePublishDate(b?.publishedDate);
+    if (dateA && !dateB) return -1;
+    if (!dateA && dateB) return 1;
+    if (dateA && dateB) {
+      const diff = dateB.localeCompare(dateA);
+      if (diff !== 0) return diff;
+    }
+    return (b?._rowIndex || 0) - (a?._rowIndex || 0);
+  });
+}
+
+/**
+ * Chỉ giữ lại các bài viết đã xuất bản (NgayDang <= ngày hiện tại theo UTC+7)
+ * và sắp xếp theo NgayDang mới nhất lên trên cùng.
+ * @template T
+ * @param {T[]} posts
+ * @param {string} [todayIso]
+ * @returns {T[]}
+ */
+export function filterPublishedBlogPosts(posts, todayIso = getTodayInVietnam()) {
+  return sortBlogPostsByPublishDate(
+    (posts || []).filter((post) => isBlogPostPublished(post, todayIso)),
+  );
+}
+
 function formatVietnameseDate(rawDate) {
   const trimmed = String(rawDate || '').trim();
   if (!trimmed) {
-    const today = new Date();
-    const iso = today.toISOString().slice(0, 10);
-    const [y, m, d] = iso.split('-');
-    return { iso, label: `${d}/${m}/${y}` };
+    return { iso: '', label: '' };
   }
 
-  const isoMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (isoMatch) {
-    const y = isoMatch[1];
-    const m = isoMatch[2].padStart(2, '0');
-    const d = isoMatch[3].padStart(2, '0');
-    return { iso: `${y}-${m}-${d}`, label: `${d}/${m}/${y}` };
+  const normalized = normalizePublishDate(trimmed);
+  if (normalized) {
+    return { iso: normalized, label: formatDateLabelFromIso(normalized) };
   }
 
-  const dmyMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-  if (dmyMatch) {
-    const d = dmyMatch[1].padStart(2, '0');
-    const m = dmyMatch[2].padStart(2, '0');
-    const y = dmyMatch[3];
-    return { iso: `${y}-${m}-${d}`, label: `${d}/${m}/${y}` };
-  }
-
-  return { iso: trimmed, label: trimmed };
+  return { iso: '', label: trimmed };
 }
 
 function estimateReadTimeLabel(markdown) {
@@ -716,18 +835,13 @@ export function parseBlogSheetCsv(csvText) {
   }
 
   // Sắp xếp bài mới nhất lên đầu theo ngày đăng (YYYY-MM-DD), cùng ngày thì ưu tiên dòng mới thêm ở dưới lên đầu
-  posts.sort((a, b) => {
-    const dateDiff = String(b.publishedDate || '').localeCompare(String(a.publishedDate || ''));
-    if (dateDiff !== 0) return dateDiff;
-    return (b._rowIndex || 0) - (a._rowIndex || 0);
-  });
-
-  return posts.map(({ _rowIndex, ...post }) => post);
+  const sortedPosts = sortBlogPostsByPublishDate(posts);
+  return sortedPosts.map(({ _rowIndex, ...post }) => post);
 }
 
 /**
  * Gộp danh sách bài viết từ Google Sheet (ưu tiên hiển thị trước) với bài viết mặc định,
- * lọc trùng theo slug chuẩn hóa.
+ * lọc trùng theo slug chuẩn hóa và sắp xếp theo NgayDang mới nhất lên trên cùng.
  */
 export function mergeBlogPosts(sheetPosts, fallbackPosts) {
   const merged = [];
@@ -741,7 +855,7 @@ export function mergeBlogPosts(sheetPosts, fallbackPosts) {
     merged.push(post);
   }
 
-  return merged;
+  return sortBlogPostsByPublishDate(merged);
 }
 
 export function findBlogPostBySlugInList(posts, rawSlug) {

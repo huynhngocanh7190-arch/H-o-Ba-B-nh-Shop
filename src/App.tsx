@@ -630,6 +630,9 @@ export default function App() {
     });
 
     upsertJsonLd('org-jsonld', orgSchema);
+    if (!isBlogRoute) {
+      upsertHeadMeta('name', 'robots', 'index, follow');
+    }
 
     if (activeProduct) {
       const productUrl = `${CANONICAL_ORIGIN}/san-pham/${activeProduct.slug}`;

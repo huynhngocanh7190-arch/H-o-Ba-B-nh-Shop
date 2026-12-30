@@ -7,7 +7,11 @@ import {
   loadCatalogProducts,
 } from '../api/_lib/catalog.js';
 import { loadBlogPosts } from '../api/_lib/blogData.js';
-import { resolvePrimaryBlogCoverUrl } from '../api/_lib/blogParser.js';
+import {
+  filterPublishedBlogPosts,
+  getTodayInVietnam,
+  resolvePrimaryBlogCoverUrl,
+} from '../api/_lib/blogParser.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'sitemap.xml');
@@ -21,9 +25,8 @@ const STATIC_PAGES = [
   { path: '/chinh-sach-bao-mat', changefreq: 'monthly', priority: '0.6' },
 ];
 
-function buildSitemapXml(origin, categories, products, blogPosts) {
+function buildSitemapXml(origin, categories, products, blogPosts, today = getTodayInVietnam()) {
   const cleanOrigin = origin.replace(/\/$/, '');
-  const today = new Date().toISOString().slice(0, 10);
   const seenLocs = new Set();
   const urlEntries = [];
   const pushUrl = (loc, xmlBlock) => {
@@ -130,12 +133,14 @@ async function main() {
     DEFAULT_ORIGIN
   ).replace(/\/$/, '');
 
-  const [{ products, source }, blogPosts] = await Promise.all([
+  const [{ products, source }, rawBlogPosts] = await Promise.all([
     loadCatalogProducts({ timeoutMs: 8000 }),
     loadBlogPosts({ timeoutMs: 6000 }),
   ]);
+  const today = getTodayInVietnam();
+  const blogPosts = filterPublishedBlogPosts(rawBlogPosts, today);
   const categories = extractCategories(products);
-  const xml = buildSitemapXml(origin, categories, products, blogPosts);
+  const xml = buildSitemapXml(origin, categories, products, blogPosts, today);
 
   await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
   await fs.writeFile(OUTPUT_PATH, xml, 'utf8');

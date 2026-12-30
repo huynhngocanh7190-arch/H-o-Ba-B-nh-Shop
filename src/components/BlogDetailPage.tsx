@@ -6,10 +6,15 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronRight,
+  Clock,
   ExternalLink,
   ShoppingBag,
 } from 'lucide-react';
-import { BlogPost, resolveBlogCoverCandidates } from '../data/blogPosts';
+import {
+  BlogPost,
+  filterPublishedBlogPosts,
+  resolveBlogCoverCandidates,
+} from '../data/blogPosts';
 import {
   ProductItem,
   findProductBySlug,
@@ -31,6 +36,7 @@ interface BlogDetailPageProps {
   allPosts?: BlogPost[];
   allProducts: ProductItem[];
   loadingProducts: boolean;
+  previewDateLabel?: string;
 }
 
 /**
@@ -80,6 +86,7 @@ export function BlogDetailPage({
   allPosts = [],
   allProducts,
   loadingProducts,
+  previewDateLabel,
 }: BlogDetailPageProps) {
   const [failedCoverUrls, setFailedCoverUrls] = useState<Record<string, boolean>>({});
   const [failedRelatedUrls, setFailedRelatedUrls] = useState<Record<string, boolean>>({});
@@ -136,11 +143,11 @@ export function BlogDetailPage({
     return picked;
   }, [allProducts, post.relatedCategorySlug, post.relatedProductSkus]);
 
-  // Silo SEO chặt chẽ: CHỈ hiển thị tối đa 4 bài viết cùng ChuyenMuc với bài hiện tại
+  // Silo SEO chặt chẽ: CHỈ hiển thị tối đa 4 bài viết đã xuất bản cùng ChuyenMuc, mới nhất lên đầu
   const relatedPosts = useMemo(() => {
     const currentTopic = (post.category || '').trim().toLowerCase();
     if (!currentTopic || allPosts.length === 0) return [];
-    return allPosts
+    return filterPublishedBlogPosts(allPosts)
       .filter(
         (candidate) =>
           candidate.slug !== post.slug &&
@@ -188,16 +195,33 @@ export function BlogDetailPage({
           <span>Quay lại Kinh nghiệm mua hàng</span>
         </Link>
 
+        {previewDateLabel && (
+          <div
+            role="status"
+            className="mb-5 flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950"
+          >
+            <Clock className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+            <span>
+              Chế độ xem trước — Dự kiến đăng ngày{' '}
+              <strong className="font-semibold tabular-nums">{previewDateLabel}</strong>
+            </span>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Main Editorial Article */}
           <article className="lg:col-span-8 bg-white rounded-2xl border border-zinc-200/85 overflow-hidden">
             <div className="p-6 sm:p-8 lg:p-10">
               <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-600">
                 <span className="font-semibold text-[#C63012]">{post.category}</span>
-                <span aria-hidden="true">·</span>
-                <time dateTime={post.publishedDate} className="tabular-nums">
-                  {post.publishedDateLabel}
-                </time>
+                {post.publishedDateLabel && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <time dateTime={post.publishedDate || undefined} className="tabular-nums">
+                      {post.publishedDateLabel}
+                    </time>
+                  </>
+                )}
                 <span aria-hidden="true">·</span>
                 <span>{post.readTimeLabel}</span>
                 <span aria-hidden="true">·</span>
@@ -935,7 +959,9 @@ export function BlogDetailPage({
                     <div className="p-4 flex-1 flex flex-col justify-between">
                       <div>
                         <p className="text-[11px] font-medium text-zinc-600 tabular-nums">
-                          {relPost.publishedDateLabel} · {relPost.readTimeLabel}
+                          {relPost.publishedDateLabel
+                            ? `${relPost.publishedDateLabel} · ${relPost.readTimeLabel}`
+                            : relPost.readTimeLabel}
                         </p>
                         <h3 className="mt-1.5 font-display text-sm sm:text-[15px] font-bold text-zinc-900 leading-snug line-clamp-2">
                           <Link

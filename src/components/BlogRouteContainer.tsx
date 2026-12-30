@@ -2,7 +2,12 @@ import { useEffect, useMemo } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { CategorySummary, ProductItem } from '../data/affiliateCatalog';
-import { findBlogPostBySlug, resolvePrimaryBlogCoverUrl } from '../data/blogPosts';
+import {
+  findBlogPostBySlug,
+  getTodayInVietnam,
+  isBlogPostPublished,
+  resolvePrimaryBlogCoverUrl,
+} from '../data/blogPosts';
 import { useBlogPosts } from '../hooks/useBlogPosts';
 import { trackPageView } from '../utils/tracking';
 import { BlogListPage } from './BlogListPage';
@@ -36,12 +41,32 @@ export function BlogRouteContainer({
 }: BlogRouteContainerProps) {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
-  const { posts: blogPosts, loading: blogLoading } = useBlogPosts(true);
+  const { posts: blogPosts, allPosts, loading: blogLoading } = useBlogPosts(true);
 
-  const activeBlogPost = useMemo(
-    () => (mode === 'detail' ? findBlogPostBySlug(slug, blogPosts) : null),
-    [blogPosts, mode, slug],
+  const isPreview = useMemo(() => {
+    try {
+      return new URLSearchParams(location.search).get('preview') === '1';
+    } catch {
+      return false;
+    }
+  }, [location.search]);
+
+  const todayVn = getTodayInVietnam();
+
+  const matchedRawPost = useMemo(
+    () => (mode === 'detail' ? findBlogPostBySlug(slug, allPosts) : null),
+    [allPosts, mode, slug],
   );
+
+  const isScheduledFuture = useMemo(
+    () => Boolean(matchedRawPost && !isBlogPostPublished(matchedRawPost, todayVn)),
+    [matchedRawPost, todayVn],
+  );
+
+  const activeBlogPost =
+    matchedRawPost && (!isScheduledFuture || isPreview) ? matchedRawPost : null;
+
+  const isScheduledPreview = Boolean(activeBlogPost && isScheduledFuture && isPreview);
 
   useEffect(() => {
     const origin = window.location.origin;
@@ -56,7 +81,12 @@ export function BlogRouteContainer({
         : `${origin}${resolvedCover}`;
 
       document.title = activeBlogPost.seoTitle;
-      upsertCanonical(postUrl);
+      upsertHeadMeta('name', 'robots', isScheduledPreview ? 'noindex, nofollow' : 'index, follow');
+      if (!isScheduledPreview) {
+        upsertCanonical(postUrl);
+      } else {
+        document.head.querySelectorAll('link[rel="canonical"]').forEach((el) => el.remove());
+      }
       upsertHeadMeta('name', 'description', activeBlogPost.metaDescription);
       upsertHeadMeta('property', 'og:type', 'article');
       upsertHeadMeta('property', 'og:title', activeBlogPost.seoTitle);
@@ -67,42 +97,51 @@ export function BlogRouteContainer({
       upsertHeadMeta('name', 'twitter:description', activeBlogPost.metaDescription);
       upsertHeadMeta('name', 'twitter:image', postImage);
 
-      upsertJsonLd('product-jsonld', {
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: activeBlogPost.title,
-        description: activeBlogPost.metaDescription,
-        image: [postImage],
-        datePublished: activeBlogPost.publishedDate,
-        dateModified: activeBlogPost.publishedDate,
-        inLanguage: 'vi',
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': postUrl,
-        },
-        author: {
-          '@type': 'Organization',
-          name: activeBlogPost.author,
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'Hào Ba Bánh Shop',
-          logo: {
-            '@type': 'ImageObject',
-            url: defaultOgImage,
+      if (isScheduledPreview) {
+        upsertJsonLd('product-jsonld', null);
+        upsertJsonLd('breadcrumb-jsonld', null);
+      } else {
+        upsertJsonLd('product-jsonld', {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: activeBlogPost.title,
+          description: activeBlogPost.metaDescription,
+          image: [postImage],
+          ...(activeBlogPost.publishedDate
+            ? {
+                datePublished: activeBlogPost.publishedDate,
+                dateModified: activeBlogPost.publishedDate,
+              }
+            : {}),
+          inLanguage: 'vi',
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': postUrl,
           },
-        },
-      });
-      upsertJsonLd('breadcrumb-jsonld', {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
-          { '@type': 'ListItem', position: 2, name: 'Kinh nghiệm mua hàng', item: blogListUrl },
-          { '@type': 'ListItem', position: 3, name: activeBlogPost.title, item: postUrl },
-        ],
-      });
-      trackPageView(`${location.pathname}${location.search}`, document.title);
+          author: {
+            '@type': 'Organization',
+            name: activeBlogPost.author,
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Hào Ba Bánh Shop',
+            logo: {
+              '@type': 'ImageObject',
+              url: defaultOgImage,
+            },
+          },
+        });
+        upsertJsonLd('breadcrumb-jsonld', {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${origin}/` },
+            { '@type': 'ListItem', position: 2, name: 'Kinh nghiệm mua hàng', item: blogListUrl },
+            { '@type': 'ListItem', position: 3, name: activeBlogPost.title, item: postUrl },
+          ],
+        });
+        trackPageView(`${location.pathname}${location.search}`, document.title);
+      }
       return;
     }
 
@@ -115,6 +154,7 @@ export function BlogRouteContainer({
         : defaultOgImage;
 
       document.title = BLOG_TITLE;
+      upsertHeadMeta('name', 'robots', 'index, follow');
       upsertCanonical(blogListUrl);
       upsertHeadMeta('name', 'description', BLOG_DESCRIPTION);
       upsertHeadMeta('property', 'og:type', 'website');
@@ -139,7 +179,7 @@ export function BlogRouteContainer({
             '@type': 'BlogPosting',
             headline: post.title,
             url: `${origin}/blog/${post.slug}`,
-            datePublished: post.publishedDate,
+            ...(post.publishedDate ? { datePublished: post.publishedDate } : {}),
             image: resolvedPostCover.startsWith('http')
               ? resolvedPostCover
               : `${origin}${resolvedPostCover}`,
@@ -159,6 +199,11 @@ export function BlogRouteContainer({
     }
 
     if (!blogLoading) {
+      document.title = 'Bài viết không tồn tại hoặc chưa đến lịch xuất bản | Hào Ba Bánh Shop';
+      upsertHeadMeta('name', 'robots', 'noindex, nofollow');
+      document.head.querySelectorAll('link[rel="canonical"]').forEach((el) => el.remove());
+      upsertJsonLd('product-jsonld', null);
+      upsertJsonLd('breadcrumb-jsonld', null);
       trackPageView(`${location.pathname}${location.search}`, document.title);
     }
   }, [
@@ -166,6 +211,7 @@ export function BlogRouteContainer({
     blogLoading,
     blogPosts,
     defaultOgImagePath,
+    isScheduledPreview,
     location.pathname,
     location.search,
     mode,
@@ -207,17 +253,17 @@ export function BlogRouteContainer({
     return (
       <section className="py-16 px-4 text-center max-w-lg mx-auto">
         <h1 className="font-display text-2xl font-bold text-zinc-900">
-          Không tìm thấy bài viết này
+          Bài viết không tồn tại hoặc chưa đến lịch xuất bản
         </h1>
         <p className="mt-2 text-sm text-zinc-600">
-          Bài viết có thể đã được di chuyển hoặc cập nhật đường dẫn mới. Bạn hãy xem danh sách bài
-          viết kinh nghiệm mua hàng mới nhất nhé.
+          Bài viết có thể đã được di chuyển, đổi đường dẫn hoặc chưa đến ngày đăng theo lịch. Bạn
+          hãy xem danh sách bài viết kinh nghiệm mua hàng mới nhất nhé.
         </p>
         <Link
           to="/blog"
           className="mt-6 inline-flex items-center justify-center px-6 py-3 bg-[#C93818] hover:bg-[#A82D12] text-white text-sm font-semibold rounded-xl transition-colors"
         >
-          Xem mục Kinh nghiệm mua hàng
+          Quay lại Kinh nghiệm mua hàng
         </Link>
       </section>
     );
@@ -230,6 +276,11 @@ export function BlogRouteContainer({
       allPosts={blogPosts}
       allProducts={products}
       loadingProducts={productsLoading}
+      previewDateLabel={
+        isScheduledPreview
+          ? activeBlogPost.publishedDateLabel || activeBlogPost.publishedDate
+          : undefined
+      }
     />
   );
 }

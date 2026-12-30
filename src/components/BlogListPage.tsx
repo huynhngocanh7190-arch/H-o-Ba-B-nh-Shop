@@ -174,10 +174,17 @@ export function BlogListPage({
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-600">
                   <span className="font-semibold text-[#C63012]">{featuredPost.category}</span>
-                  <span aria-hidden="true">·</span>
-                  <time dateTime={featuredPost.publishedDate} className="tabular-nums">
-                    {featuredPost.publishedDateLabel}
-                  </time>
+                  {featuredPost.publishedDateLabel && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <time
+                        dateTime={featuredPost.publishedDate || undefined}
+                        className="tabular-nums"
+                      >
+                        {featuredPost.publishedDateLabel}
+                      </time>
+                    </>
+                  )}
                   <span aria-hidden="true">·</span>
                   <span>{featuredPost.readTimeLabel}</span>
                 </div>
@@ -256,10 +263,17 @@ export function BlogListPage({
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-600">
                         <span className="font-semibold text-[#C63012]">{post.category}</span>
-                        <span aria-hidden="true">·</span>
-                        <time dateTime={post.publishedDate} className="tabular-nums">
-                          {post.publishedDateLabel}
-                        </time>
+                        {post.publishedDateLabel && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <time
+                              dateTime={post.publishedDate || undefined}
+                              className="tabular-nums"
+                            >
+                              {post.publishedDateLabel}
+                            </time>
+                          </>
+                        )}
                         <span aria-hidden="true">·</span>
                         <span>{post.readTimeLabel}</span>
                       </div>

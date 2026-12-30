@@ -5,16 +5,21 @@ import {
   loadCatalogProducts,
 } from './_lib/catalog.js';
 import { loadBlogPosts } from './_lib/blogData.js';
-import { resolvePrimaryBlogCoverUrl } from './_lib/blogParser.js';
+import {
+  filterPublishedBlogPosts,
+  getTodayInVietnam,
+  resolvePrimaryBlogCoverUrl,
+} from './_lib/blogParser.js';
 
 export default async function handler(_req, res) {
   const origin = DEFAULT_ORIGIN.replace(/\/$/, '');
-  const [{ products }, blogPosts] = await Promise.all([
+  const [{ products }, rawBlogPosts] = await Promise.all([
     loadCatalogProducts({ timeoutMs: 8000 }),
     loadBlogPosts({ timeoutMs: 6000 }),
   ]);
+  const today = getTodayInVietnam();
+  const blogPosts = filterPublishedBlogPosts(rawBlogPosts, today);
   const categories = extractCategories(products);
-  const today = new Date().toISOString().slice(0, 10);
   const seenLocs = new Set();
 
   const urlEntries = [];

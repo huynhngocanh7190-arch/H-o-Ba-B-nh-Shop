@@ -1,11 +1,17 @@
 import {
   DEFAULT_BLOG_COVER_IMAGE,
   classifyBlogLinkHref as sharedClassifyBlogLinkHref,
+  filterPublishedBlogPosts as sharedFilterPublishedBlogPosts,
   findBlogPostBySlugInList as sharedFindBlogPostBySlugInList,
+  formatDateLabelFromIso as sharedFormatDateLabelFromIso,
+  getTodayInVietnam as sharedGetTodayInVietnam,
+  isBlogPostPublished as sharedIsBlogPostPublished,
   mergeBlogPosts as sharedMergeBlogPosts,
+  normalizePublishDate as sharedNormalizePublishDate,
   parseBlogSheetCsv as sharedParseBlogSheetCsv,
   resolveBlogCoverCandidates as sharedResolveBlogCoverCandidates,
   resolvePrimaryBlogCoverUrl as sharedResolvePrimaryBlogCoverUrl,
+  sortBlogPostsByPublishDate as sharedSortBlogPostsByPublishDate,
   stripMarkdownAndHtmlInline as sharedStripMarkdownAndHtmlInline,
 } from '../../api/_lib/blogParser.js';
 
@@ -273,4 +279,31 @@ export function classifyBlogLinkHref(rawHref?: string): ClassifiedBlogLink {
 
 export function stripMarkdownAndHtmlInline(text: string): string {
   return sharedStripMarkdownAndHtmlInline(text) as string;
+}
+
+export function normalizePublishDate(rawDate?: string | null): string {
+  return sharedNormalizePublishDate(rawDate) as string;
+}
+
+export function formatDateLabelFromIso(isoDate?: string | null): string {
+  return sharedFormatDateLabelFromIso(isoDate) as string;
+}
+
+export function getTodayInVietnam(now?: Date): string {
+  return sharedGetTodayInVietnam(now) as string;
+}
+
+export function isBlogPostPublished(
+  post: Pick<BlogPost, 'publishedDate'> | null | undefined,
+  todayIso?: string,
+): boolean {
+  return Boolean(sharedIsBlogPostPublished(post, todayIso));
+}
+
+export function sortBlogPostsByPublishDate(posts: BlogPost[]): BlogPost[] {
+  return sharedSortBlogPostsByPublishDate(posts) as BlogPost[];
+}
+
+export function filterPublishedBlogPosts(posts: BlogPost[], todayIso?: string): BlogPost[] {
+  return sharedFilterPublishedBlogPosts(posts, todayIso) as BlogPost[];
 }

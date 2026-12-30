@@ -11,7 +11,13 @@ import {
   loadCatalogProducts,
 } from './_lib/catalog.js';
 import { findBlogPostBySlug, loadBlogPosts } from './_lib/blogData.js';
-import { classifyBlogLinkHref, resolvePrimaryBlogCoverUrl } from './_lib/blogParser.js';
+import {
+  classifyBlogLinkHref,
+  filterPublishedBlogPosts,
+  getTodayInVietnam,
+  isBlogPostPublished,
+  resolvePrimaryBlogCoverUrl,
+} from './_lib/blogParser.js';
 
 const BLOG_INDEX_TITLE = `Kinh nghiệm mua hàng & Đánh giá thực tế | ${SITE_NAME}`;
 const BLOG_INDEX_DESC =
@@ -116,7 +122,7 @@ function renderInlineMarkdownHtml(text) {
   return escaped;
 }
 
-function renderArticleBodyHtml(post, products) {
+function renderArticleBodyHtml(post, products, { previewDateLabel = '' } = {}) {
   const blocksHtml = post.blocks
     .map((block) => {
       if (block.type === 'heading') {
@@ -183,11 +189,20 @@ function renderArticleBodyHtml(post, products) {
     })
     .join('\n      ');
 
+  const previewBannerHtml = previewDateLabel
+    ? `<div role="status" style="margin-bottom:16px;padding:12px 16px;border-radius:12px;border:1px solid #fcd34d;background:#fffbeb;color:#78350f;font-weight:600">Chế độ xem trước — Dự kiến đăng ngày ${escapeHtml(previewDateLabel)}</div>`
+    : '';
+  const metaParts = [post.category, post.publishedDateLabel, post.readTimeLabel, post.author]
+    .filter(Boolean)
+    .map((part) => escapeHtml(part))
+    .join(' · ');
+
   return `<main style="max-width:920px;margin:0 auto;padding:24px 16px;font-family:sans-serif;line-height:1.65">
       <nav aria-label="Breadcrumb"><a href="/">Trang chủ</a> / <a href="/blog">Kinh nghiệm mua hàng</a> / <span>${escapeHtml(post.title)}</span></nav>
+      ${previewBannerHtml}
       <article>
         <h1>${escapeHtml(post.title)}</h1>
-        <p>${escapeHtml(post.category)} · ${escapeHtml(post.publishedDateLabel)} · ${escapeHtml(post.readTimeLabel)} · ${escapeHtml(post.author)}</p>
+        <p>${metaParts}</p>
         <p>${escapeHtml(post.excerpt)}</p>
         ${blocksHtml}
       </article>
@@ -214,17 +229,22 @@ function renderBlogListBodyHtml(blogPosts) {
     </main>`;
 }
 
-function injectHeadAndBody(shellHtml, { title, description, canonicalUrl, ogType, ogImageUrl, schemas, bodyHtml }) {
+function injectHeadAndBody(
+  shellHtml,
+  { title, description, canonicalUrl, ogType, ogImageUrl, robotsContent, schemas, bodyHtml },
+) {
   const extraHeadTags = [
-    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
-    `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
+    canonicalUrl ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />` : '',
+    canonicalUrl ? `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />` : '',
     `<meta property="og:image" content="${escapeHtml(ogImageUrl)}" />`,
     `<meta name="twitter:image" content="${escapeHtml(ogImageUrl)}" />`,
     ...schemas.map(
       ({ id, payload }) =>
         `<script id="${escapeHtml(id)}" type="application/ld+json">${JSON.stringify(payload)}</script>`,
     ),
-  ].join('\n    ');
+  ]
+    .filter(Boolean)
+    .join('\n    ');
 
   let html = shellHtml
     .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
@@ -258,6 +278,20 @@ function injectHeadAndBody(shellHtml, { title, description, canonicalUrl, ogType
     .replace(/<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<\/head>/i, `    ${extraHeadTags}\n  </head>`);
 
+  if (robotsContent) {
+    if (/<meta\s+name="robots"[^>]*>/i.test(html)) {
+      html = html.replace(
+        /<meta\s+name="robots"[^>]*>/i,
+        `<meta name="robots" content="${escapeHtml(robotsContent)}" />`,
+      );
+    } else {
+      html = html.replace(
+        /<\/head>/i,
+        `    <meta name="robots" content="${escapeHtml(robotsContent)}" />\n  </head>`,
+      );
+    }
+  }
+
   html = html.replace(
     /<div\s+id="root">[\s\S]*?(?:<!--ssr-root-end-->|<\/div>(?=\s*<script|\s*<\/body>))/i,
     `<div id="root">\n    ${bodyHtml}\n  </div><!--ssr-root-end-->`,
@@ -273,11 +307,15 @@ export default async function handler(req, res) {
   const pathMatch = reqUrl.pathname.match(/^\/blog\/([^/?#]+)\/?$/i);
   const slug = querySlug || (pathMatch ? decodeURIComponent(pathMatch[1]) : '');
 
-  const [shellHtml, blogPosts, { products }] = await Promise.all([
+  const isPreview = reqUrl.searchParams.get('preview') === '1';
+  const todayVn = getTodayInVietnam();
+
+  const [shellHtml, allBlogPosts, { products }] = await Promise.all([
     loadShellHtml(origin),
-    loadBlogPosts({ timeoutMs: 6000 }),
+    loadBlogPosts({ timeoutMs: 6000, includeScheduled: true }),
     loadCatalogProducts({ timeoutMs: 6000 }),
   ]);
+  const publishedBlogPosts = filterPublishedBlogPosts(allBlogPosts, todayVn);
   const canonicalOrigin = DEFAULT_ORIGIN.replace(/\/$/, '');
   const orgSchema = buildOrganizationJsonLd(canonicalOrigin);
   const defaultOgImage = `${canonicalOrigin}${DEFAULT_OG_IMAGE_PATH}`;
@@ -286,7 +324,7 @@ export default async function handler(req, res) {
     const blogListUrl = `${canonicalOrigin}/blog`;
     const firstCover = toAbsoluteUrl(
       canonicalOrigin,
-      blogPosts[0] ? resolvePrimaryBlogCoverUrl(blogPosts[0]) : '',
+      publishedBlogPosts[0] ? resolvePrimaryBlogCoverUrl(publishedBlogPosts[0]) : '',
     );
     const html = injectHeadAndBody(shellHtml, {
       title: BLOG_INDEX_TITLE,
@@ -305,11 +343,11 @@ export default async function handler(req, res) {
             description: BLOG_INDEX_DESC,
             url: blogListUrl,
             inLanguage: 'vi',
-            blogPost: blogPosts.map((post) => ({
+            blogPost: publishedBlogPosts.map((post) => ({
               '@type': 'BlogPosting',
               headline: post.title,
               url: `${canonicalOrigin}/blog/${post.slug}`,
-              datePublished: post.publishedDate,
+              datePublished: post.publishedDate || undefined,
               image: toAbsoluteUrl(canonicalOrigin, resolvePrimaryBlogCoverUrl(post)),
             })),
           },
@@ -326,7 +364,7 @@ export default async function handler(req, res) {
           },
         },
       ],
-      bodyHtml: renderBlogListBodyHtml(blogPosts),
+      bodyHtml: renderBlogListBodyHtml(publishedBlogPosts),
     });
 
     res.statusCode = 200;
@@ -336,24 +374,29 @@ export default async function handler(req, res) {
     return;
   }
 
-  const post = findBlogPostBySlug(slug, blogPosts);
-  if (!post) {
-    let notFoundHtml = shellHtml
-      .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
-      .replace(/<title>[\s\S]*?<\/title>/i, `<title>Không tìm thấy bài viết | ${escapeHtml(SITE_NAME)}</title>`);
-    if (/<meta\s+name="robots"[^>]*>/i.test(notFoundHtml)) {
-      notFoundHtml = notFoundHtml.replace(
-        /<meta\s+name="robots"[^>]*>/i,
-        '<meta name="robots" content="noindex, follow" />',
-      );
-    } else {
-      notFoundHtml = notFoundHtml.replace(
-        /<\/head>/i,
-        '    <meta name="robots" content="noindex, follow" />\n  </head>',
-      );
-    }
+  const post = findBlogPostBySlug(slug, allBlogPosts);
+  const isScheduledFuture = Boolean(post && !isBlogPostPublished(post, todayVn));
+
+  if (!post || (isScheduledFuture && !isPreview)) {
+    const unavailableTitle = 'Bài viết không tồn tại hoặc chưa đến lịch xuất bản';
+    const unavailableBody = `<main style="max-width:680px;margin:0 auto;padding:64px 16px;text-align:center;font-family:sans-serif;line-height:1.6">
+      <h1>${escapeHtml(unavailableTitle)}</h1>
+      <p>Bài viết có thể đã được di chuyển, đổi đường dẫn hoặc chưa đến ngày đăng theo lịch. Bạn hãy xem các bài viết đã xuất bản mới nhất nhé.</p>
+      <p><a href="/blog" style="display:inline-block;margin-top:16px;padding:10px 20px;border-radius:10px;background:#C93818;color:#fff;text-decoration:none;font-weight:600">Quay lại Kinh nghiệm mua hàng</a></p>
+    </main>`;
+    const notFoundHtml = injectHeadAndBody(shellHtml, {
+      title: `${unavailableTitle} | ${SITE_NAME}`,
+      description: BLOG_INDEX_DESC,
+      canonicalUrl: '',
+      ogType: 'website',
+      ogImageUrl: defaultOgImage,
+      robotsContent: 'noindex, nofollow',
+      schemas: [],
+      bodyHtml: unavailableBody,
+    });
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Cache-Control', 'no-store, max-age=0');
     res.end(notFoundHtml);
     return;
@@ -362,62 +405,78 @@ export default async function handler(req, res) {
   const postUrl = `${canonicalOrigin}/blog/${post.slug}`;
   const blogListUrl = `${canonicalOrigin}/blog`;
   const postImage = toAbsoluteUrl(canonicalOrigin, resolvePrimaryBlogCoverUrl(post));
+  const isScheduledPreview = isScheduledFuture && isPreview;
+  const previewDateLabel = isScheduledPreview
+    ? post.publishedDateLabel || post.publishedDate
+    : '';
 
   const html = injectHeadAndBody(shellHtml, {
     title: post.seoTitle,
     description: post.metaDescription,
-    canonicalUrl: postUrl,
+    canonicalUrl: isScheduledPreview ? '' : postUrl,
     ogType: 'article',
     ogImageUrl: postImage,
-    schemas: [
-      { id: 'org-jsonld', payload: orgSchema },
-      {
-        id: 'product-jsonld',
-        payload: {
-          '@context': 'https://schema.org',
-          '@type': 'BlogPosting',
-          headline: post.title,
-          description: post.metaDescription,
-          image: [postImage],
-          datePublished: post.publishedDate,
-          dateModified: post.publishedDate,
-          inLanguage: 'vi',
-          mainEntityOfPage: {
-            '@type': 'WebPage',
-            '@id': postUrl,
-          },
-          author: {
-            '@type': 'Organization',
-            name: post.author,
-          },
-          publisher: {
-            '@type': 'Organization',
-            name: SITE_NAME,
-            logo: {
-              '@type': 'ImageObject',
-              url: defaultOgImage,
+    robotsContent: isScheduledPreview ? 'noindex, nofollow' : 'index, follow',
+    schemas: isScheduledPreview
+      ? [{ id: 'org-jsonld', payload: orgSchema }]
+      : [
+          { id: 'org-jsonld', payload: orgSchema },
+          {
+            id: 'product-jsonld',
+            payload: {
+              '@context': 'https://schema.org',
+              '@type': 'BlogPosting',
+              headline: post.title,
+              description: post.metaDescription,
+              image: [postImage],
+              ...(post.publishedDate
+                ? {
+                    datePublished: post.publishedDate,
+                    dateModified: post.publishedDate,
+                  }
+                : {}),
+              inLanguage: 'vi',
+              mainEntityOfPage: {
+                '@type': 'WebPage',
+                '@id': postUrl,
+              },
+              author: {
+                '@type': 'Organization',
+                name: post.author,
+              },
+              publisher: {
+                '@type': 'Organization',
+                name: SITE_NAME,
+                logo: {
+                  '@type': 'ImageObject',
+                  url: defaultOgImage,
+                },
+              },
             },
           },
-        },
-      },
-      {
-        id: 'breadcrumb-jsonld',
-        payload: {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${canonicalOrigin}/` },
-            { '@type': 'ListItem', position: 2, name: 'Kinh nghiệm mua hàng', item: blogListUrl },
-            { '@type': 'ListItem', position: 3, name: post.title, item: postUrl },
-          ],
-        },
-      },
-    ],
-    bodyHtml: renderArticleBodyHtml(post, products),
+          {
+            id: 'breadcrumb-jsonld',
+            payload: {
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${canonicalOrigin}/` },
+                { '@type': 'ListItem', position: 2, name: 'Kinh nghiệm mua hàng', item: blogListUrl },
+                { '@type': 'ListItem', position: 3, name: post.title, item: postUrl },
+              ],
+            },
+          },
+        ],
+    bodyHtml: renderArticleBodyHtml(post, products, { previewDateLabel }),
   });
 
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  if (isScheduledPreview) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+  } else {
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  }
   res.end(html);
 }

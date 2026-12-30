@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BLOG_POSTS,
   BLOG_SHEET_CSV_URL,
   BlogPost,
   PUBLISHED_BLOG_SHEET_URLS,
+  filterPublishedBlogPosts,
   mergeBlogPosts,
   parseBlogSheetCsv,
 } from '../data/blogPosts';
@@ -104,13 +105,14 @@ async function fetchCsv(url: string, signal?: AbortSignal): Promise<string> {
 
 export interface UseBlogPostsResult {
   posts: BlogPost[];
+  allPosts: BlogPost[];
   loading: boolean;
   refreshing: boolean;
   refresh: () => Promise<void>;
 }
 
 export function useBlogPosts(enabled = true): UseBlogPostsResult {
-  const [posts, setPosts] = useState<BlogPost[]>(BLOG_POSTS);
+  const [allPosts, setAllPosts] = useState<BlogPost[]>(BLOG_POSTS);
   const [loading, setLoading] = useState<boolean>(enabled);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const lastFetchTimeRef = useRef<number>(0);
@@ -171,11 +173,11 @@ export function useBlogPosts(enabled = true): UseBlogPostsResult {
 
       if (!signal?.aborted) {
         lastFetchTimeRef.current = Date.now();
-        setPosts(mergeBlogPosts(sheetPosts, BLOG_POSTS));
+        setAllPosts(mergeBlogPosts(sheetPosts, BLOG_POSTS));
       }
     } catch {
       if (!signal?.aborted) {
-        setPosts(BLOG_POSTS);
+        setAllPosts(BLOG_POSTS);
       }
     } finally {
       if (!signal?.aborted) {
@@ -227,8 +229,11 @@ export function useBlogPosts(enabled = true): UseBlogPostsResult {
     await loadPosts(true);
   }, [loadPosts]);
 
+  const publishedPosts = useMemo(() => filterPublishedBlogPosts(allPosts), [allPosts]);
+
   return {
-    posts,
+    posts: publishedPosts,
+    allPosts,
     loading,
     refreshing,
     refresh,

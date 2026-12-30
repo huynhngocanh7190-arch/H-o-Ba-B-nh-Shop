@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { getCandidateCsvUrls } from './catalog.js';
 import {
+  filterPublishedBlogPosts,
   findBlogPostBySlugInList,
   mergeBlogPosts,
   parseBlogSheetCsv,
@@ -173,7 +174,7 @@ async function loadLocalBlogSheetCsv() {
 export const DEFAULT_BLOG_SHEET_URL =
   'https://docs.google.com/spreadsheets/d/1zSlKAGCCpZhncsx1W5XEmdW1AT_YX7N1QgNt4JgjGDo/gviz/tq?tqx=out:csv&sheet=Blog';
 
-export async function loadBlogPosts({ timeoutMs = 6000 } = {}) {
+export async function loadBlogPosts({ timeoutMs = 6000, includeScheduled = false } = {}) {
   const envUrl = (
     process.env.BLOG_SHEET_URL ||
     process.env.VITE_BLOG_SHEET_URL ||
@@ -206,7 +207,8 @@ export async function loadBlogPosts({ timeoutMs = 6000 } = {}) {
       if (head.startsWith('<!doctype') || head.startsWith('<html')) continue;
       const parsed = parseBlogSheetCsv(text);
       if (parsed.length > 0) {
-        return mergeBlogPosts(parsed, BLOG_POSTS);
+        const merged = mergeBlogPosts(parsed, BLOG_POSTS);
+        return includeScheduled ? merged : filterPublishedBlogPosts(merged);
       }
     } catch {
       // Try next candidate
@@ -215,7 +217,8 @@ export async function loadBlogPosts({ timeoutMs = 6000 } = {}) {
 
   const localCsv = await loadLocalBlogSheetCsv();
   const sheetPosts = localCsv ? parseBlogSheetCsv(localCsv) : [];
-  return mergeBlogPosts(sheetPosts, BLOG_POSTS);
+  const merged = mergeBlogPosts(sheetPosts, BLOG_POSTS);
+  return includeScheduled ? merged : filterPublishedBlogPosts(merged);
 }
 
 export function findBlogPostBySlug(slug, posts = BLOG_POSTS) {
